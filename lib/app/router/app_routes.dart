@@ -1,0 +1,42 @@
+abstract final class AppRoutes {
+  // Main navigation
+  static const String dashboard = '/dashboard';
+  static const String calendar = '/calendar';
+  static const String expenses = '/expenses';
+  static const String reports = '/reports';
+  static const String settings = '/settings';
+
+  // Monthly plan
+  static const String monthlyPlans = '/monthly-plans';
+  static const String createMonthlyPlan = '/monthly-plans/create';
+  static const String editMonthlyPlan = '/monthly-plans/:id/edit';
+
+  // Income
+  static const String income = '/income';
+  static const String createIncome = '/income/create';
+  static const String editIncome = '/income/:id/edit';
+  static const String incomeReceipts = '/income/receipts';
+
+  // Calendar
+  static const String calendarSettings = '/calendar/settings';
+
+  // Expense planning
+  static const String expensePlans = '/expense-plans';
+  static const String createExpensePlan = '/expense-plans/create';
+  static const String editExpensePlan = '/expense-plans/:id/edit';
+
+  // Daily expenses
+  static const String createExpense = '/expenses/create';
+  static const String editExpense = '/expenses/:id/edit';
+
+  // Budget
+  static const String budget = '/budget';
+
+  // Family settlement
+  static const String family = '/family';
+  static const String familyPayment = '/family/payment';
+
+  // Settings
+  static const String categories = '/settings/categories';
+  static const String backupRestore = '/settings/backup';
+}
