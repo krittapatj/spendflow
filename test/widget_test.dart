@@ -1,30 +1,91 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
-import 'package:spendflow/main.dart';
+import 'package:spendflow/app/app.dart';
+import 'package:spendflow/app/theme/app_colors.dart';
+import 'package:spendflow/app/theme/app_typography.dart';
+import 'package:spendflow/app/theme/theme_preview_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('SpendFlow application starts successfully', (tester) async {
+    await tester.pumpWidget(const SpendFlowApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('SpendFlow'), findsOneWidget);
+    expect(find.text('ภาพรวมรายเดือน'), findsOneWidget);
+    expect(find.byType(ThemePreviewScreen), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('SpendFlow uses Material Design 3', (tester) async {
+    await tester.pumpWidget(const SpendFlowApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+
+    expect(app.theme?.useMaterial3, isTrue);
+    expect(app.themeMode, ThemeMode.light);
+    expect(app.theme?.colorScheme.primary, AppColors.primaryDark);
+  });
+
+  testWidgets('SpendFlow uses Thai locale and font', (tester) async {
+    await tester.pumpWidget(const SpendFlowApp());
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+
+    expect(app.locale, const Locale('th', 'TH'));
+
+    expect(
+      app.theme?.textTheme.bodyMedium?.fontFamily,
+      AppTypography.fontFamily,
+    );
+  });
+
+  testWidgets('Preview displays calculated free spending', (tester) async {
+    await tester.pumpWidget(const SpendFlowApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('฿450.00'), findsOneWidget);
+  });
+
+  testWidgets('Preview button displays a snackbar', (tester) async {
+    await tester.pumpWidget(const SpendFlowApp());
+    await tester.pumpAndSettle();
+
+    final button = find.text('บันทึกค่าใช้จ่าย');
+
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ทดสอบการแสดง SnackBar สำเร็จ'), findsOneWidget);
+  });
+
+  testWidgets('Preview opens and closes a dialog', (tester) async {
+    await tester.pumpWidget(const SpendFlowApp());
+    await tester.pumpAndSettle();
+
+    final button = find.text('ดูรายละเอียด');
+
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ทดสอบ Dialog'), findsOneWidget);
+
+    await tester.tap(find.text('ตกลง'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ทดสอบ Dialog'), findsNothing);
   });
 }
