@@ -1,0 +1,187 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SpendFlow Phase 4–5</title><style>@page{size:A4;margin:16mm 16mm 18mm;@bottom-left{content:"SPENDFLOW  /  PHASE 4–5";font-size:8pt;color:#64748b}@bottom-right{content:counter(page);font-size:9pt;color:#64748b}}*{box-sizing:border-box}body{font-family:"Noto Sans Thai",sans-serif;color:#0f172a;font-size:10pt;line-height:1.48;margin:0}section{break-before:page}section:first-child{break-before:auto}h1{font-size:23pt;color:#0f766e;margin:0 0 12px}h2{font-size:14pt;color:#0f766e;margin:14px 0 5px}p{margin:7px 0}table{width:100%;border-collapse:collapse;margin:9px 0;font-size:9pt;table-layout:auto}th{background:#0f766e;color:white;text-align:left}td,th{padding:5px 7px;border-bottom:1px solid #dbe4e8;overflow-wrap:anywhere}tr{break-inside:avoid}tr:nth-child(even){background:#f1f5f9}.hero{background:#0f766e;color:white;padding:40px 24px;margin:24px 0;font-size:42pt;border-radius:12px}.hero small{font-size:15pt}.flow{margin:12px auto;width:90%;text-align:center}.node{padding:8px;border:1px solid #0d9488;background:#f0fdfa;border-radius:6px}.arrow{color:#0f766e;font-size:13pt}.diagram svg{width:100%;height:auto;max-height:440px}.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.nav,.cta{background:#0f766e;color:white;padding:10px;border-radius:8px;text-align:center}.phones{display:flex;flex-wrap:wrap;gap:10px}.phone{width:31%;border:2px solid #334155;border-radius:14px;padding:9px;background:#f8fafc;font-size:8pt;break-inside:avoid}.phone small{display:block;color:#64748b}.balance{background:#0f766e;color:white;border-radius:7px;padding:8px;margin:8px 0}.balance h3{font-size:18pt;margin:3px 0}.tile{background:white;border:1px solid #dbe4e8;border-radius:6px;padding:7px;margin:6px 0}.bottom{font-size:6.5pt;border-top:1px solid #cbd5e1;margin-top:9px;padding-top:6px}.bar{height:7px;background:#0d9488;border-radius:4px;margin:4px 0}.cta{padding:6px}pre{background:#f1f5f9;padding:12px;font-size:10pt;white-space:pre-wrap}@media screen{body{max-width:900px;margin:auto;padding:30px}section{margin-bottom:40px;border-bottom:1px solid #cbd5e1;padding-bottom:20px}}</style><body><section><h1>System Design &amp; UI/UX Design</h1><p>SPENDFLOW / DESIGN BASELINE / 04 DEC 2026</p><div class="hero">SpendFlow<br><small>Manage your spending, your way.</small></div><p>เอกสารอ้างอิงการพัฒนา • Version 1.0 • Android / Offline / Flutter</p><table><thead><tr><th>หัวข้อ</th><th>รายละเอียด</th></tr></thead><tbody><tr><td>ขอบเขต</td><td>Phase 4 และ Phase 5</td></tr><tr><td>อ้างอิง</td><td>Requirement V3, Phase 2 Design, Phase 3 Technology Stack</td></tr><tr><td>สถานะ</td><td>Design baseline — ยังไม่ได้ implement หรือทดสอบ</td></tr><tr><td>เป้าหมาย</td><td>วางแผนรายรับรายจ่ายรายเดือน ไม่ใช่ยอดเงินในบัญชี</td></tr></tbody></table><h2>สารบัญ</h2><p>4.1 Architecture · 4.2 Database · 4.3 Data Dictionary · 4.4 Domain Model · 4.5 System Flow · 4.6 Calculation Engine · 4.7 Backup & Restore · 4.8 Summary</p><p>5.1 Design System · 5.2 Navigation · 5.3 UI Mockups · 5.4 Screen Inventory · 5.5 UX Guidelines</p></section><section><h1>4.1 System Architecture</h1><p>ผู้ใช้เพียงคนเดียว ไม่มี Login, Backend, API หรือ Cloud Sync ทุกฟังก์ชันหลักทำงานภายในโทรศัพท์</p><div class="flow"><div class="node">Personal User</div><div class="arrow">↓</div><div class="node">Presentation — Flutter / Material 3 / Riverpod</div><div class="arrow">↓</div><div class="node">Domain — Pure Dart / Use Cases / Calculators</div><div class="arrow">↓</div><div class="node">Data — Repository Implementation / Drift DAO</div><div class="arrow">↓</div><div class="node">SQLite — Local Storage</div></div><p>ลูกศรแสดง runtime flow ไม่ใช่ dependency direction: Presentation และ Data พึ่งพา Domain; Domain ไม่ import Flutter, Riverpod หรือ Drift. Riverpod ประกอบ dependency ที่ขอบระบบ</p><h2>Feature Modules</h2><table><thead><tr><th>Module</th><th>Requirement</th></tr></thead><tbody><tr><td>monthly_plan</td><td>F01</td></tr><tr><td>income</td><td>F02</td></tr><tr><td>calendar</td><td>F03</td></tr><tr><td>expense</td><td>F04–F05</td></tr><tr><td>budget</td><td>F06</td></tr><tr><td>family</td><td>F07</td></tr><tr><td>dashboard</td><td>F08</td></tr><tr><td>reports</td><td>F09</td></tr><tr><td>settings</td><td>F10</td></tr></tbody></table></section><section><h1>4.2 Database Design</h1><p>15 ตารางเบื้องต้น เพิ่ม income_plan_versions เพื่อรักษาประวัติเงื่อนไขรายรับ แผนรายเดือนเป็นขอบเขตหลักของข้อมูล</p><table><thead><tr><th>Table</th><th>หน้าที่</th><th>ตัวอย่าง fields</th></tr></thead><tbody><tr><td>monthly_plans</td><td>แผนรายเดือน</td><td>id, year, month</td></tr><tr><td>day_types</td><td>ประเภทวัน</td><td>id, name</td></tr><tr><td>calendar_days</td><td>วันในแผน</td><td>monthly_plan_id, date, day_type_id</td></tr><tr><td>income_categories</td><td>หมวดรายรับ</td><td>id, name</td></tr><tr><td>income_plans</td><td>แผนรายรับ</td><td>monthly_plan_id, category_id, name</td></tr><tr><td>income_plan_versions</td><td>เงื่อนไขรายรับ</td><td>income_plan_id, effective_from, amount, kind, due_date</td></tr><tr><td>income_receipts</td><td>ยอดรับจริง</td><td>income_plan_id, received_date, amount</td></tr><tr><td>expense_categories</td><td>หมวดรายจ่าย</td><td>id, name</td></tr><tr><td>expense_plans</td><td>แผนรายจ่าย</td><td>monthly_plan_id, category_id, name</td></tr><tr><td>expense_plan_versions</td><td>ประวัติแผน</td><td>expense_plan_id, effective_from, active</td></tr><tr><td>expense_plan_rules</td><td>เงื่อนไขรายจ่าย</td><td>version_id, day_type_id, amount, payer, frequency</td></tr><tr><td>expense_records</td><td>ยอดจริง</td><td>monthly_plan_id, plan_id?, date, actual_amount?, payer</td></tr><tr><td>family_mode_periods</td><td>รูปแบบครอบครัว</td><td>monthly_plan_id, effective_from, mode</td></tr><tr><td>family_settlements</td><td>ยอดชำระคืน</td><td>monthly_plan_id, paid_date, amount</td></tr><tr><td>app_settings</td><td>การตั้งค่า</td><td>key, value</td></tr></tbody></table><p>รายการ fields เป็นแนวทาง ไม่ใช่ schema ที่พร้อม migrate; ต้องกำหนด eligibility, recurrence, occurrence identity และ snapshot ประวัติให้ครบก่อนสร้างฐานข้อมูล</p></section><section><h1>4.2 ER Diagram</h1><p>Conceptual ERD: เส้นแสดงความสัมพันธ์หลัก 1:N; รายการนอกแผนอาจไม่มี plan_id</p><div class="diagram"><svg data-width="676pt" data-height="248pt"
+ viewBox="0.00 0.00 676.00 248.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 244)">
+<title>G</title>
+<!-- monthly_plans -->
+<g id="node1" class="node">
+<title>monthly_plans</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M294,-240C294,-240 229,-240 229,-240 223,-240 217,-234 217,-228 217,-228 217,-216 217,-216 217,-210 223,-204 229,-204 229,-204 294,-204 294,-204 300,-204 306,-210 306,-216 306,-216 306,-228 306,-228 306,-234 300,-240 294,-240"/>
+<text text-anchor="middle" x="261.5" y="-219.5" font-family="DejaVu Sans" font-size="10.00">monthly_plans</text>
+</g>
+<!-- calendar_days -->
+<g id="node2" class="node">
+<title>calendar_days</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M75,-172C75,-172 12,-172 12,-172 6,-172 0,-166 0,-160 0,-160 0,-148 0,-148 0,-142 6,-136 12,-136 12,-136 75,-136 75,-136 81,-136 87,-142 87,-148 87,-148 87,-160 87,-160 87,-166 81,-172 75,-172"/>
+<text text-anchor="middle" x="43.5" y="-151.5" font-family="DejaVu Sans" font-size="10.00">calendar_days</text>
+</g>
+<!-- monthly_plans&#45;&gt;calendar_days -->
+<g id="edge1" class="edge">
+<title>monthly_plans&#45;&gt;calendar_days</title>
+<path fill="none" stroke="#64748b" d="M217,-206.61C214.13,-205.72 211.27,-204.84 208.5,-204 158.96,-188.98 146.04,-187.02 96.5,-172 95.36,-171.65 94.2,-171.3 93.03,-170.94"/>
+<polygon fill="#64748b" stroke="#64748b" points="93.49,-168.89 87.14,-169.12 92.25,-172.9 93.49,-168.89"/>
+</g>
+<!-- income_plans -->
+<g id="node4" class="node">
+<title>income_plans</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M176.5,-172C176.5,-172 116.5,-172 116.5,-172 110.5,-172 104.5,-166 104.5,-160 104.5,-160 104.5,-148 104.5,-148 104.5,-142 110.5,-136 116.5,-136 116.5,-136 176.5,-136 176.5,-136 182.5,-136 188.5,-142 188.5,-148 188.5,-148 188.5,-160 188.5,-160 188.5,-166 182.5,-172 176.5,-172"/>
+<text text-anchor="middle" x="146.5" y="-151.5" font-family="DejaVu Sans" font-size="10.00">income_plans</text>
+</g>
+<!-- monthly_plans&#45;&gt;income_plans -->
+<g id="edge3" class="edge">
+<title>monthly_plans&#45;&gt;income_plans</title>
+<path fill="none" stroke="#64748b" d="M231.59,-203.83C216.28,-195.05 197.55,-184.3 181.57,-175.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="182.51,-173.25 176.26,-172.08 180.42,-176.89 182.51,-173.25"/>
+</g>
+<!-- expense_plans -->
+<g id="node8" class="node">
+<title>expense_plans</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M548,-172C548,-172 483,-172 483,-172 477,-172 471,-166 471,-160 471,-160 471,-148 471,-148 471,-142 477,-136 483,-136 483,-136 548,-136 548,-136 554,-136 560,-142 560,-148 560,-148 560,-160 560,-160 560,-166 554,-172 548,-172"/>
+<text text-anchor="middle" x="515.5" y="-151.5" font-family="DejaVu Sans" font-size="10.00">expense_plans</text>
+</g>
+<!-- monthly_plans&#45;&gt;expense_plans -->
+<g id="edge7" class="edge">
+<title>monthly_plans&#45;&gt;expense_plans</title>
+<path fill="none" stroke="#64748b" d="M306.05,-211.1C346.94,-201.79 409.09,-187.06 462.5,-172 463.26,-171.79 464.02,-171.57 464.79,-171.35"/>
+<polygon fill="#64748b" stroke="#64748b" points="465.58,-173.3 470.75,-169.6 464.4,-169.27 465.58,-173.3"/>
+</g>
+<!-- family_mode_periods -->
+<g id="node13" class="node">
+<title>family_mode_periods</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M442.5,-172C442.5,-172 344.5,-172 344.5,-172 338.5,-172 332.5,-166 332.5,-160 332.5,-160 332.5,-148 332.5,-148 332.5,-142 338.5,-136 344.5,-136 344.5,-136 442.5,-136 442.5,-136 448.5,-136 454.5,-142 454.5,-148 454.5,-148 454.5,-160 454.5,-160 454.5,-166 448.5,-172 442.5,-172"/>
+<text text-anchor="middle" x="393.5" y="-151.5" font-family="DejaVu Sans" font-size="10.00">family_mode_periods</text>
+</g>
+<!-- monthly_plans&#45;&gt;family_mode_periods -->
+<g id="edge12" class="edge">
+<title>monthly_plans&#45;&gt;family_mode_periods</title>
+<path fill="none" stroke="#64748b" d="M295.84,-203.83C313.56,-194.97 335.27,-184.11 353.72,-174.89"/>
+<polygon fill="#64748b" stroke="#64748b" points="354.91,-176.64 359.34,-172.08 353.03,-172.89 354.91,-176.64"/>
+</g>
+<!-- family_settlements -->
+<g id="node14" class="node">
+<title>family_settlements</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M304.5,-172C304.5,-172 216.5,-172 216.5,-172 210.5,-172 204.5,-166 204.5,-160 204.5,-160 204.5,-148 204.5,-148 204.5,-142 210.5,-136 216.5,-136 216.5,-136 304.5,-136 304.5,-136 310.5,-136 316.5,-142 316.5,-148 316.5,-148 316.5,-160 316.5,-160 316.5,-166 310.5,-172 304.5,-172"/>
+<text text-anchor="middle" x="260.5" y="-151.5" font-family="DejaVu Sans" font-size="10.00">family_settlements</text>
+</g>
+<!-- monthly_plans&#45;&gt;family_settlements -->
+<g id="edge13" class="edge">
+<title>monthly_plans&#45;&gt;family_settlements</title>
+<path fill="none" stroke="#64748b" d="M261.24,-203.66C261.12,-195.99 260.98,-186.85 260.86,-178.58"/>
+<polygon fill="#64748b" stroke="#64748b" points="262.96,-178.42 260.76,-172.45 258.76,-178.49 262.96,-178.42"/>
+</g>
+<!-- day_types -->
+<g id="node3" class="node">
+<title>day_types</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M64,-240C64,-240 21,-240 21,-240 15,-240 9,-234 9,-228 9,-228 9,-216 9,-216 9,-210 15,-204 21,-204 21,-204 64,-204 64,-204 70,-204 76,-210 76,-216 76,-216 76,-228 76,-228 76,-234 70,-240 64,-240"/>
+<text text-anchor="middle" x="42.5" y="-219.5" font-family="DejaVu Sans" font-size="10.00">day_types</text>
+</g>
+<!-- day_types&#45;&gt;calendar_days -->
+<g id="edge2" class="edge">
+<title>day_types&#45;&gt;calendar_days</title>
+<path fill="none" stroke="#64748b" d="M42.76,-203.66C42.88,-195.99 43.02,-186.85 43.14,-178.58"/>
+<polygon fill="#64748b" stroke="#64748b" points="45.24,-178.49 43.24,-172.45 41.04,-178.42 45.24,-178.49"/>
+</g>
+<!-- income_plan_versions -->
+<g id="node6" class="node">
+<title>income_plan_versions</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M160,-104C160,-104 59,-104 59,-104 53,-104 47,-98 47,-92 47,-92 47,-80 47,-80 47,-74 53,-68 59,-68 59,-68 160,-68 160,-68 166,-68 172,-74 172,-80 172,-80 172,-92 172,-92 172,-98 166,-104 160,-104"/>
+<text text-anchor="middle" x="109.5" y="-83.5" font-family="DejaVu Sans" font-size="10.00">income_plan_versions</text>
+</g>
+<!-- income_plans&#45;&gt;income_plan_versions -->
+<g id="edge5" class="edge">
+<title>income_plans&#45;&gt;income_plan_versions</title>
+<path fill="none" stroke="#64748b" d="M136.78,-135.66C132.39,-127.84 127.15,-118.49 122.44,-110.09"/>
+<polygon fill="#64748b" stroke="#64748b" points="124.05,-108.66 119.28,-104.45 120.39,-110.71 124.05,-108.66"/>
+</g>
+<!-- income_receipts -->
+<g id="node7" class="node">
+<title>income_receipts</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M273,-104C273,-104 200,-104 200,-104 194,-104 188,-98 188,-92 188,-92 188,-80 188,-80 188,-74 194,-68 200,-68 200,-68 273,-68 273,-68 279,-68 285,-74 285,-80 285,-80 285,-92 285,-92 285,-98 279,-104 273,-104"/>
+<text text-anchor="middle" x="236.5" y="-83.5" font-family="DejaVu Sans" font-size="10.00">income_receipts</text>
+</g>
+<!-- income_plans&#45;&gt;income_receipts -->
+<g id="edge6" class="edge">
+<title>income_plans&#45;&gt;income_receipts</title>
+<path fill="none" stroke="#64748b" d="M170.15,-135.66C181.72,-127.17 195.75,-116.88 207.92,-107.96"/>
+<polygon fill="#64748b" stroke="#64748b" points="209.41,-109.47 213.01,-104.22 206.93,-106.08 209.41,-109.47"/>
+</g>
+<!-- income_categories -->
+<g id="node5" class="node">
+<title>income_categories</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M189,-240C189,-240 104,-240 104,-240 98,-240 92,-234 92,-228 92,-228 92,-216 92,-216 92,-210 98,-204 104,-204 104,-204 189,-204 189,-204 195,-204 201,-210 201,-216 201,-216 201,-228 201,-228 201,-234 195,-240 189,-240"/>
+<text text-anchor="middle" x="146.5" y="-219.5" font-family="DejaVu Sans" font-size="10.00">income_categories</text>
+</g>
+<!-- income_categories&#45;&gt;income_plans -->
+<g id="edge4" class="edge">
+<title>income_categories&#45;&gt;income_plans</title>
+<path fill="none" stroke="#64748b" d="M146.5,-203.66C146.5,-195.99 146.5,-186.85 146.5,-178.58"/>
+<polygon fill="#64748b" stroke="#64748b" points="148.6,-178.45 146.5,-172.45 144.4,-178.45 148.6,-178.45"/>
+</g>
+<!-- expense_plan_versions -->
+<g id="node10" class="node">
+<title>expense_plan_versions</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M474,-104C474,-104 367,-104 367,-104 361,-104 355,-98 355,-92 355,-92 355,-80 355,-80 355,-74 361,-68 367,-68 367,-68 474,-68 474,-68 480,-68 486,-74 486,-80 486,-80 486,-92 486,-92 486,-98 480,-104 474,-104"/>
+<text text-anchor="middle" x="420.5" y="-83.5" font-family="DejaVu Sans" font-size="10.00">expense_plan_versions</text>
+</g>
+<!-- expense_plans&#45;&gt;expense_plan_versions -->
+<g id="edge9" class="edge">
+<title>expense_plans&#45;&gt;expense_plan_versions</title>
+<path fill="none" stroke="#64748b" d="M490.54,-135.66C478.21,-127.1 463.25,-116.7 450.32,-107.72"/>
+<polygon fill="#64748b" stroke="#64748b" points="451.42,-105.92 445.29,-104.22 449.02,-109.37 451.42,-105.92"/>
+</g>
+<!-- expense_records -->
+<g id="node12" class="node">
+<title>expense_records</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M589,-104C589,-104 514,-104 514,-104 508,-104 502,-98 502,-92 502,-92 502,-80 502,-80 502,-74 508,-68 514,-68 514,-68 589,-68 589,-68 595,-68 601,-74 601,-80 601,-80 601,-92 601,-92 601,-98 595,-104 589,-104"/>
+<text text-anchor="middle" x="551.5" y="-83.5" font-family="DejaVu Sans" font-size="10.00">expense_records</text>
+</g>
+<!-- expense_plans&#45;&gt;expense_records -->
+<g id="edge11" class="edge">
+<title>expense_plans&#45;&gt;expense_records</title>
+<path fill="none" stroke="#64748b" d="M524.96,-135.66C529.22,-127.84 534.32,-118.49 538.91,-110.09"/>
+<polygon fill="#64748b" stroke="#64748b" points="540.95,-110.73 541.98,-104.45 537.26,-108.72 540.95,-110.73"/>
+</g>
+<!-- expense_categories -->
+<g id="node9" class="node">
+<title>expense_categories</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M560.5,-240C560.5,-240 470.5,-240 470.5,-240 464.5,-240 458.5,-234 458.5,-228 458.5,-228 458.5,-216 458.5,-216 458.5,-210 464.5,-204 470.5,-204 470.5,-204 560.5,-204 560.5,-204 566.5,-204 572.5,-210 572.5,-216 572.5,-216 572.5,-228 572.5,-228 572.5,-234 566.5,-240 560.5,-240"/>
+<text text-anchor="middle" x="515.5" y="-219.5" font-family="DejaVu Sans" font-size="10.00">expense_categories</text>
+</g>
+<!-- expense_categories&#45;&gt;expense_plans -->
+<g id="edge8" class="edge">
+<title>expense_categories&#45;&gt;expense_plans</title>
+<path fill="none" stroke="#64748b" d="M515.5,-203.66C515.5,-195.99 515.5,-186.85 515.5,-178.58"/>
+<polygon fill="#64748b" stroke="#64748b" points="517.6,-178.45 515.5,-172.45 513.4,-178.45 517.6,-178.45"/>
+</g>
+<!-- expense_plan_rules -->
+<g id="node11" class="node">
+<title>expense_plan_rules</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M465,-36C465,-36 376,-36 376,-36 370,-36 364,-30 364,-24 364,-24 364,-12 364,-12 364,-6 370,0 376,0 376,0 465,0 465,0 471,0 477,-6 477,-12 477,-12 477,-24 477,-24 477,-30 471,-36 465,-36"/>
+<text text-anchor="middle" x="420.5" y="-15.5" font-family="DejaVu Sans" font-size="10.00">expense_plan_rules</text>
+</g>
+<!-- expense_plan_versions&#45;&gt;expense_plan_rules -->
+<g id="edge10" class="edge">
+<title>expense_plan_versions&#45;&gt;expense_plan_rules</title>
+<path fill="none" stroke="#64748b" d="M420.5,-67.66C420.5,-59.99 420.5,-50.85 420.5,-42.58"/>
+<polygon fill="#64748b" stroke="#64748b" points="422.6,-42.45 420.5,-36.45 418.4,-42.45 422.6,-42.45"/>
+</g>
+<!-- app_settings -->
+<g id="node15" class="node">
+<title>app_settings</title>
+<path fill="#e8f5f2" stroke="#0d9488" d="M656,-240C656,-240 601,-240 601,-240 595,-240 589,-234 589,-228 589,-228 589,-216 589,-216 589,-210 595,-204 601,-204 601,-204 656,-204 656,-204 662,-204 668,-210 668,-216 668,-216 668,-228 668,-228 668,-234 662,-240 656,-240"/>
+<text text-anchor="middle" x="628.5" y="-219.5" font-family="DejaVu Sans" font-size="10.00">app_settings</text>
+</g>
+</g>
+</svg>
+</div><p>เพิ่มเติม: expense_records อ้าง monthly_plans โดยตรง และ expense_plan_rules อ้าง day_types ตามเงื่อนไข; app_settings เป็นข้อมูลระดับแอป ไม่ผูกเดือน</p><h2>Integrity</h2><p>Unique(year, month), Unique(monthly_plan_id, date), Unique(plan_id, date, occurrence_slot) สำหรับรายการตามแผน; เปิด foreign_keys ทุก connection. ไม่ลบยอดจริงแบบ cascade เมื่อยกเลิกแผน. ใช้ transaction สำหรับงานหลายตาราง</p></section><section><h1>4.3 Data Dictionary & 4.4 Domain Model</h1><table><thead><tr><th>ชนิดข้อมูล</th><th>มาตรฐาน</th></tr></thead><tbody><tr><td>Primary key</td><td>INTEGER</td></tr><tr><td>Money</td><td>INTEGER หน่วยสตางค์; 7050 = 70.50 บาท</td></tr><tr><td>Date</td><td>TEXT ISO YYYY-MM-DD; ปี ค.ศ.</td></tr><tr><td>Timestamp</td><td>UTC สำหรับ created/updated</td></tr><tr><td>Boolean</td><td>Drift boolean</td></tr><tr><td>Pending</td><td>actual_amount = NULL</td></tr><tr><td>No spending</td><td>actual_amount = 0</td></tr><tr><td>Amount input</td><td>ไม่ติดลบ ทศนิยมไม่เกิน 2 ตำแหน่ง</td></tr><tr><td>Effective date</td><td>เลือกวันที่เริ่มมีผล; เก็บยอดจริงเดิม</td></tr></tbody></table><h2>Domain entities</h2><table><thead><tr><th>Class</th><th>หน้าที่</th></tr></thead><tbody><tr><td>MonthlyPlan</td><td>แผนรายเดือน</td></tr><tr><td>CalendarDay</td><td>วันและประเภทวัน</td></tr><tr><td>IncomePlan / IncomeReceipt</td><td>เงื่อนไขรายรับและยอดรับจริง</td></tr><tr><td>ExpensePlan / Expense</td><td>แผนและยอดใช้จริง</td></tr><tr><td>FamilySettlement</td><td>ประวัติชำระคืน</td></tr><tr><td>BudgetSummary / MonthlySummary</td><td>ผลคำนวณ ไม่เก็บยอดซ้ำ</td></tr><tr><td>Money / YearMonth / DateRange</td><td>Value objects</td></tr></tbody></table><p>Domain services เป็น Pure Dart; Repository interface อยู่ใน Domain ส่วน implementation และ DAO อยู่ใน Data. ทดสอบสูตรโดยไม่ต้องเปิด Flutter หรือ SQLite</p></section><section><h1>4.5 System Flow</h1><div class="flow"><div class="node">เปิดแอป → เปิด SQLite / Migration</div><div class="arrow">↓</div><div class="node">โหลด Settings → ตรวจวันที่ → สร้างรายจ่ายที่ถึงกำหนดแบบไม่ซ้ำ</div><div class="arrow">↓</div><div class="node">มีแผนเดือนนี้? ถ้าไม่มี สร้าง draft จากเดือนก่อนหรือแผนเปล่า</div><div class="arrow">↓</div><div class="node">ยืนยันแผน → บันทึกด้วย Transaction</div><div class="arrow">↓</div><div class="node">Dashboard → ปฏิทิน / รายจ่าย / รายรับ / ครอบครัว / รายงาน</div><div class="arrow">↓</div><div class="node">บันทึกยอดจริง → Repository → DAO → SQLite</div><div class="arrow">↓</div><div class="node">Drift Stream → Riverpod → Calculator → UI อัปเดต</div></div><h2>กฎการเปลี่ยนแปลง</h2><p>คัดลอกเฉพาะการตั้งค่า ไม่คัดลอกยอดจริงหรือยอดค้าง; แก้ไขย้อนหลังได้และไม่สร้างรายการซ้ำ; รายการจริงที่หลุดจากแผนเป็นรายจ่ายนอกแผนโดยรักษาประวัติอ้างอิง. ไม่บันทึกยอดจริงในอนาคต. การสร้างอัตโนมัติทำเมื่อเปิดหรือกลับเข้าแอป ไม่รับประกัน background execution</p></section><section><h1>4.6 Calculation Engine</h1><table><thead><tr><th>Calculator</th><th>หน้าที่</th></tr></thead><tbody><tr><td>IncomeCalculator</td><td>คาดการณ์ / สะสม / รับจริง</td></tr><tr><td>ExpenseCalculator</td><td>แผน / ยอดจริง / กันงบ</td></tr><tr><td>BudgetCalculator</td><td>เงินเหลือและเงินอิสระ</td></tr><tr><td>FamilyCalculator</td><td>ยอดชำระและยอดค้าง</td></tr><tr><td>ReportCalculator</td><td>สรุปตามช่วงวันที่</td></tr></tbody></table><h2>สูตรหลัก</h2><p>รายรับคาดการณ์ = จำนวนวันเข้าเงื่อนไข × อัตรา + รายรับคงที่และเพิ่มเติม; รายรับสะสมนับวันทำงานที่ผ่านไปและรายรับคงที่เมื่อถึงกำหนด; รับจริงจาก receipts เท่านั้น ไม่รวมสามสถานะเข้าด้วยกัน</p><p>เงินเหลือตามแผน = รายรับคาดการณ์ − รายจ่ายตามแผน<br>เงินอิสระ = เงินเหลือตามแผน + เงินประหยัด − เงินเกินงบ − รายจ่ายนอกแผน</p><table><thead><tr><th>ตัวอย่างงบ 70 บาท</th><th>ยอดจริง</th><th>ส่วนต่าง</th></tr></thead><tbody><tr><td>Pending</td><td>NULL</td><td>0 (กันงบ 70)</td></tr><tr><td>ประหยัด</td><td>50</td><td>+20</td></tr><tr><td>ไม่ได้ใช้</td><td>0</td><td>+70</td></tr><tr><td>เกินงบ</td><td>90</td><td>−20</td></tr></tbody></table><p>ตัวอย่างรายเดือน: 9,250 − 9,000 + 470 − 270 − 100 = 350 บาท. เงินติดลบได้ ไม่ยกยอดข้ามเดือน ไม่เพิ่มงบวันถัดไป</p><h2>Family Settlement</h2><p>Offset: ยอดต้องชำระ = max(0, รายจ่ายผ่านครอบครัว − เงินสนับสนุนที่ใช้หัก); ส่วนเกินเป็นเงินสนับสนุนที่โอนให้ผู้ใช้. Transfer: ยอดต้องชำระเต็มจำนวนรายจ่ายผ่านครอบครัว. Self: ไม่สร้างหนี้ใหม่. ยอดค้าง = max(0, ยอดต้องชำระ − ยอดชำระแล้ว). แยกคาดการณ์และจริง; ยอดค้างเดิมอยู่เดือนเดิม; ไม่คิดการชำระเป็นรายจ่ายซ้ำ; ห้ามชำระเกินใหม่ แต่รักษาประวัติหากแก้ย้อนหลังแล้วเกิดยอดเกิน</p></section><section><h1>4.7 Backup & Restore / 4.8 Summary</h1><div class="flow"><div class="node">Backup: สร้าง consistent SQLite snapshot (ไม่คัดลอก live DB โดยละเลย WAL)</div><div class="arrow">↓</div><div class="node">ตรวจสอบไฟล์ → ส่งออกผ่าน share_plus</div><div class="arrow">↓</div><div class="node">Restore: เลือกไฟล์ผ่าน file_picker → ตรวจ integrity / schema / version</div><div class="arrow">↓</div><div class="node">ยืนยันแทนที่ → สำรองข้อมูลเดิม → ปิด DB และแทนที่อย่างปลอดภัย</div><div class="arrow">↓</div><div class="node">เปิด DB / migration → สร้าง dependencies ใหม่ → ตรวจผล</div><div class="arrow">↓</div><div class="node">ผิดพลาด: rollback และรักษาข้อมูลเดิม</div></div><p>ไฟล์ SQLite ไม่เข้ารหัสโดยค่าเริ่มต้น แจ้งผู้ใช้ก่อนแชร์; ไม่เก็บไฟล์สำรองใน GitHub; กำหนด Android backup policy ให้สอดคล้องกับ offline/no cloud. ต้องทดสอบ restore, migration, storage full และ process interruption จริง</p><h2>Design baseline</h2><p>15 ตาราง, 9 modules, 5 calculators. รายละเอียด schema รายคอลัมน์, foreign key, transaction boundaries, snapshot API และ migration ยังต้องยืนยันก่อน implementation ของแต่ละ feature</p></section><section><h1>5.1 Design System & 5.2 Navigation</h1><p>Modern Minimal Finance — ภาษาไทย, Light Mode, Material Design 3, Noto Sans Thai</p><div class="palette"><div><div style="background:#0D9488;height:42px;border-radius:6px"></div><b>Primary</b><br>#0D9488</div><div><div style="background:#0F172A;height:42px;border-radius:6px"></div><b>Secondary</b><br>#0F172A</div><div><div style="background:#F8FAFC;height:42px;border-radius:6px"></div><b>Background</b><br>#F8FAFC</div><div><div style="background:#22C55E;height:42px;border-radius:6px"></div><b>Saving</b><br>#22C55E</div><div><div style="background:#EF4444;height:42px;border-radius:6px"></div><b>Expense</b><br>#EF4444</div><div><div style="background:#F59E0B;height:42px;border-radius:6px"></div><b>Pending</b><br>#F59E0B</div></div><p>ใช้สีร่วมกับข้อความและไอคอน; สีข้อความต้องผ่าน contrast ที่เหมาะสม เช่น ใช้ teal เข้มสำหรับข้อความบนพื้นขาว ไม่ใช้สีเขียว/เหลืองอ่อนเป็นข้อความขนาดเล็ก</p><h2>Typography & components</h2><table><thead><tr><th>Component</th><th>แนวทาง</th></tr></thead><tbody><tr><td>Headline</td><td>ยอดเงินเด่น อ่านง่าย</td></tr><tr><td>Body</td><td>ข้อความภาษาไทย 14–16 sp เป็นจุดเริ่มต้น</td></tr><tr><td>Touch target</td><td>อย่างน้อย 48 dp</td></tr><tr><td>Money input</td><td>Numeric keyboard + ทศนิยม 2 ตำแหน่ง</td></tr><tr><td>Status</td><td>บันทึกแล้ว / รอบันทึก / เกินงบ</td></tr><tr><td>Confirmation</td><td>ลบ / Restore / Reset</td></tr></tbody></table><h2>Bottom Navigation</h2><div class="nav">หน้าหลัก　 |　 ปฏิทิน　 |　 รายการ　 |　 รายงาน　 |　 ตั้งค่า</div><p>Dashboard เป็นจุดเข้าถึงแผนรายเดือน รายรับ งบประมาณ และยอดชำระครอบครัว; ใช้ go_router และรักษา selected month ร่วมกัน</p></section><section><h1>5.3 UI Mockups</h1><p>Static wireframes — ตัวอย่างข้อมูลเดือนธันวาคม 2569 ไม่ใช่แอปจริง</p><div class="phones"><div class="phone"><b>SpendFlow</b><small>ธันวาคม 2569</small><div class="balance">เงินใช้จ่ายอิสระคาดการณ์<h3>฿450.00</h3>รายรับ 9,250 · แผน 9,000</div><div class="tile">ประหยัดสุทธิ ฿200<br>ยอดชำระครอบครัว ฿3,530</div><div class="tile">ค่าใช้จ่ายวันนี้<br>อาหารเช้า ฿30<br>อาหารกลางวัน · รอบันทึก<br>ค่าเดินทาง ฿60</div><div class="cta">+ บันทึกค่าใช้จ่าย</div><div class="bottom">หลัก · ปฏิทิน · รายการ · รายงาน · ตั้งค่า</div></div><div class="phone"><b>ปฏิทิน</b><small>ธันวาคม 2569</small><div class="tile">จ　อ　พ　พฤ　ศ　ส　อา<br>　　1　2　3　4　5　6<br>7　8　9　10　11　12　13<br>14　15　16　17　18　19　20<br>21　22　23　24　25　26　27<br>28　29　30　31</div><div class="tile">4 ธันวาคม · Office<br>งบวันนี้ ฿160</div><div class="cta">ดูรายการรายจ่าย</div><div class="bottom">หลัก · ปฏิทิน · รายการ · รายงาน · ตั้งค่า</div></div><div class="phone"><b>ค่าใช้จ่าย</b><small>ธันวาคม 2569</small><div class="tile">อาหารกลางวัน<br>งบ ฿70.00<br>ยอดจริง: รอบันทึก<br>กันงบ ฿70</div><div class="tile">จำนวนเงิน (บาท)<br>50.00</div><div class="cta">บันทึกยอดจริง</div><div class="tile">วันนี้ไม่ได้ใช้เงิน (0 บาท)</div><div class="bottom">หลัก · ปฏิทิน · รายการ · รายงาน · ตั้งค่า</div></div><div class="phone"><b>รายงาน</b><small>ธันวาคม 2569</small><div class="tile">รายรับคาดการณ์ ฿9,250<div class="bar"></div>รายจ่ายตามแผน ฿9,000<div class="bar" style="width:97%;background:#64748b"></div>ผ่านครอบครัว ฿7,530<div class="bar" style="width:81%;background:#f59e0b"></div></div><div class="balance">เงินอิสระ<h3>฿450</h3></div><div class="bottom">หลัก · ปฏิทิน · รายการ · รายงาน · ตั้งค่า</div></div><div class="phone"><b>ตั้งค่า</b><small>ธันวาคม 2569</small><div class="tile">จัดการแผนรายเดือน</div><div class="tile">หมวดหมู่ / ครอบครัว</div><div class="tile">สำรองข้อมูล</div><div class="tile">กู้คืนข้อมูล</div><div class="tile">SpendFlow v1.0.0</div><div class="bottom">หลัก · ปฏิทิน · รายการ · รายงาน · ตั้งค่า</div></div></div></section><section><h1>5.4 Screen Inventory & 5.5 UX Guidelines</h1><table><thead><tr><th>Module</th><th>Screens</th><th>จำนวน</th></tr></thead><tbody><tr><td>Dashboard</td><td>Monthly Dashboard</td><td>1</td></tr><tr><td>Monthly Plan</td><td>Plan List / Create / Edit</td><td>3</td></tr><tr><td>Income</td><td>Income List / Form / Receipt</td><td>3</td></tr><tr><td>Calendar</td><td>Calendar / Day Configuration</td><td>2</td></tr><tr><td>Expense</td><td>Expense Plans / Plan Form / Daily Expenses / Record Form</td><td>4</td></tr><tr><td>Budget</td><td>Budget Summary</td><td>1</td></tr><tr><td>Family</td><td>Settlement Summary / Payment Form</td><td>2</td></tr><tr><td>Reports</td><td>Report Summary</td><td>1</td></tr><tr><td>Settings</td><td>Settings / Categories / Backup &amp; Restore</td><td>3</td></tr><tr><td>รวม</td><td></td><td>20</td></tr></tbody></table><h2>UX & validation</h2><p>บันทึกยอดจริงจาก Dashboard ภายใน 2–3 ขั้นตอนเป็นเป้าหมาย; รองรับย้อนหลังและปุ่ม 0 บาท; แสดง Pending แยกจาก 0; แสดงยอดติดลบได้; แยกยอดคาดการณ์จากยอดจริง; รายงานช่วงวันที่แสดงรายรับรวมเดือนแยกจากรายจ่ายช่วงที่เลือก</p><table><thead><tr><th>UI State</th><th>การตอบสนอง</th></tr></thead><tbody><tr><td>Loading</td><td>แสดงสถานะกำลังโหลด</td></tr><tr><td>Empty</td><td>แนะนำสร้างแผนหรือรายการ</td></tr><tr><td>Error</td><td>ข้อความไทยและทางเลือกลองใหม่</td></tr><tr><td>Saving</td><td>ป้องกันกดซ้ำ</td></tr><tr><td>Invalid input</td><td>แจ้งข้อผิดพลาดใกล้ช่องกรอก</td></tr><tr><td>Destructive action</td><td>ขอคำยืนยัน</td></tr></tbody></table><p>ทดสอบขนาดหน้าจอ, text scaling, contrast, touch target และการบันทึกจริงใน Phase 8. Dark Mode ยังไม่อยู่ใน baseline</p></section><section><h1>Implementation Reference</h1><h2>Project structure</h2><pre>lib/
+  main.dart
+  app/ (router, theme, bootstrap)
+  core/ (database, errors, clock, utils)
+  shared/ (domain, widgets)
+  features/
+    monthly_plan/  income/  calendar/
+    expense/       budget/  family/
+    dashboard/     reports/ settings/
+    # presentation / domain / data ตามความจำเป็น
+test/
+integration_test/
+docs/phase-04-05/</pre><h2>ลำดับการพัฒนา</h2><p>Foundation → Monthly Plan / Calendar → Income / Expense Plans → Daily Tracking → Budget → Family → Dashboard → Reports → Settings / Backup → Integration / Release</p><h2>ข้อสรุปและงานที่ยังเหลือ</h2><p>Phase 4–5 พร้อมในระดับ baseline ตามแนวทางเร่งรัด: เพิ่ม income_plan_versions, เลือก Teal, Noto Sans Thai, 5 เมนู, 20 หน้าจอ, Light Mode. ยังไม่ใช่ schema ฉบับ executable หรือ UI ที่ทดสอบจริง; ERD เป็น conceptual, mockups เป็น static. ต้องลงรายละเอียด schema, eligibility, transaction, backup API และทดสอบ accessibility ก่อน release</p><p>ขั้นต่อไป: Phase 6 — Development Environment & Dart Basics บน Windows</p></section></body></html>
