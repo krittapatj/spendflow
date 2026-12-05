@@ -175,6 +175,8 @@ void main() {
     });
 
     // Test 10
+
+    // Test 10
     testWidgets('Preserves selected month across navigation branches', (
       tester,
     ) async {
@@ -189,7 +191,7 @@ void main() {
       await tapDestination(tester, 'nav_calendar');
 
       final monthLabel = tester.widget<Text>(
-        find.byKey(const Key('placeholder_selected_month')),
+        find.byKey(const Key('selected_month_label')),
       );
 
       expect(monthLabel.data, 'มกราคม 2570');

@@ -1,0 +1,187 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:spendflow/app/app.dart';
+import 'package:spendflow/app/router/app_routes.dart';
+import 'package:spendflow/app/router/router_provider.dart';
+import 'package:spendflow/app/theme/theme_preview_screen.dart';
+import 'package:spendflow/core/clock/clock_provider.dart';
+
+import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:spendflow/features/calendar/presentation/screens/calendar_screen.dart';
+import 'package:spendflow/features/expense/presentation/screens/expenses_screen.dart';
+import 'package:spendflow/features/reports/presentation/screens/reports_screen.dart';
+import 'package:spendflow/features/settings/presentation/screens/settings_screen.dart';
+
+import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
+import 'package:spendflow/shared/domain/value_objects/year_month.dart';
+import 'package:spendflow/shared/widgets/empty_state.dart';
+import 'package:spendflow/shared/widgets/month_selector.dart';
+
+import '../helpers/fake_app_clock.dart';
+
+void main() {
+  late ProviderContainer container;
+
+  setUp(() {
+    container = ProviderContainer(
+      overrides: [
+        appClockProvider.overrideWithValue(FakeAppClock(DateTime(2026, 12, 5))),
+      ],
+    );
+  });
+
+  tearDown(() {
+    container.dispose();
+  });
+
+  Future<void> pumpApp(WidgetTester tester, String route) async {
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SpendFlowApp(),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    container.read(routerProvider).go(route);
+
+    await tester.pumpAndSettle();
+  }
+
+  group('Feature Screens', () {
+    // Test 1
+    testWidgets('Dashboard displays its feature screen', (tester) async {
+      await pumpApp(tester, AppRoutes.dashboard);
+
+      expect(find.byType(DashboardScreen), findsOneWidget);
+
+      expect(find.byType(ThemePreviewScreen), findsOneWidget);
+    });
+
+    // Test 2
+    testWidgets('Calendar displays month selector and empty state', (
+      tester,
+    ) async {
+      await pumpApp(tester, AppRoutes.calendar);
+
+      expect(find.byType(CalendarScreen), findsOneWidget);
+
+      expect(find.byType(MonthSelector), findsOneWidget);
+
+      expect(find.byType(EmptyState), findsOneWidget);
+
+      expect(find.text('ยังไม่มีข้อมูลปฏิทิน'), findsOneWidget);
+    });
+
+    // Test 3
+    testWidgets('Expenses displays month selector and empty state', (
+      tester,
+    ) async {
+      await pumpApp(tester, AppRoutes.expenses);
+
+      expect(find.byType(ExpensesScreen), findsOneWidget);
+
+      expect(find.byType(MonthSelector), findsOneWidget);
+
+      expect(find.text('ยังไม่มีรายการค่าใช้จ่าย'), findsOneWidget);
+    });
+
+    // Test 4
+    testWidgets('Reports displays month selector and empty state', (
+      tester,
+    ) async {
+      await pumpApp(tester, AppRoutes.reports);
+
+      expect(find.byType(ReportsScreen), findsOneWidget);
+
+      expect(find.byType(MonthSelector), findsOneWidget);
+
+      expect(find.text('ยังไม่มีข้อมูลรายงาน'), findsOneWidget);
+    });
+
+    // Test 5
+    testWidgets('Settings does not display month selector', (tester) async {
+      await pumpApp(tester, AppRoutes.settings);
+
+      expect(find.byType(SettingsScreen), findsOneWidget);
+
+      expect(find.byType(MonthSelector), findsNothing);
+
+      expect(find.text('การตั้งค่า SpendFlow'), findsOneWidget);
+    });
+
+    // Test 6
+    testWidgets('Calendar can update selected month', (tester) async {
+      await pumpApp(tester, AppRoutes.calendar);
+
+      await tester.tap(find.byKey(const Key('next_month_button')));
+
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(selectedMonthProvider),
+        YearMonth(year: 2027, month: 1),
+      );
+
+      expect(find.text('มกราคม 2570'), findsOneWidget);
+    });
+
+    // Test 7
+    testWidgets('Shares selected month across feature screens', (tester) async {
+      await pumpApp(tester, AppRoutes.calendar);
+
+      container.read(selectedMonthProvider.notifier).nextMonth();
+
+      await tester.pumpAndSettle();
+
+      final router = container.read(routerProvider);
+
+      for (final route in [
+        AppRoutes.expenses,
+        AppRoutes.reports,
+        AppRoutes.dashboard,
+      ]) {
+        router.go(route);
+
+        await tester.pumpAndSettle();
+
+        final monthLabel = tester.widget<Text>(
+          find.byKey(const Key('selected_month_label')),
+        );
+
+        expect(monthLabel.data, 'มกราคม 2570');
+      }
+    });
+
+    // Test 8
+    testWidgets('Settings preserves the shared selected month', (tester) async {
+      await pumpApp(tester, AppRoutes.reports);
+
+      container
+          .read(selectedMonthProvider.notifier)
+          .selectMonth(YearMonth(year: 2027, month: 3));
+
+      await tester.pumpAndSettle();
+
+      final router = container.read(routerProvider);
+
+      router.go(AppRoutes.settings);
+
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(selectedMonthProvider),
+        YearMonth(year: 2027, month: 3),
+      );
+
+      router.go(AppRoutes.calendar);
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('มีนาคม 2570'), findsOneWidget);
+    });
+  });
+}

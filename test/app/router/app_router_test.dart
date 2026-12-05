@@ -7,12 +7,17 @@ import 'package:spendflow/app/app.dart';
 import 'package:spendflow/app/router/app_router.dart';
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/router/router_provider.dart';
-import 'package:spendflow/app/theme/theme_preview_screen.dart';
 import 'package:spendflow/core/clock/clock_provider.dart';
+
+import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:spendflow/features/calendar/presentation/screens/calendar_screen.dart';
+import 'package:spendflow/features/expense/presentation/screens/expenses_screen.dart';
+import 'package:spendflow/features/reports/presentation/screens/reports_screen.dart';
+import 'package:spendflow/features/settings/presentation/screens/settings_screen.dart';
+
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/shared/widgets/route_error_screen.dart';
-import 'package:spendflow/shared/widgets/route_placeholder_screen.dart';
 
 import '../../helpers/fake_app_clock.dart';
 
@@ -55,7 +60,7 @@ void main() {
 
       expect(currentPath(router), AppRoutes.dashboard);
 
-      expect(find.byType(ThemePreviewScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     // Test 2
@@ -69,59 +74,27 @@ void main() {
       expect(currentPath(router), AppRoutes.dashboard);
     });
 
-    // Test 3
-    testWidgets('Navigates to calendar route', (tester) async {
-      final router = await pumpApp(tester);
+    // Tests 3-6
+    final routeScreens = <String, Type>{
+      AppRoutes.calendar: CalendarScreen,
+      AppRoutes.expenses: ExpensesScreen,
+      AppRoutes.reports: ReportsScreen,
+      AppRoutes.settings: SettingsScreen,
+    };
 
-      router.go(AppRoutes.calendar);
+    for (final entry in routeScreens.entries) {
+      testWidgets('Navigates to ${entry.key}', (tester) async {
+        final router = await pumpApp(tester);
 
-      await tester.pumpAndSettle();
+        router.go(entry.key);
 
-      expect(currentPath(router), AppRoutes.calendar);
+        await tester.pumpAndSettle();
 
-      expect(find.byType(RoutePlaceholderScreen), findsOneWidget);
+        expect(currentPath(router), entry.key);
 
-      expect(find.text(AppRoutes.calendar), findsOneWidget);
-    });
-
-    // Test 4
-    testWidgets('Navigates to expenses route', (tester) async {
-      final router = await pumpApp(tester);
-
-      router.go(AppRoutes.expenses);
-
-      await tester.pumpAndSettle();
-
-      expect(currentPath(router), AppRoutes.expenses);
-
-      expect(find.text(AppRoutes.expenses), findsOneWidget);
-    });
-
-    // Test 5
-    testWidgets('Navigates to reports route', (tester) async {
-      final router = await pumpApp(tester);
-
-      router.go(AppRoutes.reports);
-
-      await tester.pumpAndSettle();
-
-      expect(currentPath(router), AppRoutes.reports);
-
-      expect(find.text(AppRoutes.reports), findsOneWidget);
-    });
-
-    // Test 6
-    testWidgets('Navigates to settings route', (tester) async {
-      final router = await pumpApp(tester);
-
-      router.go(AppRoutes.settings);
-
-      await tester.pumpAndSettle();
-
-      expect(currentPath(router), AppRoutes.settings);
-
-      expect(find.text(AppRoutes.settings), findsOneWidget);
-    });
+        expect(find.byType(entry.value), findsOneWidget);
+      });
+    }
 
     // Test 7
     testWidgets('Shows error screen for an unknown route', (tester) async {
@@ -156,7 +129,7 @@ void main() {
 
       expect(find.byType(RouteErrorScreen), findsNothing);
 
-      expect(find.byType(ThemePreviewScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     // Test 9
@@ -176,7 +149,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final monthLabel = tester.widget<Text>(
-        find.byKey(const Key('placeholder_selected_month')),
+        find.byKey(const Key('selected_month_label')),
       );
 
       expect(monthLabel.data, 'มกราคม 2570');
@@ -208,6 +181,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(currentPath(router), AppRoutes.reports);
+
+      expect(find.byType(ReportsScreen), findsOneWidget);
     });
 
     // Test 12
@@ -226,7 +201,7 @@ void main() {
 
         expect(currentPath(router), AppRoutes.settings);
 
-        expect(find.byType(RoutePlaceholderScreen), findsOneWidget);
+        expect(find.byType(SettingsScreen), findsOneWidget);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
 
