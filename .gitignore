@@ -61,8 +61,7 @@ app.*.map.json
 *.db
 *.db-wal
 *.db-shm
-*.db-
-
+*.db-journal
 
 # Personal backup files
 /backups/
@@ -79,3 +78,8 @@ app.*.map.json
 *.jks
 *.keystore
 android/key.properties
+android/local.properties
+
+# Test Outputs
+/test_results/
+/integration_test_results/
