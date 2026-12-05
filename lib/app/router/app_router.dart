@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:spendflow/app/router/app_routes.dart';
+import 'package:spendflow/app/shell/main_shell_screen.dart';
 import 'package:spendflow/app/theme/theme_preview_screen.dart';
 import 'package:spendflow/shared/widgets/route_error_screen.dart';
 import 'package:spendflow/shared/widgets/route_placeholder_screen.dart';
@@ -34,6 +35,7 @@ abstract final class AppRouter {
 
     return GoRouter(
       navigatorKey: rootNavigatorKey,
+
       initialLocation: initialLocation,
 
       debugLogDiagnostics: false,
@@ -55,9 +57,7 @@ abstract final class AppRouter {
         // Main application navigation
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
-            // Temporary shell.
-            // Bottom Navigation will be added in Phase 6.8.6.
-            return navigationShell;
+            return MainShellScreen(navigationShell: navigationShell);
           },
 
           branches: [

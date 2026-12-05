@@ -72,13 +72,25 @@ void main() {
   testWidgets('Preview button displays a snackbar', (tester) async {
     await pumpSpendFlow(tester);
 
-    final button = find.text('บันทึกค่าใช้จ่าย');
+    final button = find.widgetWithText(FilledButton, 'บันทึกค่าใช้จ่าย');
+
+    final dashboardScrollable = find
+        .descendant(
+          of: find.byType(ThemePreviewScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
 
     await tester.scrollUntilVisible(
       button,
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: dashboardScrollable,
     );
+
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+
+    expect(button.hitTestable(), findsOneWidget);
 
     await tester.tap(button);
     await tester.pumpAndSettle();
