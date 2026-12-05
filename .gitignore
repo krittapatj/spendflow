@@ -47,20 +47,27 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# SpendFlow local database files
+# Local SQLite databases
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+
 *.db
 *.db-wal
 *.db-shm
 *.db-journal
-*.sqlite
-*.sqlite3
-*.sqlite-wal
-*.sqlite-shm
 
 # Personal backup files
 /backups/
 /local_data/
 *.spendflow-backup
+/database_backups/
 
 # Environment files
 .env
@@ -71,3 +78,8 @@ app.*.map.json
 *.jks
 *.keystore
 android/key.properties
+android/local.properties
+
+# Test Outputs
+/test_results/
+/integration_test_results/

@@ -1,67 +1,345 @@
+
 # SpendFlow
 
-**Manage your spending, your way.**
+> Manage your spending, your way.
 
-SpendFlow is an offline personal expense planner for Android, designed to help users manage monthly income, planned expenses, daily spending, budgets, and family financial settlements.
+SpendFlow is an offline personal expense planner
+designed to help users manage monthly income,
+daily expenses, budgets, and family settlements.
 
-## Features
+## Project Information
 
-- Monthly Plan Management
-- Monthly Income Management
-- Calendar Management
-- Expense Planning
-- Daily Expense Tracking
-- Budget & Free Spending
-- Family Settlement
-- Dashboard
-- Reports & Analytics
-- Settings & Data Management
+| Item | Description |
+|---|---|
+| Project Name | SpendFlow |
+| Application Type | Personal Expense Planner |
+| Platform | Android |
+| Target Version | 1.0.0 |
+| Current Stage | Application Foundation |
+| Language | Thai |
+| Connectivity | Offline-first |
+
+## Development Status
+
+SpendFlow is currently under development.
+
+The application foundation has been implemented.
+Business features will be developed in Phase 7.
+
+### Application Foundation
+
+- [x] Flutter project initialization
+- [x] Feature-first project structure
+- [x] Material Design 3
+- [x] Thai localization
+- [x] Noto Sans Thai typography
+- [x] Riverpod state management
+- [x] Dependency injection
+- [x] GoRouter navigation
+- [x] Bottom navigation
+- [x] Feature placeholder screens
+- [x] SQLite and Drift foundation
+- [x] Database schema version 1
+- [x] Database migration foundation
+- [x] Foreign key configuration
+- [x] Shared value objects
+- [x] Shared UI components
+- [x] Foundation testing and verification
+
+## Planned Features
+
+- [ ] F01 - Monthly Plan Management
+- [ ] F02 - Monthly Income Management
+- [ ] F03 - Calendar Management
+- [ ] F04 - Expense Planning
+- [ ] F05 - Daily Expense Tracking
+- [ ] F06 - Budget and Free Spending
+- [ ] F07 - Family Settlement
+- [ ] F08 - Dashboard
+- [ ] F09 - Reports and Analytics
+- [ ] F10 - Settings and Data Management
+
+## Core Principles
+
+- Offline-first application.
+- No account registration or login.
+- No external backend server.
+- No cloud database.
+- No bank account integration.
+- Independent monthly financial plans.
+- Monetary values stored as integer satang.
+- Local data stored on the user's device.
+- Business calculations implemented in pure Dart.
 
 ## Technology Stack
 
-- Flutter
-- Dart
-- SQLite
-- Drift
-- Riverpod
-- Material Design 3
-
-## Architecture
-
-Feature-first + Layered Architecture with MVVM-inspired presentation.
+| Category | Technology |
+|---|---|
+| Framework | Flutter |
+| Language | Dart |
+| UI | Material Design 3 / material_ui |
+| State Management | Riverpod |
+| Navigation | GoRouter |
+| Database | SQLite |
+| Database ORM | Drift |
+| Localization | Flutter Localizations |
+| Typography | Noto Sans Thai |
+| Testing | Flutter Test / Integration Test |
+| Version Control | Git / GitHub |
 
 ## Development Environment
 
 - Flutter 3.50.1
 - Dart 3.14.0
-- Android SDK 36
+- Android SDK
+- Android Studio
 - Visual Studio Code
-- Android Studio & Android Emulator
+
+## Architecture
+
+SpendFlow follows a feature-first and layered
+architecture inspired by MVVM and Clean Architecture.
+
+### Presentation Layer
+
+Responsible for:
+
+- Screens and widgets
+- UI state
+- Controllers
+- Riverpod providers
+- User interactions
+
+### Domain Layer
+
+Responsible for:
+
+- Business entities
+- Value objects
+- Business rules
+- Calculations
+- Repository interfaces
+- Use cases
+
+### Data Layer
+
+Responsible for:
+
+- Repository implementations
+- SQLite persistence
+- Drift tables and DAOs
+- Database migrations
+- Data mapping
+
+## Project Structure
+
+```text
+spendflow/
+├── android/
+├── assets/
+│   ├── fonts/
+│   ├── icons/
+│   └── images/
+├── docs/
+├── integration_test/
+├── lib/
+│   ├── app/
+│   │   ├── router/
+│   │   ├── shell/
+│   │   └── theme/
+│   ├── core/
+│   │   ├── clock/
+│   │   ├── constants/
+│   │   ├── database/
+│   │   │   ├── daos/
+│   │   │   ├── migrations/
+│   │   │   └── tables/
+│   │   ├── errors/
+│   │   └── utils/
+│   ├── features/
+│   │   ├── monthly_plan/
+│   │   ├── income/
+│   │   ├── calendar/
+│   │   ├── expense/
+│   │   ├── budget/
+│   │   ├── family/
+│   │   ├── dashboard/
+│   │   ├── reports/
+│   │   └── settings/
+│   ├── shared/
+│   │   ├── domain/
+│   │   └── widgets/
+│   └── main.dart
+├── test/
+├── pubspec.yaml
+├── pubspec.lock
+└── README.md
+```
+
+## Application Navigation
+
+The application contains five main navigation tabs:
+
+1. Dashboard
+2. Calendar
+3. Expenses
+4. Reports
+5. Settings
+
+The current screens provide the application
+foundation and placeholders for future features.
+
+## Database
+
+SpendFlow uses SQLite with Drift for local persistence.
+
+### Current Schema
+
+Schema Version: 1
+
+Foundation tables:
+
+| Table | Description |
+|---|---|
+| app_settings | Application preferences |
+| monthly_plans | Monthly plan foundation |
+| day_types | Day type definitions |
+
+Additional tables and schema migrations will be
+implemented during business feature development.
 
 ## Getting Started
 
-Clone the repository and install dependencies:
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/krittapatj/spendflow.git
+cd spendflow
+```
+
+### 2. Install Dependencies
 
 ```bash
 flutter pub get
 ```
 
-Run the application on an Android device or emulator:
+### 3. Generate Drift Code
+
+```bash
+dart run build_runner build
+```
+
+### 4. Verify Development Environment
+
+```bash
+flutter doctor
+flutter devices
+```
+
+### 5. Run Application
 
 ```bash
 flutter run
 ```
 
-## Documentation
+To run on a specific Android device:
 
-Project requirements, business rules, technology decisions, system design, and UI/UX design are maintained in the `docs/` directory.
+```bash
+flutter run -d DEVICE_ID
+```
 
-## Project Status
+## Testing
 
-Currently under development.
+### Format Source Code
 
-Target release: v1.0.0
+```bash
+dart format lib test integration_test
+```
 
-## Privacy
+### Static Analysis
 
-SpendFlow is designed as an offline-first application. Personal financial data will be stored locally on the user's device without requiring an online account or backend server.
+```bash
+flutter analyze
+```
+
+### Unit, Database and Widget Tests
+
+```bash
+flutter test
+```
+
+### Database Tests
+
+```bash
+flutter test test/core/database/
+```
+
+### Android Integration Tests
+
+```bash
+flutter test integration_test/app_foundation_test.dart -d DEVICE_ID
+```
+
+### Verification Report
+
+See:
+
+[Application Foundation Verification](docs/phase-06/foundation_verification.md)
+
+## Data Privacy
+
+SpendFlow is designed to operate without an
+external server or an internet connection.
+
+Application data is stored locally using SQLite.
+
+Database files, personal backups, environment
+secrets, and Android signing keys must not be
+committed to the repository.
+
+Database encryption and backup/restore features
+are not implemented in the current foundation.
+
+## Development Roadmap
+
+| Phase | Description | Status |
+|---|---|---|
+| 1 | Requirement Analysis | Completed |
+| 2 | User Stories and Business Rules | Completed |
+| 3 | Technology Stack | Completed |
+| 4 | System Design | Completed |
+| 5 | UI/UX Design | Completed |
+| 6 | Development Environment and Foundation | In Progress |
+| 7 | Flutter Application Development | Planned |
+| 8 | Testing and Debugging | Planned |
+| 9 | Build APK and Release | Planned |
+
+## Git Workflow
+
+- main: Stable development baseline.
+- feature/*: Feature development branches.
+- fix/*: Bug fixes.
+- docs/*: Documentation updates.
+
+## Commit Convention
+
+```text
+feat | Add a new feature
+fix | Fix an existing issue
+chore | Update project configuration
+test | Add or update tests
+docs | Update documentation
+refactor | Improve code structure
+```
+
+## License
+
+This project is currently a private personal
+development project.
+
+Third-party dependencies and bundled fonts
+remain subject to their respective licenses.
+
+---
+
+SpendFlow — Manage your spending, your way.
