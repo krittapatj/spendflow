@@ -1,17 +1,24 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendflow/app/theme/app_colors.dart';
 import 'package:spendflow/app/theme/app_typography.dart';
 import 'package:spendflow/core/constants/app_constants.dart';
 import 'package:spendflow/core/utils/money_formatter.dart';
+import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
+import 'package:spendflow/shared/widgets/month_selector.dart';
 
-class ThemePreviewScreen extends StatelessWidget {
+class ThemePreviewScreen extends ConsumerWidget {
   const ThemePreviewScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+
+    final selectedMonth = ref.watch(selectedMonthProvider);
+
+    final monthNotifier = ref.read(selectedMonthProvider.notifier);
 
     final income = Money.fromBaht(9250);
     final expenses = Money.fromBaht(9000);
@@ -38,7 +45,7 @@ class ThemePreviewScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'DESIGN SYSTEM PREVIEW',
+              'APPLICATION FOUNDATION PREVIEW',
               style: textTheme.labelMedium?.copyWith(
                 color: AppColors.textMuted,
                 letterSpacing: 1,
@@ -49,13 +56,25 @@ class ThemePreviewScreen extends StatelessWidget {
 
             Text('ภาพรวมรายเดือน', style: textTheme.headlineMedium),
 
-            const SizedBox(height: 4),
+            const SizedBox(height: 16),
 
+            // Shared selected month
+            MonthSelector(
+              selectedMonth: selectedMonth,
+              onPrevious: monthNotifier.previousMonth,
+              onNext: monthNotifier.nextMonth,
+              onCurrentMonth: monthNotifier.goToCurrentMonth,
+            ),
+
+            const SizedBox(height: 12),
+
+            // Debug state
             Text(
-              'จัดการรายรับและค่าใช้จ่ายในแบบของคุณ',
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              'SelectedMonth: '
+              '${selectedMonth.toIsoString()}',
+              key: const Key('selected_month_debug'),
+              textAlign: TextAlign.center,
+              style: textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
             ),
 
             const SizedBox(height: 24),
@@ -90,7 +109,7 @@ class ThemePreviewScreen extends StatelessWidget {
                   const SizedBox(height: 8),
 
                   Text(
-                    'ตัวอย่างข้อมูลสำหรับทดสอบ Theme',
+                    'ข้อมูลตัวอย่างสำหรับทดสอบระบบ',
                     style: textTheme.bodySmall?.copyWith(
                       color: AppColors.primaryLight,
                     ),
@@ -101,7 +120,6 @@ class ThemePreviewScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // Income and expense cards
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -135,7 +153,6 @@ class ThemePreviewScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Pending expense
             Card(
               child: ListTile(
                 leading: Container(
@@ -180,7 +197,6 @@ class ThemePreviewScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // Filled Button
             FilledButton.icon(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -193,7 +209,6 @@ class ThemePreviewScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Outlined Button
             OutlinedButton(
               onPressed: () {
                 showDialog<void>(

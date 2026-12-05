@@ -1,9 +1,5 @@
-import 'package:flutter/material.dart';
-
-import 'package:spendflow/app/app.dart';
+import 'package:spendflow/app/bootstrap.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  runApp(const SpendFlowApp());
+  bootstrap();
 }
