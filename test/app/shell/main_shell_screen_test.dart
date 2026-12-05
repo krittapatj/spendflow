@@ -16,6 +16,10 @@ import 'package:spendflow/shared/widgets/route_error_screen.dart';
 
 import '../../helpers/fake_app_clock.dart';
 
+import 'package:spendflow/features/settings/presentation/providers/database_status_provider.dart';
+
+import '../../helpers/fake_database_status.dart';
+
 void main() {
   late ProviderContainer container;
 
@@ -23,6 +27,8 @@ void main() {
     container = ProviderContainer(
       overrides: [
         appClockProvider.overrideWithValue(FakeAppClock(DateTime(2026, 12, 5))),
+
+        databaseStatusProvider.overrideWith((ref) async => fakeDatabaseStatus),
       ],
     );
   });

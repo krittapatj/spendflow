@@ -1,0 +1,49 @@
+import 'package:drift/drift.dart';
+
+import 'package:spendflow/core/constants/database_constants.dart';
+import 'package:spendflow/core/database/database_connection.dart';
+import 'package:spendflow/core/database/migrations/database_migrations.dart';
+
+import 'package:spendflow/core/database/tables/app_settings_table.dart';
+import 'package:spendflow/core/database/tables/monthly_plans_table.dart';
+import 'package:spendflow/core/database/tables/day_types_table.dart';
+
+import 'package:spendflow/core/database/daos/app_settings_dao.dart';
+
+part 'app_database.g.dart';
+
+@DriftDatabase(
+  tables: [AppSettings, MonthlyPlans, DayTypes],
+  daos: [AppSettingsDao],
+)
+class AppDatabase extends _$AppDatabase {
+  // Production database.
+  AppDatabase() : super(AppDatabaseConnection.open());
+
+  // Custom executor for tests.
+  AppDatabase.forTesting(super.executor);
+
+  @override
+  int get schemaVersion => DatabaseConstants.schemaVersion;
+
+  @override
+  MigrationStrategy get migration => DatabaseMigrations.create(this);
+
+  Future<bool> isHealthy() async {
+    final result = await customSelect('SELECT 1 AS healthy').getSingle();
+
+    return result.read<int>('healthy') == 1;
+  }
+
+  Future<bool> isForeignKeysEnabled() async {
+    final result = await customSelect('PRAGMA foreign_keys').getSingle();
+
+    return result.read<int>('foreign_keys') == 1;
+  }
+
+  Future<int> getDatabaseVersion() async {
+    final result = await customSelect('PRAGMA user_version').getSingle();
+
+    return result.read<int>('user_version');
+  }
+}
