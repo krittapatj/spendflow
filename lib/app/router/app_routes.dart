@@ -1,4 +1,7 @@
 abstract final class AppRoutes {
+  // Root
+  static const String root = '/';
+
   // Main navigation
   static const String dashboard = '/dashboard';
   static const String calendar = '/calendar';
@@ -39,4 +42,13 @@ abstract final class AppRoutes {
   // Settings
   static const String categories = '/settings/categories';
   static const String backupRestore = '/settings/backup';
+
+  // Main branch paths
+  static const List<String> mainRoutes = [
+    dashboard,
+    calendar,
+    expenses,
+    reports,
+    settings,
+  ];
 }
