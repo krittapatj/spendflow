@@ -11,8 +11,13 @@ abstract final class AppRoutes {
 
   // Monthly plan
   static const String monthlyPlans = '/monthly-plans';
-  static const String createMonthlyPlan = '/monthly-plans/create';
-  static const String editMonthlyPlan = '/monthly-plans/:id/edit';
+  static const String monthlyPlanCreateSegment = 'create';
+  static const String monthlyPlanEditSegment = ':id/edit';
+  static const String createMonthlyPlan =
+      '$monthlyPlans/$monthlyPlanCreateSegment';
+  static const String editMonthlyPlan = '$monthlyPlans/$monthlyPlanEditSegment';
+
+  static String monthlyPlanEditLocation(int id) => '$monthlyPlans/$id/edit';
 
   // Income
   static const String income = '/income';

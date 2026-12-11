@@ -330,8 +330,50 @@ class $MonthlyPlansTable extends MonthlyPlans
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _familyModeMeta = const VerificationMeta(
+    'familyMode',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, year, month, createdAt, updatedAt];
+  late final GeneratedColumn<String> familyMode = GeneratedColumn<String>(
+    'family_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('offset'),
+  );
+  static const VerificationMeta _familyPayerNameMeta = const VerificationMeta(
+    'familyPayerName',
+  );
+  @override
+  late final GeneratedColumn<String> familyPayerName = GeneratedColumn<String>(
+    'family_payer_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('แม่'),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    year,
+    month,
+    createdAt,
+    updatedAt,
+    familyMode,
+    familyPayerName,
+    notes,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -375,6 +417,27 @@ class $MonthlyPlansTable extends MonthlyPlans
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('family_mode')) {
+      context.handle(
+        _familyModeMeta,
+        familyMode.isAcceptableOrUnknown(data['family_mode']!, _familyModeMeta),
+      );
+    }
+    if (data.containsKey('family_payer_name')) {
+      context.handle(
+        _familyPayerNameMeta,
+        familyPayerName.isAcceptableOrUnknown(
+          data['family_payer_name']!,
+          _familyPayerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
     return context;
   }
 
@@ -408,6 +471,18 @@ class $MonthlyPlansTable extends MonthlyPlans
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      familyMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_mode'],
+      )!,
+      familyPayerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_payer_name'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
     );
   }
 
@@ -423,12 +498,18 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
   final int month;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String familyMode;
+  final String familyPayerName;
+  final String? notes;
   const MonthlyPlanRow({
     required this.id,
     required this.year,
     required this.month,
     required this.createdAt,
     required this.updatedAt,
+    required this.familyMode,
+    required this.familyPayerName,
+    this.notes,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -438,6 +519,11 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
     map['month'] = Variable<int>(month);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['family_mode'] = Variable<String>(familyMode);
+    map['family_payer_name'] = Variable<String>(familyPayerName);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
     return map;
   }
 
@@ -448,6 +534,11 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
       month: Value(month),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      familyMode: Value(familyMode),
+      familyPayerName: Value(familyPayerName),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
     );
   }
 
@@ -462,6 +553,9 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
       month: serializer.fromJson<int>(json['month']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      familyMode: serializer.fromJson<String>(json['familyMode']),
+      familyPayerName: serializer.fromJson<String>(json['familyPayerName']),
+      notes: serializer.fromJson<String?>(json['notes']),
     );
   }
   @override
@@ -473,6 +567,9 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
       'month': serializer.toJson<int>(month),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'familyMode': serializer.toJson<String>(familyMode),
+      'familyPayerName': serializer.toJson<String>(familyPayerName),
+      'notes': serializer.toJson<String?>(notes),
     };
   }
 
@@ -482,12 +579,18 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
     int? month,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? familyMode,
+    String? familyPayerName,
+    Value<String?> notes = const Value.absent(),
   }) => MonthlyPlanRow(
     id: id ?? this.id,
     year: year ?? this.year,
     month: month ?? this.month,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    familyMode: familyMode ?? this.familyMode,
+    familyPayerName: familyPayerName ?? this.familyPayerName,
+    notes: notes.present ? notes.value : this.notes,
   );
   MonthlyPlanRow copyWithCompanion(MonthlyPlansCompanion data) {
     return MonthlyPlanRow(
@@ -496,6 +599,13 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
       month: data.month.present ? data.month.value : this.month,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      familyMode: data.familyMode.present
+          ? data.familyMode.value
+          : this.familyMode,
+      familyPayerName: data.familyPayerName.present
+          ? data.familyPayerName.value
+          : this.familyPayerName,
+      notes: data.notes.present ? data.notes.value : this.notes,
     );
   }
 
@@ -506,13 +616,25 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
           ..write('year: $year, ')
           ..write('month: $month, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('familyMode: $familyMode, ')
+          ..write('familyPayerName: $familyPayerName, ')
+          ..write('notes: $notes')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, year, month, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    year,
+    month,
+    createdAt,
+    updatedAt,
+    familyMode,
+    familyPayerName,
+    notes,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -521,7 +643,10 @@ class MonthlyPlanRow extends DataClass implements Insertable<MonthlyPlanRow> {
           other.year == this.year &&
           other.month == this.month &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.familyMode == this.familyMode &&
+          other.familyPayerName == this.familyPayerName &&
+          other.notes == this.notes);
 }
 
 class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
@@ -530,12 +655,18 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
   final Value<int> month;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<String> familyMode;
+  final Value<String> familyPayerName;
+  final Value<String?> notes;
   const MonthlyPlansCompanion({
     this.id = const Value.absent(),
     this.year = const Value.absent(),
     this.month = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.familyMode = const Value.absent(),
+    this.familyPayerName = const Value.absent(),
+    this.notes = const Value.absent(),
   });
   MonthlyPlansCompanion.insert({
     this.id = const Value.absent(),
@@ -543,6 +674,9 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
     required int month,
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.familyMode = const Value.absent(),
+    this.familyPayerName = const Value.absent(),
+    this.notes = const Value.absent(),
   }) : year = Value(year),
        month = Value(month);
   static Insertable<MonthlyPlanRow> custom({
@@ -551,6 +685,9 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
     Expression<int>? month,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? familyMode,
+    Expression<String>? familyPayerName,
+    Expression<String>? notes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -558,6 +695,9 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
       if (month != null) 'month': month,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (familyMode != null) 'family_mode': familyMode,
+      if (familyPayerName != null) 'family_payer_name': familyPayerName,
+      if (notes != null) 'notes': notes,
     });
   }
 
@@ -567,6 +707,9 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
     Value<int>? month,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<String>? familyMode,
+    Value<String>? familyPayerName,
+    Value<String?>? notes,
   }) {
     return MonthlyPlansCompanion(
       id: id ?? this.id,
@@ -574,6 +717,9 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
       month: month ?? this.month,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      familyMode: familyMode ?? this.familyMode,
+      familyPayerName: familyPayerName ?? this.familyPayerName,
+      notes: notes ?? this.notes,
     );
   }
 
@@ -595,6 +741,15 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (familyMode.present) {
+      map['family_mode'] = Variable<String>(familyMode.value);
+    }
+    if (familyPayerName.present) {
+      map['family_payer_name'] = Variable<String>(familyPayerName.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
     return map;
   }
 
@@ -605,7 +760,10 @@ class MonthlyPlansCompanion extends UpdateCompanion<MonthlyPlanRow> {
           ..write('year: $year, ')
           ..write('month: $month, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('familyMode: $familyMode, ')
+          ..write('familyPayerName: $familyPayerName, ')
+          ..write('notes: $notes')
           ..write(')'))
         .toString();
   }
@@ -1073,6 +1231,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
+  late final MonthlyPlanDao monthlyPlanDao = MonthlyPlanDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1262,6 +1423,9 @@ typedef $$MonthlyPlansTableCreateCompanionBuilder =
       required int month,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<String> familyMode,
+      Value<String> familyPayerName,
+      Value<String?> notes,
     });
 typedef $$MonthlyPlansTableUpdateCompanionBuilder =
     MonthlyPlansCompanion Function({
@@ -1270,6 +1434,9 @@ typedef $$MonthlyPlansTableUpdateCompanionBuilder =
       Value<int> month,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<String> familyMode,
+      Value<String> familyPayerName,
+      Value<String?> notes,
     });
 
 class $$MonthlyPlansTableFilterComposer
@@ -1303,6 +1470,21 @@ class $$MonthlyPlansTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get familyMode => $composableBuilder(
+    column: $table.familyMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get familyPayerName => $composableBuilder(
+    column: $table.familyPayerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1340,6 +1522,21 @@ class $$MonthlyPlansTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get familyMode => $composableBuilder(
+    column: $table.familyMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get familyPayerName => $composableBuilder(
+    column: $table.familyPayerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MonthlyPlansTableAnnotationComposer
@@ -1365,6 +1562,19 @@ class $$MonthlyPlansTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get familyMode => $composableBuilder(
+    column: $table.familyMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get familyPayerName => $composableBuilder(
+    column: $table.familyPayerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
 }
 
 class $$MonthlyPlansTableTableManager
@@ -1403,12 +1613,18 @@ class $$MonthlyPlansTableTableManager
                 Value<int> month = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> familyMode = const Value.absent(),
+                Value<String> familyPayerName = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
               }) => MonthlyPlansCompanion(
                 id: id,
                 year: year,
                 month: month,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                familyMode: familyMode,
+                familyPayerName: familyPayerName,
+                notes: notes,
               ),
           createCompanionCallback:
               ({
@@ -1417,12 +1633,18 @@ class $$MonthlyPlansTableTableManager
                 required int month,
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> familyMode = const Value.absent(),
+                Value<String> familyPayerName = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
               }) => MonthlyPlansCompanion.insert(
                 id: id,
                 year: year,
                 month: month,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                familyMode: familyMode,
+                familyPayerName: familyPayerName,
+                notes: notes,
               ),
           withReferenceMapper: (p0) => p0
               .map(

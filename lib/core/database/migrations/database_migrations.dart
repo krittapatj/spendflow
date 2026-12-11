@@ -13,12 +13,21 @@ abstract final class DatabaseMigrations {
       },
 
       onUpgrade: (migrator, from, to) async {
-        // Future schema migrations will be added here.
-        if (from == to) {
-          return;
+        if (from != 1 || to != 2) {
+          throw UnsupportedError(
+            'Unsupported database migration: $from -> $to',
+          );
         }
 
-        throw UnsupportedError('Unsupported database migration: $from -> $to');
+        await database.transaction(() async {
+          final plans = database.monthlyPlans;
+          await migrator.addColumn(plans, plans.familyMode);
+          await migrator.addColumn(plans, plans.familyPayerName);
+          await migrator.addColumn(plans, plans.notes);
+
+          // Commit the schema version with the columns so opening can be retried.
+          await database.customStatement('PRAGMA user_version = 2');
+        });
       },
 
       beforeOpen: (details) async {
