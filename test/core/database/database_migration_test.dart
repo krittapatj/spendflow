@@ -1,0 +1,81 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spendflow/core/database/app_database.dart';
+
+void main() {
+  test('Upgrades a v1 database and preserves its existing records', () async {
+    final directory = await Directory.systemTemp.createTemp('spendflow_v1_');
+    final file = File(
+      '${directory.path}${Platform.pathSeparator}spendflow.sqlite',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+
+    // Freeze the v1 schema so this fixture does not depend on current tables.
+    final database = AppDatabase.forTesting(
+      NativeDatabase(
+        file,
+        setup: (sqlite) {
+          sqlite.execute('''
+            CREATE TABLE app_settings (
+              key TEXT NOT NULL PRIMARY KEY,
+              value TEXT NOT NULL,
+              updated_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER))
+            );
+            CREATE TABLE monthly_plans (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              year INTEGER NOT NULL CHECK (year BETWEEN 1 AND 9999),
+              month INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              updated_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              UNIQUE(year, month)
+            );
+            CREATE TABLE day_types (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              code TEXT NOT NULL UNIQUE,
+              name TEXT NOT NULL,
+              is_work_day INTEGER NOT NULL DEFAULT 0 CHECK (is_work_day IN (0, 1)),
+              is_system INTEGER NOT NULL DEFAULT 0 CHECK (is_system IN (0, 1)),
+              is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+              sort_order INTEGER NOT NULL DEFAULT 0
+            );
+            INSERT INTO app_settings (key, value) VALUES ('language', 'en');
+            INSERT INTO day_types (id, code, name) VALUES (9, 'CUSTOM', 'วันพิเศษ');
+            INSERT INTO monthly_plans (id, year, month, created_at, updated_at)
+            VALUES (7, 2026, 12, 1796083200, 1796169600);
+            PRAGMA user_version = 1;
+          ''');
+        },
+      ),
+    );
+
+    try {
+      expect(await database.getDatabaseVersion(), 2);
+      expect(await database.isForeignKeysEnabled(), isTrue);
+
+      final plan = await database.select(database.monthlyPlans).getSingle();
+      expect(plan.id, 7);
+      expect(plan.year, 2026);
+      expect(plan.month, 12);
+      expect(plan.createdAt.millisecondsSinceEpoch, 1796083200000);
+      expect(plan.updatedAt.millisecondsSinceEpoch, 1796169600000);
+      expect(plan.familyMode, 'offset');
+      expect(plan.familyPayerName, 'แม่');
+      expect(plan.notes, isNull);
+
+      expect(await database.appSettingsDao.getValue('language'), 'en');
+      expect(
+        (await database.select(database.dayTypes).getSingle()).name,
+        'วันพิเศษ',
+      );
+    } finally {
+      await database.close();
+    }
+
+    final reopened = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(reopened.close);
+    expect(await reopened.getDatabaseVersion(), 2);
+    expect((await reopened.select(reopened.monthlyPlans).getSingle()).id, 7);
+  });
+}

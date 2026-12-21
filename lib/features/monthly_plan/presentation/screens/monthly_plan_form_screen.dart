@@ -1,0 +1,321 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:spendflow/app/router/app_routes.dart';
+import 'package:spendflow/core/errors/app_exception.dart';
+import 'package:spendflow/core/utils/date_utils.dart';
+import 'package:spendflow/features/monthly_plan/domain/entities/family_mode.dart';
+import 'package:spendflow/features/monthly_plan/domain/entities/monthly_plan.dart';
+import 'package:spendflow/features/monthly_plan/domain/entities/monthly_plan_draft.dart';
+import 'package:spendflow/features/monthly_plan/domain/entities/monthly_plan_exception.dart';
+import 'package:spendflow/features/monthly_plan/presentation/providers/monthly_plan_providers.dart';
+import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
+import 'package:spendflow/features/monthly_plan/presentation/widgets/monthly_plan_month_picker.dart';
+import 'package:spendflow/shared/domain/value_objects/year_month.dart';
+import 'package:spendflow/shared/widgets/error_state.dart';
+import 'package:spendflow/shared/widgets/loading_indicator.dart';
+
+class MonthlyPlanFormScreen extends ConsumerWidget {
+  final int? planId;
+
+  const MonthlyPlanFormScreen({super.key, this.planId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = planId;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(id == null ? 'สร้างแผนรายเดือน' : 'แก้ไขแผนรายเดือน'),
+      ),
+      body: SafeArea(
+        top: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: id == null
+                ? _MonthlyPlanEditor(
+                    initialMonth: ref.watch(selectedMonthProvider),
+                  )
+                : ref
+                      .watch(monthlyPlanProvider(id))
+                      .when(
+                        loading: () => const LoadingIndicator(),
+                        error: (error, stack) => SingleChildScrollView(
+                          child: ErrorState(
+                            message: 'โหลดแผนรายเดือนไม่สำเร็จ',
+                            onRetry: () =>
+                                ref.invalidate(monthlyPlanProvider(id)),
+                          ),
+                        ),
+                        data: (plan) {
+                          if (plan == null) {
+                            return const SingleChildScrollView(
+                              child: ErrorState(message: 'ไม่พบแผนรายเดือนนี้'),
+                            );
+                          }
+                          return _MonthlyPlanEditor(
+                            key: ValueKey(plan.id),
+                            initialMonth: plan.yearMonth,
+                            plan: plan,
+                          );
+                        },
+                      ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MonthlyPlanEditor extends ConsumerStatefulWidget {
+  final YearMonth initialMonth;
+  final MonthlyPlan? plan;
+
+  const _MonthlyPlanEditor({super.key, required this.initialMonth, this.plan});
+
+  @override
+  ConsumerState<_MonthlyPlanEditor> createState() => _MonthlyPlanEditorState();
+}
+
+class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _payer;
+  late final TextEditingController _notes;
+  late YearMonth _month;
+  late FamilyMode _familyMode;
+  bool _busy = false;
+  bool _duplicate = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _month = widget.initialMonth;
+    final defaults = MonthlyPlanDraft(yearMonth: _month);
+    _familyMode = widget.plan?.familyMode ?? defaults.familyMode;
+    _payer = TextEditingController(
+      text: widget.plan?.familyPayerName ?? defaults.familyPayerName,
+    );
+    _notes = TextEditingController(text: widget.plan?.notes);
+  }
+
+  @override
+  void dispose() {
+    _payer.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickMonth() async {
+    final month = await showDialog<YearMonth>(
+      context: context,
+      builder: (context) => MonthlyPlanMonthPicker(initialMonth: _month),
+    );
+    if (!mounted || month == null || month == _month) return;
+    setState(() {
+      _month = month;
+      _duplicate = false;
+      _error = null;
+    });
+  }
+
+  Future<void> _copyPreviousMonth() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final previous = await ref
+          .read(monthlyPlanServiceProvider)
+          .copyPreviousSettings(_month);
+      if (!mounted) return;
+      if (previous == null) {
+        _showMessage('ไม่พบแผนของเดือนก่อนหน้า');
+        return;
+      }
+      setState(() {
+        _familyMode = previous.familyMode;
+        _payer.text = previous.familyPayerName;
+      });
+    } catch (_) {
+      if (mounted) _showMessage('คัดลอกการตั้งค่าไม่สำเร็จ กรุณาลองอีกครั้ง');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openExistingPlan() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final plan = await ref
+          .read(monthlyPlanServiceProvider)
+          .findByMonth(_month);
+      if (!mounted) return;
+      if (plan == null) {
+        setState(() {
+          _duplicate = false;
+          _error = null;
+        });
+        return;
+      }
+      context.pushReplacement(AppRoutes.monthlyPlanEditLocation(plan.id));
+    } catch (_) {
+      if (mounted) _showMessage('เปิดแผนรายเดือนไม่สำเร็จ กรุณาลองอีกครั้ง');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _duplicate = false;
+      _error = null;
+    });
+    final draft = MonthlyPlanDraft(
+      yearMonth: _month,
+      familyMode: _familyMode,
+      familyPayerName: _payer.text,
+      notes: _notes.text,
+    );
+    try {
+      final service = ref.read(monthlyPlanServiceProvider);
+      final id = widget.plan?.id;
+      if (id == null) {
+        await service.create(draft);
+      } else {
+        await service.update(id, draft);
+      }
+      if (!mounted) return;
+      _showMessage('บันทึกแผนรายเดือนแล้ว');
+      context.pop();
+    } on DuplicateMonthlyPlanException {
+      if (!mounted) return;
+      setState(() {
+        _duplicate = true;
+        _error = 'มีแผนรายเดือนนี้แล้ว';
+      });
+    } on AppException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'บันทึกแผนรายเดือนไม่สำเร็จ กรุณาลองอีกครั้ง');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.plan != null;
+    final monthLabel = AppDateUtils.formatThaiMonth(_month);
+    final theme = Theme.of(context);
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        children: [
+          Text(
+            editing ? 'เดือนของแผน' : 'เดือนที่ต้องการสร้าง',
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+          if (editing)
+            Text(monthLabel, style: theme.textTheme.titleLarge)
+          else ...[
+            OutlinedButton.icon(
+              key: const Key('monthly_plan_pick_month'),
+              onPressed: _busy ? null : _pickMonth,
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: Text(monthLabel),
+            ),
+            const SizedBox(height: 4),
+            TextButton.icon(
+              key: const Key('copy_previous_month'),
+              onPressed: _busy || (_month.year == 1 && _month.month == 1)
+                  ? null
+                  : _copyPreviousMonth,
+              icon: const Icon(Icons.copy_outlined),
+              label: const Text('คัดลอกการตั้งค่าเดือนก่อน'),
+            ),
+          ],
+          const SizedBox(height: 20),
+          DropdownButtonFormField<FamilyMode>(
+            key: ValueKey(_familyMode),
+            initialValue: _familyMode,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'รูปแบบการจัดการเงิน'),
+            items: [
+              for (final mode in FamilyMode.values)
+                DropdownMenuItem(value: mode, child: Text(mode.label)),
+            ],
+            onChanged: _busy
+                ? null
+                : (mode) {
+                    if (mode != null) setState(() => _familyMode = mode);
+                  },
+          ),
+          const SizedBox(height: 6),
+          Text(_familyMode.description, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 16),
+          TextFormField(
+            key: const Key('monthly_plan_payer'),
+            controller: _payer,
+            enabled: !_busy,
+            maxLength: MonthlyPlanDraft.maxFamilyPayerNameLength,
+            decoration: const InputDecoration(labelText: 'ชื่อผู้สนับสนุน'),
+            textInputAction: TextInputAction.next,
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'กรุณาระบุชื่อผู้สนับสนุน'
+                : null,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            key: const Key('monthly_plan_notes'),
+            controller: _notes,
+            enabled: !_busy,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: MonthlyPlanDraft.maxNotesLength,
+            decoration: const InputDecoration(
+              labelText: 'หมายเหตุ',
+              hintText: 'ระบุเพิ่มเติม (ไม่บังคับ)',
+              alignLabelWithHint: true,
+            ),
+          ),
+          if (_error case final error?) ...[
+            const SizedBox(height: 12),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ),
+          ],
+          if (_duplicate)
+            TextButton(
+              onPressed: _busy ? null : _openExistingPlan,
+              child: const Text('เปิดแผนเดิม'),
+            ),
+          const SizedBox(height: 16),
+          FilledButton(
+            key: const Key('save_monthly_plan'),
+            onPressed: _busy ? null : _save,
+            child: const Text('บันทึกแผนรายเดือน'),
+          ),
+        ],
+      ),
+    );
+  }
+}

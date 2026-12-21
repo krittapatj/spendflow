@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/theme/app_colors.dart';
 import 'package:spendflow/features/settings/presentation/widgets/database_status_card.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
@@ -37,6 +39,16 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(height: 24),
+
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.calendar_month_outlined),
+                title: const Text('จัดการแผนรายเดือน'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.monthlyPlans),
+              ),
+            ),
             const SizedBox(height: 24),
 
             Text('Application Foundation', style: theme.textTheme.titleMedium),

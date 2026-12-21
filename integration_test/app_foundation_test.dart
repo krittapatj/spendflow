@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:spendflow/app/app.dart';
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/router/router_provider.dart';
+import 'package:spendflow/core/constants/database_constants.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
@@ -116,7 +117,7 @@ void main() {
 
         expect(status.isHealthy, isTrue);
         expect(status.foreignKeysEnabled, isTrue);
-        expect(status.schemaVersion, 1);
+        expect(status.schemaVersion, DatabaseConstants.schemaVersion);
         expect(status.settingsCount, 3);
         expect(status.dayTypesCount, 5);
         expect(status.monthlyPlansCount, 0);

@@ -9,12 +9,13 @@ import 'package:spendflow/core/database/tables/monthly_plans_table.dart';
 import 'package:spendflow/core/database/tables/day_types_table.dart';
 
 import 'package:spendflow/core/database/daos/app_settings_dao.dart';
+import 'package:spendflow/core/database/daos/monthly_plan_dao.dart';
 
 part 'app_database.g.dart';
 
 @DriftDatabase(
   tables: [AppSettings, MonthlyPlans, DayTypes],
-  daos: [AppSettingsDao],
+  daos: [AppSettingsDao, MonthlyPlanDao],
 )
 class AppDatabase extends _$AppDatabase {
   // Production database.

@@ -10,7 +10,9 @@ import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/widgets/month_selector.dart';
 
 class ThemePreviewScreen extends ConsumerWidget {
-  const ThemePreviewScreen({super.key});
+  final Widget? appBarAction;
+
+  const ThemePreviewScreen({super.key, this.appBarAction});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,14 +31,15 @@ class ThemePreviewScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppConstants.appName),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 20),
-            child: Icon(
-              Icons.account_balance_wallet_outlined,
-              color: AppColors.primaryDark,
-            ),
-          ),
+        actions: [
+          appBarAction ??
+              const Padding(
+                padding: EdgeInsets.only(right: 20),
+                child: Icon(
+                  Icons.account_balance_wallet_outlined,
+                  color: AppColors.primaryDark,
+                ),
+              ),
         ],
       ),
       body: SafeArea(

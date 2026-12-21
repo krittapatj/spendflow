@@ -17,6 +17,12 @@ class MonthlyPlans extends Table {
 
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
+  TextColumn get familyMode => text().withDefault(const Constant('offset'))();
+
+  TextColumn get familyPayerName => text().withDefault(const Constant('แม่'))();
+
+  TextColumn get notes => text().nullable()();
+
   @override
   List<Set<Column>> get uniqueKeys => [
     {year, month},

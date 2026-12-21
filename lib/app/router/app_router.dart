@@ -7,6 +7,8 @@ import 'package:spendflow/app/shell/main_shell_screen.dart';
 import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:spendflow/features/calendar/presentation/screens/calendar_screen.dart';
 import 'package:spendflow/features/expense/presentation/screens/expenses_screen.dart';
+import 'package:spendflow/features/monthly_plan/presentation/screens/monthly_plan_form_screen.dart';
+import 'package:spendflow/features/monthly_plan/presentation/screens/monthly_plan_list_screen.dart';
 import 'package:spendflow/features/reports/presentation/screens/reports_screen.dart';
 import 'package:spendflow/features/settings/presentation/screens/settings_screen.dart';
 
@@ -51,6 +53,27 @@ abstract final class AppRouter {
           redirect: (context, state) {
             return AppRoutes.dashboard;
           },
+        ),
+
+        GoRoute(
+          path: AppRoutes.monthlyPlans,
+          builder: (context, state) => const MonthlyPlanListScreen(),
+          routes: [
+            GoRoute(
+              path: AppRoutes.monthlyPlanCreateSegment,
+              builder: (context, state) => const MonthlyPlanFormScreen(),
+            ),
+            GoRoute(
+              path: AppRoutes.monthlyPlanEditSegment,
+              builder: (context, state) {
+                final id = int.tryParse(state.pathParameters['id'] ?? '');
+                if (id == null || id < 1) {
+                  return RouteErrorScreen(location: state.uri.path);
+                }
+                return MonthlyPlanFormScreen(planId: id);
+              },
+            ),
+          ],
         ),
 
         StatefulShellRoute.indexedStack(

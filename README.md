@@ -24,8 +24,8 @@ daily expenses, budgets, and family settlements.
 The application foundation has been completed
 and verified.
 
-SpendFlow is now entering Phase 7:
-Flutter Application Development.
+Phase 7 (Flutter Application Development) is in progress.
+Phase 7.1 adds monthly plan management.
 
 ### Application Foundation
 
@@ -49,7 +49,7 @@ Flutter Application Development.
 
 ## Planned Features
 
-- [ ] F01 - Monthly Plan Management
+- [x] F01 - Monthly Plan Management
 - [ ] F02 - Monthly Income Management
 - [ ] F03 - Calendar Management
 - [ ] F04 - Expense Planning
@@ -187,8 +187,8 @@ The application contains five main navigation tabs:
 4. Reports
 5. Settings
 
-The current screens provide the application
-foundation and placeholders for future features.
+Open Monthly Plan Management from Dashboard or Settings to create, copy settings
+from the previous month, edit, or delete plans.
 
 ## Database
 
@@ -196,18 +196,18 @@ SpendFlow uses SQLite with Drift for local persistence.
 
 ### Current Schema
 
-Schema Version: 1
+Schema Version: 2
 
 Foundation tables:
 
 | Table | Description |
 |---|---|
 | app_settings | Application preferences |
-| monthly_plans | Monthly plan foundation |
+| monthly_plans | Monthly plans, family settings, and notes |
 | day_types | Day type definitions |
 
-Additional tables and schema migrations will be
-implemented during business feature development.
+The v1 to v2 migration preserves existing data and adds the family settings and
+notes columns to existing monthly plans.
 
 ## Getting Started
 
