@@ -1222,12 +1222,577 @@ class DayTypesCompanion extends UpdateCompanion<DayTypeRow> {
   }
 }
 
+class $CalendarDaysTable extends CalendarDays
+    with TableInfo<$CalendarDaysTable, CalendarDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CalendarDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _monthlyPlanIdMeta = const VerificationMeta(
+    'monthlyPlanId',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPlanId = GeneratedColumn<int>(
+    'monthly_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES monthly_plans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayTypeIdMeta = const VerificationMeta(
+    'dayTypeId',
+  );
+  @override
+  late final GeneratedColumn<int> dayTypeId = GeneratedColumn<int>(
+    'day_type_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES day_types (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [monthlyPlanId, date, dayTypeId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'calendar_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CalendarDayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('monthly_plan_id')) {
+      context.handle(
+        _monthlyPlanIdMeta,
+        monthlyPlanId.isAcceptableOrUnknown(
+          data['monthly_plan_id']!,
+          _monthlyPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPlanIdMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('day_type_id')) {
+      context.handle(
+        _dayTypeIdMeta,
+        dayTypeId.isAcceptableOrUnknown(data['day_type_id']!, _dayTypeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayTypeIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {monthlyPlanId, date};
+  @override
+  CalendarDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CalendarDayRow(
+      monthlyPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_plan_id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      dayTypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_type_id'],
+      )!,
+    );
+  }
+
+  @override
+  $CalendarDaysTable createAlias(String alias) {
+    return $CalendarDaysTable(attachedDatabase, alias);
+  }
+}
+
+class CalendarDayRow extends DataClass implements Insertable<CalendarDayRow> {
+  final int monthlyPlanId;
+  final String date;
+  final int dayTypeId;
+  const CalendarDayRow({
+    required this.monthlyPlanId,
+    required this.date,
+    required this.dayTypeId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['monthly_plan_id'] = Variable<int>(monthlyPlanId);
+    map['date'] = Variable<String>(date);
+    map['day_type_id'] = Variable<int>(dayTypeId);
+    return map;
+  }
+
+  CalendarDaysCompanion toCompanion(bool nullToAbsent) {
+    return CalendarDaysCompanion(
+      monthlyPlanId: Value(monthlyPlanId),
+      date: Value(date),
+      dayTypeId: Value(dayTypeId),
+    );
+  }
+
+  factory CalendarDayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CalendarDayRow(
+      monthlyPlanId: serializer.fromJson<int>(json['monthlyPlanId']),
+      date: serializer.fromJson<String>(json['date']),
+      dayTypeId: serializer.fromJson<int>(json['dayTypeId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'monthlyPlanId': serializer.toJson<int>(monthlyPlanId),
+      'date': serializer.toJson<String>(date),
+      'dayTypeId': serializer.toJson<int>(dayTypeId),
+    };
+  }
+
+  CalendarDayRow copyWith({int? monthlyPlanId, String? date, int? dayTypeId}) =>
+      CalendarDayRow(
+        monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+        date: date ?? this.date,
+        dayTypeId: dayTypeId ?? this.dayTypeId,
+      );
+  CalendarDayRow copyWithCompanion(CalendarDaysCompanion data) {
+    return CalendarDayRow(
+      monthlyPlanId: data.monthlyPlanId.present
+          ? data.monthlyPlanId.value
+          : this.monthlyPlanId,
+      date: data.date.present ? data.date.value : this.date,
+      dayTypeId: data.dayTypeId.present ? data.dayTypeId.value : this.dayTypeId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CalendarDayRow(')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('date: $date, ')
+          ..write('dayTypeId: $dayTypeId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(monthlyPlanId, date, dayTypeId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CalendarDayRow &&
+          other.monthlyPlanId == this.monthlyPlanId &&
+          other.date == this.date &&
+          other.dayTypeId == this.dayTypeId);
+}
+
+class CalendarDaysCompanion extends UpdateCompanion<CalendarDayRow> {
+  final Value<int> monthlyPlanId;
+  final Value<String> date;
+  final Value<int> dayTypeId;
+  final Value<int> rowid;
+  const CalendarDaysCompanion({
+    this.monthlyPlanId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.dayTypeId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CalendarDaysCompanion.insert({
+    required int monthlyPlanId,
+    required String date,
+    required int dayTypeId,
+    this.rowid = const Value.absent(),
+  }) : monthlyPlanId = Value(monthlyPlanId),
+       date = Value(date),
+       dayTypeId = Value(dayTypeId);
+  static Insertable<CalendarDayRow> custom({
+    Expression<int>? monthlyPlanId,
+    Expression<String>? date,
+    Expression<int>? dayTypeId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (monthlyPlanId != null) 'monthly_plan_id': monthlyPlanId,
+      if (date != null) 'date': date,
+      if (dayTypeId != null) 'day_type_id': dayTypeId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CalendarDaysCompanion copyWith({
+    Value<int>? monthlyPlanId,
+    Value<String>? date,
+    Value<int>? dayTypeId,
+    Value<int>? rowid,
+  }) {
+    return CalendarDaysCompanion(
+      monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+      date: date ?? this.date,
+      dayTypeId: dayTypeId ?? this.dayTypeId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (monthlyPlanId.present) {
+      map['monthly_plan_id'] = Variable<int>(monthlyPlanId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (dayTypeId.present) {
+      map['day_type_id'] = Variable<int>(dayTypeId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CalendarDaysCompanion(')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('date: $date, ')
+          ..write('dayTypeId: $dayTypeId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CalendarWeekdaysTable extends CalendarWeekdays
+    with TableInfo<$CalendarWeekdaysTable, CalendarWeekdayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CalendarWeekdaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _monthlyPlanIdMeta = const VerificationMeta(
+    'monthlyPlanId',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPlanId = GeneratedColumn<int>(
+    'monthly_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES monthly_plans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _weekdayMeta = const VerificationMeta(
+    'weekday',
+  );
+  @override
+  late final GeneratedColumn<int> weekday = GeneratedColumn<int>(
+    'weekday',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(weekday).isBetweenValues(1, 7),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayTypeIdMeta = const VerificationMeta(
+    'dayTypeId',
+  );
+  @override
+  late final GeneratedColumn<int> dayTypeId = GeneratedColumn<int>(
+    'day_type_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES day_types (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [monthlyPlanId, weekday, dayTypeId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'calendar_weekdays';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CalendarWeekdayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('monthly_plan_id')) {
+      context.handle(
+        _monthlyPlanIdMeta,
+        monthlyPlanId.isAcceptableOrUnknown(
+          data['monthly_plan_id']!,
+          _monthlyPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPlanIdMeta);
+    }
+    if (data.containsKey('weekday')) {
+      context.handle(
+        _weekdayMeta,
+        weekday.isAcceptableOrUnknown(data['weekday']!, _weekdayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekdayMeta);
+    }
+    if (data.containsKey('day_type_id')) {
+      context.handle(
+        _dayTypeIdMeta,
+        dayTypeId.isAcceptableOrUnknown(data['day_type_id']!, _dayTypeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayTypeIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {monthlyPlanId, weekday};
+  @override
+  CalendarWeekdayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CalendarWeekdayRow(
+      monthlyPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_plan_id'],
+      )!,
+      weekday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekday'],
+      )!,
+      dayTypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_type_id'],
+      )!,
+    );
+  }
+
+  @override
+  $CalendarWeekdaysTable createAlias(String alias) {
+    return $CalendarWeekdaysTable(attachedDatabase, alias);
+  }
+}
+
+class CalendarWeekdayRow extends DataClass
+    implements Insertable<CalendarWeekdayRow> {
+  final int monthlyPlanId;
+  final int weekday;
+  final int dayTypeId;
+  const CalendarWeekdayRow({
+    required this.monthlyPlanId,
+    required this.weekday,
+    required this.dayTypeId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['monthly_plan_id'] = Variable<int>(monthlyPlanId);
+    map['weekday'] = Variable<int>(weekday);
+    map['day_type_id'] = Variable<int>(dayTypeId);
+    return map;
+  }
+
+  CalendarWeekdaysCompanion toCompanion(bool nullToAbsent) {
+    return CalendarWeekdaysCompanion(
+      monthlyPlanId: Value(monthlyPlanId),
+      weekday: Value(weekday),
+      dayTypeId: Value(dayTypeId),
+    );
+  }
+
+  factory CalendarWeekdayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CalendarWeekdayRow(
+      monthlyPlanId: serializer.fromJson<int>(json['monthlyPlanId']),
+      weekday: serializer.fromJson<int>(json['weekday']),
+      dayTypeId: serializer.fromJson<int>(json['dayTypeId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'monthlyPlanId': serializer.toJson<int>(monthlyPlanId),
+      'weekday': serializer.toJson<int>(weekday),
+      'dayTypeId': serializer.toJson<int>(dayTypeId),
+    };
+  }
+
+  CalendarWeekdayRow copyWith({
+    int? monthlyPlanId,
+    int? weekday,
+    int? dayTypeId,
+  }) => CalendarWeekdayRow(
+    monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+    weekday: weekday ?? this.weekday,
+    dayTypeId: dayTypeId ?? this.dayTypeId,
+  );
+  CalendarWeekdayRow copyWithCompanion(CalendarWeekdaysCompanion data) {
+    return CalendarWeekdayRow(
+      monthlyPlanId: data.monthlyPlanId.present
+          ? data.monthlyPlanId.value
+          : this.monthlyPlanId,
+      weekday: data.weekday.present ? data.weekday.value : this.weekday,
+      dayTypeId: data.dayTypeId.present ? data.dayTypeId.value : this.dayTypeId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CalendarWeekdayRow(')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('weekday: $weekday, ')
+          ..write('dayTypeId: $dayTypeId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(monthlyPlanId, weekday, dayTypeId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CalendarWeekdayRow &&
+          other.monthlyPlanId == this.monthlyPlanId &&
+          other.weekday == this.weekday &&
+          other.dayTypeId == this.dayTypeId);
+}
+
+class CalendarWeekdaysCompanion extends UpdateCompanion<CalendarWeekdayRow> {
+  final Value<int> monthlyPlanId;
+  final Value<int> weekday;
+  final Value<int> dayTypeId;
+  final Value<int> rowid;
+  const CalendarWeekdaysCompanion({
+    this.monthlyPlanId = const Value.absent(),
+    this.weekday = const Value.absent(),
+    this.dayTypeId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CalendarWeekdaysCompanion.insert({
+    required int monthlyPlanId,
+    required int weekday,
+    required int dayTypeId,
+    this.rowid = const Value.absent(),
+  }) : monthlyPlanId = Value(monthlyPlanId),
+       weekday = Value(weekday),
+       dayTypeId = Value(dayTypeId);
+  static Insertable<CalendarWeekdayRow> custom({
+    Expression<int>? monthlyPlanId,
+    Expression<int>? weekday,
+    Expression<int>? dayTypeId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (monthlyPlanId != null) 'monthly_plan_id': monthlyPlanId,
+      if (weekday != null) 'weekday': weekday,
+      if (dayTypeId != null) 'day_type_id': dayTypeId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CalendarWeekdaysCompanion copyWith({
+    Value<int>? monthlyPlanId,
+    Value<int>? weekday,
+    Value<int>? dayTypeId,
+    Value<int>? rowid,
+  }) {
+    return CalendarWeekdaysCompanion(
+      monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+      weekday: weekday ?? this.weekday,
+      dayTypeId: dayTypeId ?? this.dayTypeId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (monthlyPlanId.present) {
+      map['monthly_plan_id'] = Variable<int>(monthlyPlanId.value);
+    }
+    if (weekday.present) {
+      map['weekday'] = Variable<int>(weekday.value);
+    }
+    if (dayTypeId.present) {
+      map['day_type_id'] = Variable<int>(dayTypeId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CalendarWeekdaysCompanion(')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('weekday: $weekday, ')
+          ..write('dayTypeId: $dayTypeId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $MonthlyPlansTable monthlyPlans = $MonthlyPlansTable(this);
   late final $DayTypesTable dayTypes = $DayTypesTable(this);
+  late final $CalendarDaysTable calendarDays = $CalendarDaysTable(this);
+  late final $CalendarWeekdaysTable calendarWeekdays = $CalendarWeekdaysTable(
+    this,
+  );
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
@@ -1242,7 +1807,26 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettings,
     monthlyPlans,
     dayTypes,
+    calendarDays,
+    calendarWeekdays,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'monthly_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('calendar_days', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'monthly_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('calendar_weekdays', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$AppSettingsTableCreateCompanionBuilder =
@@ -1439,6 +2023,49 @@ typedef $$MonthlyPlansTableUpdateCompanionBuilder =
       Value<String?> notes,
     });
 
+final class $$MonthlyPlansTableReferences
+    extends BaseReferences<_$AppDatabase, $MonthlyPlansTable, MonthlyPlanRow> {
+  $$MonthlyPlansTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CalendarDaysTable, List<CalendarDayRow>>
+  _calendarDaysRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.calendarDays,
+    aliasName: 'monthly_plans__id__calendar_days__monthly_plan_id',
+  );
+
+  $$CalendarDaysTableProcessedTableManager get calendarDaysRefs {
+    final manager = $$CalendarDaysTableTableManager(
+      $_db,
+      $_db.calendarDays,
+    ).filter((f) => f.monthlyPlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_calendarDaysRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CalendarWeekdaysTable, List<CalendarWeekdayRow>>
+  _calendarWeekdaysRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.calendarWeekdays,
+    aliasName: 'monthly_plans__id__calendar_weekdays__monthly_plan_id',
+  );
+
+  $$CalendarWeekdaysTableProcessedTableManager get calendarWeekdaysRefs {
+    final manager = $$CalendarWeekdaysTableTableManager(
+      $_db,
+      $_db.calendarWeekdays,
+    ).filter((f) => f.monthlyPlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _calendarWeekdaysRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$MonthlyPlansTableFilterComposer
     extends Composer<_$AppDatabase, $MonthlyPlansTable> {
   $$MonthlyPlansTableFilterComposer({
@@ -1487,6 +2114,56 @@ class $$MonthlyPlansTableFilterComposer
     column: $table.notes,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> calendarDaysRefs(
+    Expression<bool> Function($$CalendarDaysTableFilterComposer f) f,
+  ) {
+    final $$CalendarDaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarDays,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarDaysTableFilterComposer(
+            $db: $db,
+            $table: $db.calendarDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> calendarWeekdaysRefs(
+    Expression<bool> Function($$CalendarWeekdaysTableFilterComposer f) f,
+  ) {
+    final $$CalendarWeekdaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarWeekdays,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarWeekdaysTableFilterComposer(
+            $db: $db,
+            $table: $db.calendarWeekdays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MonthlyPlansTableOrderingComposer
@@ -1575,6 +2252,56 @@ class $$MonthlyPlansTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  Expression<T> calendarDaysRefs<T extends Object>(
+    Expression<T> Function($$CalendarDaysTableAnnotationComposer a) f,
+  ) {
+    final $$CalendarDaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarDays,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarDaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.calendarDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> calendarWeekdaysRefs<T extends Object>(
+    Expression<T> Function($$CalendarWeekdaysTableAnnotationComposer a) f,
+  ) {
+    final $$CalendarWeekdaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarWeekdays,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarWeekdaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.calendarWeekdays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MonthlyPlansTableTableManager
@@ -1588,12 +2315,12 @@ class $$MonthlyPlansTableTableManager
           $$MonthlyPlansTableAnnotationComposer,
           $$MonthlyPlansTableCreateCompanionBuilder,
           $$MonthlyPlansTableUpdateCompanionBuilder,
-          (
-            MonthlyPlanRow,
-            BaseReferences<_$AppDatabase, $MonthlyPlansTable, MonthlyPlanRow>,
-          ),
+          (MonthlyPlanRow, $$MonthlyPlansTableReferences),
           MonthlyPlanRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({
+            bool calendarDaysRefs,
+            bool calendarWeekdaysRefs,
+          })
         > {
   $$MonthlyPlansTableTableManager(_$AppDatabase db, $MonthlyPlansTable table)
     : super(
@@ -1650,15 +2377,65 @@ class $$MonthlyPlansTableTableManager
               .map(
                 (e) => (
                   e.readTable<$MonthlyPlansTable, MonthlyPlanRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $MonthlyPlansTable,
-                    MonthlyPlanRow
-                  >(db, table, e),
+                  $$MonthlyPlansTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({calendarDaysRefs = false, calendarWeekdaysRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (calendarDaysRefs) db.calendarDays,
+                    if (calendarWeekdaysRefs) db.calendarWeekdays,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (calendarDaysRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthlyPlanRow,
+                          $MonthlyPlansTable,
+                          CalendarDayRow,
+                          $CalendarDaysTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MonthlyPlansTableReferences
+                              ._calendarDaysRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MonthlyPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).calendarDaysRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'monthly_plan_id',
+                          typedResults: items,
+                        ),
+                      if (calendarWeekdaysRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthlyPlanRow,
+                          $MonthlyPlansTable,
+                          CalendarWeekdayRow,
+                          $CalendarWeekdaysTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MonthlyPlansTableReferences
+                              ._calendarWeekdaysRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MonthlyPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).calendarWeekdaysRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'monthly_plan_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -1673,12 +2450,9 @@ typedef $$MonthlyPlansTableProcessedTableManager =
       $$MonthlyPlansTableAnnotationComposer,
       $$MonthlyPlansTableCreateCompanionBuilder,
       $$MonthlyPlansTableUpdateCompanionBuilder,
-      (
-        MonthlyPlanRow,
-        BaseReferences<_$AppDatabase, $MonthlyPlansTable, MonthlyPlanRow>,
-      ),
+      (MonthlyPlanRow, $$MonthlyPlansTableReferences),
       MonthlyPlanRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool calendarDaysRefs, bool calendarWeekdaysRefs})
     >;
 typedef $$DayTypesTableCreateCompanionBuilder = DayTypesCompanion Function({
   Value<int> id,
@@ -1698,6 +2472,49 @@ typedef $$DayTypesTableUpdateCompanionBuilder = DayTypesCompanion Function({
   Value<bool> isActive,
   Value<int> sortOrder,
 });
+
+final class $$DayTypesTableReferences
+    extends BaseReferences<_$AppDatabase, $DayTypesTable, DayTypeRow> {
+  $$DayTypesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CalendarDaysTable, List<CalendarDayRow>>
+  _calendarDaysRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.calendarDays,
+    aliasName: 'day_types__id__calendar_days__day_type_id',
+  );
+
+  $$CalendarDaysTableProcessedTableManager get calendarDaysRefs {
+    final manager = $$CalendarDaysTableTableManager(
+      $_db,
+      $_db.calendarDays,
+    ).filter((f) => f.dayTypeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_calendarDaysRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CalendarWeekdaysTable, List<CalendarWeekdayRow>>
+  _calendarWeekdaysRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.calendarWeekdays,
+    aliasName: 'day_types__id__calendar_weekdays__day_type_id',
+  );
+
+  $$CalendarWeekdaysTableProcessedTableManager get calendarWeekdaysRefs {
+    final manager = $$CalendarWeekdaysTableTableManager(
+      $_db,
+      $_db.calendarWeekdays,
+    ).filter((f) => f.dayTypeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _calendarWeekdaysRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$DayTypesTableFilterComposer
     extends Composer<_$AppDatabase, $DayTypesTable> {
@@ -1742,6 +2559,56 @@ class $$DayTypesTableFilterComposer
     column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> calendarDaysRefs(
+    Expression<bool> Function($$CalendarDaysTableFilterComposer f) f,
+  ) {
+    final $$CalendarDaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarDays,
+      getReferencedColumn: (t) => t.dayTypeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarDaysTableFilterComposer(
+            $db: $db,
+            $table: $db.calendarDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> calendarWeekdaysRefs(
+    Expression<bool> Function($$CalendarWeekdaysTableFilterComposer f) f,
+  ) {
+    final $$CalendarWeekdaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarWeekdays,
+      getReferencedColumn: (t) => t.dayTypeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarWeekdaysTableFilterComposer(
+            $db: $db,
+            $table: $db.calendarWeekdays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DayTypesTableOrderingComposer
@@ -1818,6 +2685,56 @@ class $$DayTypesTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  Expression<T> calendarDaysRefs<T extends Object>(
+    Expression<T> Function($$CalendarDaysTableAnnotationComposer a) f,
+  ) {
+    final $$CalendarDaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarDays,
+      getReferencedColumn: (t) => t.dayTypeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarDaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.calendarDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> calendarWeekdaysRefs<T extends Object>(
+    Expression<T> Function($$CalendarWeekdaysTableAnnotationComposer a) f,
+  ) {
+    final $$CalendarWeekdaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.calendarWeekdays,
+      getReferencedColumn: (t) => t.dayTypeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CalendarWeekdaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.calendarWeekdays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DayTypesTableTableManager
@@ -1831,12 +2748,12 @@ class $$DayTypesTableTableManager
           $$DayTypesTableAnnotationComposer,
           $$DayTypesTableCreateCompanionBuilder,
           $$DayTypesTableUpdateCompanionBuilder,
-          (
-            DayTypeRow,
-            BaseReferences<_$AppDatabase, $DayTypesTable, DayTypeRow>,
-          ),
+          (DayTypeRow, $$DayTypesTableReferences),
           DayTypeRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({
+            bool calendarDaysRefs,
+            bool calendarWeekdaysRefs,
+          })
         > {
   $$DayTypesTableTableManager(_$AppDatabase db, $DayTypesTable table)
     : super(
@@ -1889,15 +2806,65 @@ class $$DayTypesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$DayTypesTable, DayTypeRow>(table),
-                  BaseReferences<_$AppDatabase, $DayTypesTable, DayTypeRow>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$DayTypesTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({calendarDaysRefs = false, calendarWeekdaysRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (calendarDaysRefs) db.calendarDays,
+                    if (calendarWeekdaysRefs) db.calendarWeekdays,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (calendarDaysRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DayTypeRow,
+                          $DayTypesTable,
+                          CalendarDayRow,
+                          $CalendarDaysTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DayTypesTableReferences
+                              ._calendarDaysRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DayTypesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).calendarDaysRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'day_type_id',
+                          typedResults: items,
+                        ),
+                      if (calendarWeekdaysRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DayTypeRow,
+                          $DayTypesTable,
+                          CalendarWeekdayRow,
+                          $CalendarWeekdaysTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DayTypesTableReferences
+                              ._calendarWeekdaysRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DayTypesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).calendarWeekdaysRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'day_type_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -1912,9 +2879,746 @@ typedef $$DayTypesTableProcessedTableManager =
       $$DayTypesTableAnnotationComposer,
       $$DayTypesTableCreateCompanionBuilder,
       $$DayTypesTableUpdateCompanionBuilder,
-      (DayTypeRow, BaseReferences<_$AppDatabase, $DayTypesTable, DayTypeRow>),
+      (DayTypeRow, $$DayTypesTableReferences),
       DayTypeRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool calendarDaysRefs, bool calendarWeekdaysRefs})
+    >;
+typedef $$CalendarDaysTableCreateCompanionBuilder =
+    CalendarDaysCompanion Function({
+      required int monthlyPlanId,
+      required String date,
+      required int dayTypeId,
+      Value<int> rowid,
+    });
+typedef $$CalendarDaysTableUpdateCompanionBuilder =
+    CalendarDaysCompanion Function({
+      Value<int> monthlyPlanId,
+      Value<String> date,
+      Value<int> dayTypeId,
+      Value<int> rowid,
+    });
+
+final class $$CalendarDaysTableReferences
+    extends BaseReferences<_$AppDatabase, $CalendarDaysTable, CalendarDayRow> {
+  $$CalendarDaysTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MonthlyPlansTable _monthlyPlanIdTable(_$AppDatabase db) => db
+      .monthlyPlans
+      .createAlias('calendar_days__monthly_plan_id__monthly_plans__id');
+
+  $$MonthlyPlansTableProcessedTableManager get monthlyPlanId {
+    final $_column = $_itemColumn<int>('monthly_plan_id')!;
+
+    final manager = $$MonthlyPlansTableTableManager(
+      $_db,
+      $_db.monthlyPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthlyPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DayTypesTable _dayTypeIdTable(_$AppDatabase db) =>
+      db.dayTypes.createAlias('calendar_days__day_type_id__day_types__id');
+
+  $$DayTypesTableProcessedTableManager get dayTypeId {
+    final $_column = $_itemColumn<int>('day_type_id')!;
+
+    final manager = $$DayTypesTableTableManager(
+      $_db,
+      $_db.dayTypes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_dayTypeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CalendarDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $CalendarDaysTable> {
+  $$CalendarDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MonthlyPlansTableFilterComposer get monthlyPlanId {
+    final $$MonthlyPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableFilterComposer get dayTypeId {
+    final $$DayTypesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableFilterComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CalendarDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $CalendarDaysTable> {
+  $$CalendarDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MonthlyPlansTableOrderingComposer get monthlyPlanId {
+    final $$MonthlyPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableOrderingComposer get dayTypeId {
+    final $$DayTypesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableOrderingComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CalendarDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CalendarDaysTable> {
+  $$CalendarDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  $$MonthlyPlansTableAnnotationComposer get monthlyPlanId {
+    final $$MonthlyPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableAnnotationComposer get dayTypeId {
+    final $$DayTypesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CalendarDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CalendarDaysTable,
+          CalendarDayRow,
+          $$CalendarDaysTableFilterComposer,
+          $$CalendarDaysTableOrderingComposer,
+          $$CalendarDaysTableAnnotationComposer,
+          $$CalendarDaysTableCreateCompanionBuilder,
+          $$CalendarDaysTableUpdateCompanionBuilder,
+          (CalendarDayRow, $$CalendarDaysTableReferences),
+          CalendarDayRow,
+          PrefetchHooks Function({bool monthlyPlanId, bool dayTypeId})
+        > {
+  $$CalendarDaysTableTableManager(_$AppDatabase db, $CalendarDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CalendarDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CalendarDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CalendarDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> monthlyPlanId = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<int> dayTypeId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CalendarDaysCompanion(
+                monthlyPlanId: monthlyPlanId,
+                date: date,
+                dayTypeId: dayTypeId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int monthlyPlanId,
+                required String date,
+                required int dayTypeId,
+                Value<int> rowid = const Value.absent(),
+              }) => CalendarDaysCompanion.insert(
+                monthlyPlanId: monthlyPlanId,
+                date: date,
+                dayTypeId: dayTypeId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CalendarDaysTable, CalendarDayRow>(table),
+                  $$CalendarDaysTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({monthlyPlanId = false, dayTypeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (monthlyPlanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.monthlyPlanId,
+                        referencedTable: $$CalendarDaysTableReferences
+                            ._monthlyPlanIdTable(db),
+                        referencedColumn: $$CalendarDaysTableReferences
+                            ._monthlyPlanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (dayTypeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.dayTypeId,
+                        referencedTable: $$CalendarDaysTableReferences
+                            ._dayTypeIdTable(db),
+                        referencedColumn: $$CalendarDaysTableReferences
+                            ._dayTypeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CalendarDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CalendarDaysTable,
+      CalendarDayRow,
+      $$CalendarDaysTableFilterComposer,
+      $$CalendarDaysTableOrderingComposer,
+      $$CalendarDaysTableAnnotationComposer,
+      $$CalendarDaysTableCreateCompanionBuilder,
+      $$CalendarDaysTableUpdateCompanionBuilder,
+      (CalendarDayRow, $$CalendarDaysTableReferences),
+      CalendarDayRow,
+      PrefetchHooks Function({bool monthlyPlanId, bool dayTypeId})
+    >;
+typedef $$CalendarWeekdaysTableCreateCompanionBuilder =
+    CalendarWeekdaysCompanion Function({
+      required int monthlyPlanId,
+      required int weekday,
+      required int dayTypeId,
+      Value<int> rowid,
+    });
+typedef $$CalendarWeekdaysTableUpdateCompanionBuilder =
+    CalendarWeekdaysCompanion Function({
+      Value<int> monthlyPlanId,
+      Value<int> weekday,
+      Value<int> dayTypeId,
+      Value<int> rowid,
+    });
+
+final class $$CalendarWeekdaysTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CalendarWeekdaysTable,
+          CalendarWeekdayRow
+        > {
+  $$CalendarWeekdaysTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MonthlyPlansTable _monthlyPlanIdTable(_$AppDatabase db) => db
+      .monthlyPlans
+      .createAlias('calendar_weekdays__monthly_plan_id__monthly_plans__id');
+
+  $$MonthlyPlansTableProcessedTableManager get monthlyPlanId {
+    final $_column = $_itemColumn<int>('monthly_plan_id')!;
+
+    final manager = $$MonthlyPlansTableTableManager(
+      $_db,
+      $_db.monthlyPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthlyPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DayTypesTable _dayTypeIdTable(_$AppDatabase db) =>
+      db.dayTypes.createAlias('calendar_weekdays__day_type_id__day_types__id');
+
+  $$DayTypesTableProcessedTableManager get dayTypeId {
+    final $_column = $_itemColumn<int>('day_type_id')!;
+
+    final manager = $$DayTypesTableTableManager(
+      $_db,
+      $_db.dayTypes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_dayTypeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CalendarWeekdaysTableFilterComposer
+    extends Composer<_$AppDatabase, $CalendarWeekdaysTable> {
+  $$CalendarWeekdaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MonthlyPlansTableFilterComposer get monthlyPlanId {
+    final $$MonthlyPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableFilterComposer get dayTypeId {
+    final $$DayTypesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableFilterComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CalendarWeekdaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $CalendarWeekdaysTable> {
+  $$CalendarWeekdaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MonthlyPlansTableOrderingComposer get monthlyPlanId {
+    final $$MonthlyPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableOrderingComposer get dayTypeId {
+    final $$DayTypesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableOrderingComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CalendarWeekdaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CalendarWeekdaysTable> {
+  $$CalendarWeekdaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get weekday =>
+      $composableBuilder(column: $table.weekday, builder: (column) => column);
+
+  $$MonthlyPlansTableAnnotationComposer get monthlyPlanId {
+    final $$MonthlyPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableAnnotationComposer get dayTypeId {
+    final $$DayTypesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CalendarWeekdaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CalendarWeekdaysTable,
+          CalendarWeekdayRow,
+          $$CalendarWeekdaysTableFilterComposer,
+          $$CalendarWeekdaysTableOrderingComposer,
+          $$CalendarWeekdaysTableAnnotationComposer,
+          $$CalendarWeekdaysTableCreateCompanionBuilder,
+          $$CalendarWeekdaysTableUpdateCompanionBuilder,
+          (CalendarWeekdayRow, $$CalendarWeekdaysTableReferences),
+          CalendarWeekdayRow,
+          PrefetchHooks Function({bool monthlyPlanId, bool dayTypeId})
+        > {
+  $$CalendarWeekdaysTableTableManager(
+    _$AppDatabase db,
+    $CalendarWeekdaysTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CalendarWeekdaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CalendarWeekdaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CalendarWeekdaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> monthlyPlanId = const Value.absent(),
+                Value<int> weekday = const Value.absent(),
+                Value<int> dayTypeId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CalendarWeekdaysCompanion(
+                monthlyPlanId: monthlyPlanId,
+                weekday: weekday,
+                dayTypeId: dayTypeId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int monthlyPlanId,
+                required int weekday,
+                required int dayTypeId,
+                Value<int> rowid = const Value.absent(),
+              }) => CalendarWeekdaysCompanion.insert(
+                monthlyPlanId: monthlyPlanId,
+                weekday: weekday,
+                dayTypeId: dayTypeId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CalendarWeekdaysTable, CalendarWeekdayRow>(
+                    table,
+                  ),
+                  $$CalendarWeekdaysTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({monthlyPlanId = false, dayTypeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (monthlyPlanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.monthlyPlanId,
+                        referencedTable: $$CalendarWeekdaysTableReferences
+                            ._monthlyPlanIdTable(db),
+                        referencedColumn: $$CalendarWeekdaysTableReferences
+                            ._monthlyPlanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (dayTypeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.dayTypeId,
+                        referencedTable: $$CalendarWeekdaysTableReferences
+                            ._dayTypeIdTable(db),
+                        referencedColumn: $$CalendarWeekdaysTableReferences
+                            ._dayTypeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CalendarWeekdaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CalendarWeekdaysTable,
+      CalendarWeekdayRow,
+      $$CalendarWeekdaysTableFilterComposer,
+      $$CalendarWeekdaysTableOrderingComposer,
+      $$CalendarWeekdaysTableAnnotationComposer,
+      $$CalendarWeekdaysTableCreateCompanionBuilder,
+      $$CalendarWeekdaysTableUpdateCompanionBuilder,
+      (CalendarWeekdayRow, $$CalendarWeekdaysTableReferences),
+      CalendarWeekdayRow,
+      PrefetchHooks Function({bool monthlyPlanId, bool dayTypeId})
     >;
 
 class $AppDatabaseManager {
@@ -1926,4 +3630,8 @@ class $AppDatabaseManager {
       $$MonthlyPlansTableTableManager(_db, _db.monthlyPlans);
   $$DayTypesTableTableManager get dayTypes =>
       $$DayTypesTableTableManager(_db, _db.dayTypes);
+  $$CalendarDaysTableTableManager get calendarDays =>
+      $$CalendarDaysTableTableManager(_db, _db.calendarDays);
+  $$CalendarWeekdaysTableTableManager get calendarWeekdays =>
+      $$CalendarWeekdaysTableTableManager(_db, _db.calendarWeekdays);
 }

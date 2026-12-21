@@ -5,6 +5,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendflow/core/database/app_database.dart';
 
 void main() {
+  test('Upgrades a v2 database without changing its monthly plan', () async {
+    final directory = await Directory.systemTemp.createTemp('spendflow_v2_');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}${Platform.pathSeparator}v2.sqlite');
+    final previous = AppDatabase.forTesting(NativeDatabase(file));
+    try {
+      await previous
+          .into(previous.monthlyPlans)
+          .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+      await previous.customStatement('DROP TABLE calendar_days');
+      await previous.customStatement('DROP TABLE calendar_weekdays');
+      await previous.customStatement('PRAGMA user_version = 2');
+    } finally {
+      await previous.close();
+    }
+
+    final migrated = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(migrated.close);
+    expect(await migrated.getDatabaseVersion(), 3);
+    final plan = await migrated.select(migrated.monthlyPlans).getSingle();
+    expect((plan.year, plan.month, plan.familyMode), (2027, 2, 'offset'));
+    expect(await migrated.select(migrated.calendarDays).get(), isEmpty);
+    expect(await migrated.select(migrated.calendarWeekdays).get(), isEmpty);
+  });
+
   test('Upgrades a v1 database and preserves its existing records', () async {
     final directory = await Directory.systemTemp.createTemp('spendflow_v1_');
     final file = File(
@@ -51,7 +76,7 @@ void main() {
     );
 
     try {
-      expect(await database.getDatabaseVersion(), 2);
+      expect(await database.getDatabaseVersion(), 3);
       expect(await database.isForeignKeysEnabled(), isTrue);
 
       final plan = await database.select(database.monthlyPlans).getSingle();
@@ -75,7 +100,7 @@ void main() {
 
     final reopened = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(reopened.close);
-    expect(await reopened.getDatabaseVersion(), 2);
+    expect(await reopened.getDatabaseVersion(), 3);
     expect((await reopened.select(reopened.monthlyPlans).getSingle()).id, 7);
   });
 }

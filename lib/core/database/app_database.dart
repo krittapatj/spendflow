@@ -5,6 +5,8 @@ import 'package:spendflow/core/database/database_connection.dart';
 import 'package:spendflow/core/database/migrations/database_migrations.dart';
 
 import 'package:spendflow/core/database/tables/app_settings_table.dart';
+import 'package:spendflow/core/database/tables/calendar_days_table.dart';
+import 'package:spendflow/core/database/tables/calendar_weekdays_table.dart';
 import 'package:spendflow/core/database/tables/monthly_plans_table.dart';
 import 'package:spendflow/core/database/tables/day_types_table.dart';
 
@@ -14,7 +16,7 @@ import 'package:spendflow/core/database/daos/monthly_plan_dao.dart';
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [AppSettings, MonthlyPlans, DayTypes],
+  tables: [AppSettings, MonthlyPlans, DayTypes, CalendarDays, CalendarWeekdays],
   daos: [AppSettingsDao, MonthlyPlanDao],
 )
 class AppDatabase extends _$AppDatabase {

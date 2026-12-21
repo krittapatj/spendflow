@@ -13,6 +13,7 @@ import 'package:spendflow/app/router/router_provider.dart';
 import 'package:spendflow/core/constants/database_constants.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
+import 'package:spendflow/features/calendar/data/calendar_repository.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/settings/presentation/providers/database_status_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
@@ -222,5 +223,75 @@ void main() {
         }
       }
     });
+  });
+
+  testWidgets('Calendar saves an override to Android SQLite storage', (
+    tester,
+  ) async {
+    final cache = await getTemporaryDirectory();
+    final directory = await cache.createTemp('spendflow_calendar_integration_');
+    final file = File(
+      '${directory.path}${Platform.pathSeparator}calendar.sqlite',
+    );
+    final database = AppDatabase.forTesting(NativeDatabase(file));
+    final container = ProviderContainer(
+      overrides: [databaseProvider.overrideWithValue(database)],
+    );
+    final month = YearMonth(year: 2027, month: 2);
+
+    try {
+      try {
+        await database
+            .into(database.monthlyPlans)
+            .insert(
+              MonthlyPlansCompanion.insert(
+                year: month.year,
+                month: month.month,
+              ),
+            );
+        container.read(selectedMonthProvider.notifier).selectMonth(month);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const SpendFlowApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        container.read(routerProvider).go(AppRoutes.calendar);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('calendar_day_1')));
+        await tester.pumpAndSettle();
+        final editor = find.text('กำหนดประเภทวัน');
+        await tester.ensureVisible(editor);
+        await tester.tap(editor);
+        await tester.pumpAndSettle();
+        expect(find.text('ประเภทปัจจุบัน: ทำงานที่สำนักงาน'), findsOneWidget);
+
+        final picker = find.byType(DropdownButton<int>);
+        await tester.ensureVisible(picker);
+        await tester.tap(picker);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('วันลา').last);
+        await tester.pumpAndSettle();
+        expect(find.text('ประเภทปัจจุบัน: วันลา'), findsOneWidget);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        container.dispose();
+        await database.close();
+      }
+
+      final reopened = AppDatabase.forTesting(NativeDatabase(file));
+      try {
+        final calendar = await CalendarRepository(reopened).load(month);
+        expect(calendar.typeFor(DateTime(2027, 2, 1))?.code, 'LEAVE');
+        expect(calendar.typeFor(DateTime(2027, 2, 2))?.code, 'OFFICE');
+      } finally {
+        await reopened.close();
+      }
+    } finally {
+      await directory.delete(recursive: true);
+    }
   });
 }

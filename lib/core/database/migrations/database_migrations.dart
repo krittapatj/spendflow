@@ -13,20 +13,26 @@ abstract final class DatabaseMigrations {
       },
 
       onUpgrade: (migrator, from, to) async {
-        if (from != 1 || to != 2) {
+        if (from < 1 || from >= to || to > 3) {
           throw UnsupportedError(
             'Unsupported database migration: $from -> $to',
           );
         }
 
         await database.transaction(() async {
-          final plans = database.monthlyPlans;
-          await migrator.addColumn(plans, plans.familyMode);
-          await migrator.addColumn(plans, plans.familyPayerName);
-          await migrator.addColumn(plans, plans.notes);
+          if (from < 2 && to >= 2) {
+            final plans = database.monthlyPlans;
+            await migrator.addColumn(plans, plans.familyMode);
+            await migrator.addColumn(plans, plans.familyPayerName);
+            await migrator.addColumn(plans, plans.notes);
+          }
+          if (from < 3 && to >= 3) {
+            await migrator.createTable(database.calendarDays);
+            await migrator.createTable(database.calendarWeekdays);
+          }
 
           // Commit the schema version with the columns so opening can be retried.
-          await database.customStatement('PRAGMA user_version = 2');
+          await database.customStatement('PRAGMA user_version = $to');
         });
       },
 
