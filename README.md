@@ -58,7 +58,7 @@ Phase 7.1 adds monthly plan management.
 - [x] F07 - Family Settlement
 - [x] F08 - Dashboard
 - [x] F09 - Reports and Analytics
-- [ ] F10 - Settings and Data Management
+- [x] F10 - Settings and Data Management
 
 ## Core Principles
 
