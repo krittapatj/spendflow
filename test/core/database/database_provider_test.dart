@@ -58,7 +58,7 @@ void main() {
 
       expect(status.isHealthy, isTrue);
       expect(status.foreignKeysEnabled, isTrue);
-      expect(status.schemaVersion, 4);
+      expect(status.schemaVersion, 5);
       expect(status.settingsCount, 3);
       expect(status.dayTypesCount, 5);
       expect(status.monthlyPlansCount, 0);

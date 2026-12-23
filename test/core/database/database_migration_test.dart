@@ -23,6 +23,10 @@ void main() {
               dayTypeId: 1,
             ),
           );
+      await previous.customStatement('DROP TABLE expense_plan_rules');
+      await previous.customStatement('DROP TABLE expense_plan_versions');
+      await previous.customStatement('DROP TABLE expense_plans');
+      await previous.customStatement('DROP TABLE expense_categories');
       await previous.customStatement('DROP TABLE income_receipts');
       await previous.customStatement('DROP TABLE income_plan_day_types');
       await previous.customStatement('DROP TABLE income_plans');
@@ -33,7 +37,7 @@ void main() {
 
     final migrated = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(migrated.close);
-    expect(await migrated.getDatabaseVersion(), 4);
+    expect(await migrated.getDatabaseVersion(), 5);
     expect(
       (await migrated.select(migrated.calendarDays).getSingle()).date,
       '2027-02-01',
@@ -51,6 +55,10 @@ void main() {
       await previous
           .into(previous.monthlyPlans)
           .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+      await previous.customStatement('DROP TABLE expense_plan_rules');
+      await previous.customStatement('DROP TABLE expense_plan_versions');
+      await previous.customStatement('DROP TABLE expense_plans');
+      await previous.customStatement('DROP TABLE expense_categories');
       await previous.customStatement('DROP TABLE income_receipts');
       await previous.customStatement('DROP TABLE income_plan_day_types');
       await previous.customStatement('DROP TABLE income_plans');
@@ -63,7 +71,7 @@ void main() {
 
     final migrated = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(migrated.close);
-    expect(await migrated.getDatabaseVersion(), 4);
+    expect(await migrated.getDatabaseVersion(), 5);
     final plan = await migrated.select(migrated.monthlyPlans).getSingle();
     expect((plan.year, plan.month, plan.familyMode), (2027, 2, 'offset'));
     expect(await migrated.select(migrated.calendarDays).get(), isEmpty);
@@ -116,7 +124,7 @@ void main() {
     );
 
     try {
-      expect(await database.getDatabaseVersion(), 4);
+      expect(await database.getDatabaseVersion(), 5);
       expect(await database.isForeignKeysEnabled(), isTrue);
 
       final plan = await database.select(database.monthlyPlans).getSingle();
@@ -140,7 +148,7 @@ void main() {
 
     final reopened = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(reopened.close);
-    expect(await reopened.getDatabaseVersion(), 4);
+    expect(await reopened.getDatabaseVersion(), 5);
     expect((await reopened.select(reopened.monthlyPlans).getSingle()).id, 7);
   });
 }

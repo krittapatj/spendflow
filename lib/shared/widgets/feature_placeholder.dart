@@ -12,6 +12,7 @@ class FeaturePlaceholder extends ConsumerWidget {
   final String description;
   final IconData icon;
   final bool showMonthSelector;
+  final Widget? action;
 
   const FeaturePlaceholder({
     super.key,
@@ -20,6 +21,7 @@ class FeaturePlaceholder extends ConsumerWidget {
     required this.description,
     required this.icon,
     this.showMonthSelector = true,
+    this.action,
   });
 
   @override
@@ -64,6 +66,7 @@ class FeaturePlaceholder extends ConsumerWidget {
                       ),
                       const SizedBox(height: 24),
                     ],
+                    ?action,
                     EmptyState(
                       icon: icon,
                       title: emptyTitle,
