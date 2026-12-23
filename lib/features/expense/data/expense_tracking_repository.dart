@@ -33,41 +33,44 @@ class ExpenseTrackingRepository {
   final ExpensePlanRepository _plans;
   final AppClock _clock;
 
-  Future<ExpenseLedger> load(YearMonth month) => _database.transaction(
-    () async {
-      final plan = await _plans.load(month);
-      final monthlyPlanId = plan.planId;
-      if (monthlyPlanId == null) {
-        return (
-          monthlyPlanId: null,
-          lines: <ExpenseLine>[],
-          categories: plan.categories,
+  Future<ExpenseLedger> load(
+    YearMonth month, {
+    bool generateDue = true,
+  }) => _database.transaction(() async {
+    final plan = await _plans.load(month);
+    final monthlyPlanId = plan.planId;
+    if (monthlyPlanId == null) {
+      return (
+        monthlyPlanId: null,
+        lines: <ExpenseLine>[],
+        categories: plan.categories,
+      );
+    }
+    final currentPlan = await _database.monthlyPlanDao.getById(monthlyPlanId);
+    final history = currentPlan == null
+        ? null
+        : await FamilyModeHistory.load(_database, currentPlan);
+    final today = _clock.today();
+    final projected = <(int, String), ExpenseLine>{};
+    for (final entry in plan.entries) {
+      for (final expense in entry.occurrences) {
+        final selfPaid = history?.modeOn(expense.date) == FamilyMode.selfPaid;
+        final payer = selfPaid ? ExpensePayer.self : expense.terms.payer;
+        final date = AppDateUtils.toIsoDate(expense.date);
+        projected[(entry.plan.id, date)] = (
+          planId: entry.plan.id,
+          date: expense.date,
+          name: entry.plan.name,
+          category: entry.category,
+          payer: payer,
+          planned: expense,
+          actual: null,
         );
       }
-      final currentPlan = await _database.monthlyPlanDao.getById(monthlyPlanId);
-      final history = currentPlan == null
-          ? null
-          : await FamilyModeHistory.load(_database, currentPlan);
-      final today = _clock.today();
-      final projected = <(int, String), ExpenseLine>{};
-      for (final entry in plan.entries) {
-        for (final expense in entry.occurrences) {
-          final selfPaid = history?.modeOn(expense.date) == FamilyMode.selfPaid;
-          final payer = selfPaid ? ExpensePayer.self : expense.terms.payer;
-          final date = AppDateUtils.toIsoDate(expense.date);
-          projected[(entry.plan.id, date)] = (
-            planId: entry.plan.id,
-            date: expense.date,
-            name: entry.plan.name,
-            category: entry.category,
-            payer: payer,
-            planned: expense,
-            actual: null,
-          );
-        }
-      }
+    }
 
-      final table = _database.expenseRecords;
+    final table = _database.expenseRecords;
+    if (generateDue) {
       final automatic = projected.values.where(
         (line) =>
             !line.date.isAfter(today) &&
@@ -92,38 +95,38 @@ class ExpenseTrackingRepository {
           mode: InsertMode.insertOrIgnore,
         );
       });
+    }
 
-      final records = await (_database.select(
-        table,
-      )..where((row) => row.monthlyPlanId.equals(monthlyPlanId))).get();
-      final lines = <ExpenseLine>[];
-      for (final record in records) {
-        final planId = record.expensePlanId;
-        final expected = planId == null
-            ? null
-            : projected.remove((planId, record.date));
-        lines.add((
-          planId: planId,
-          date: DateTime.parse(record.date),
-          name: record.name,
-          category: record.category,
-          payer: ExpensePayer.values.byName(record.payer),
-          planned: expected?.planned,
-          actual: record,
-        ));
-      }
-      lines.addAll(projected.values);
-      lines.sort((a, b) {
-        final order = a.date.compareTo(b.date);
-        return order != 0 ? order : a.name.compareTo(b.name);
-      });
-      return (
-        monthlyPlanId: monthlyPlanId,
-        lines: lines,
-        categories: plan.categories,
-      );
-    },
-  );
+    final records = await (_database.select(
+      table,
+    )..where((row) => row.monthlyPlanId.equals(monthlyPlanId))).get();
+    final lines = <ExpenseLine>[];
+    for (final record in records) {
+      final planId = record.expensePlanId;
+      final expected = planId == null
+          ? null
+          : projected.remove((planId, record.date));
+      lines.add((
+        planId: planId,
+        date: DateTime.parse(record.date),
+        name: record.name,
+        category: record.category,
+        payer: ExpensePayer.values.byName(record.payer),
+        planned: expected?.planned,
+        actual: record,
+      ));
+    }
+    lines.addAll(projected.values);
+    lines.sort((a, b) {
+      final order = a.date.compareTo(b.date);
+      return order != 0 ? order : a.name.compareTo(b.name);
+    });
+    return (
+      monthlyPlanId: monthlyPlanId,
+      lines: lines,
+      categories: plan.categories,
+    );
+  });
 
   Future<void> synchronize() async {
     final currentMonth = YearMonth.fromDate(_clock.today());
