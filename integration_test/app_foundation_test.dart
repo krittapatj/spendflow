@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,91 @@ import '../test/helpers/fake_app_clock.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'Dashboard, expense planning and reports agree after recording a payment',
+    (tester) async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final id = await database
+            .into(database.monthlyPlans)
+            .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+        await database
+            .into(database.incomePlans)
+            .insert(
+              IncomePlansCompanion.insert(
+                monthlyPlanId: id,
+                title: 'เงินเดือน',
+                kind: 'fixed',
+                amountSatang: 100000,
+              ).copyWith(dueDate: const Value('2027-02-28')),
+            );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(database),
+              appClockProvider.overrideWithValue(
+                FakeAppClock(DateTime(2027, 2, 12)),
+              ),
+            ],
+            child: const SpendFlowApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        Future<void> tap(Finder finder) async {
+          await tester.ensureVisible(finder);
+          await tester.pumpAndSettle();
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> enter(String key, String value) async {
+          final finder = find.byKey(Key(key));
+          await tester.ensureVisible(finder);
+          await tester.enterText(finder, value);
+        }
+
+        String? freeSpending() => tester
+            .widget<Text>(find.byKey(const Key('dashboard_free_spending')))
+            .data;
+
+        expect(freeSpending(), '฿1,000.00');
+        await tap(find.text('แผนรายจ่าย'));
+        await tap(find.byKey(const Key('add_expense_plan')));
+        await enter('expense_plan_name', 'รถโดยสาร');
+        await enter('expense_plan_category', 'เดินทาง');
+        await enter('expense_plan_amount', '10.50');
+        await tap(find.byKey(const Key('save_expense_plan')));
+        expect(find.byType(AlertDialog), findsNothing);
+
+        await tap(find.byType(BackButton));
+        expect(freeSpending(), '฿706.00');
+        await tap(find.byKey(const Key('dashboard_record_expense')));
+        await tap(find.byKey(const Key('add_unplanned_expense')));
+        await enter('actual_expense_name', 'ของใช้');
+        await enter('actual_expense_category', 'ทั่วไป');
+        await enter('actual_expense_amount', '25');
+        await tap(find.byKey(const Key('save_actual_expense')));
+        expect(find.byType(AlertDialog), findsNothing);
+
+        await tap(find.byType(BackButton));
+        expect(freeSpending(), '฿681.00');
+        await tap(find.byKey(const Key('nav_reports')));
+        expect(find.text('รายจ่ายตามแผน · ฿294.00'), findsOneWidget);
+        expect(find.text('รายจ่ายจริง · ฿25.00'), findsOneWidget);
+        expect(
+          (await database.select(database.expenseRecords).getSingle())
+              .actualSatang,
+          2500,
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        await database.close();
+      }
+    },
+  );
 
   testWidgets('SQLite backup restores a validated snapshot on Android', (
     tester,

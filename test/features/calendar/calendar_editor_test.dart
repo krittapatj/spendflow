@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ประเภทปัจจุบัน: ทำงานที่สำนักงาน'), findsOneWidget);
 
-    final picker = find.text('กำหนดประเภทให้วันที่เลือก');
+    final picker = find.byType(DropdownButton<int>);
     await tester.ensureVisible(picker);
     await tester.tap(picker);
     await tester.pumpAndSettle();

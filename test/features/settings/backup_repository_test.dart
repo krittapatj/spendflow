@@ -7,6 +7,39 @@ import 'package:spendflow/core/errors/app_exception.dart';
 import 'package:spendflow/features/settings/data/backup_repository.dart';
 
 void main() {
+  test(
+    'restores and upgrades a v6 snapshot without modifying the source file',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'spendflow_backup_v6_',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final source = File(
+        '${directory.path}${Platform.pathSeparator}v6.sqlite',
+      );
+      final old = AppDatabase.forTesting(NativeDatabase(source));
+      try {
+        await old.appSettingsDao.setValue('old_backup', 'preserved');
+        await old.customStatement('DROP TABLE family_payments');
+        await old.customStatement('DROP TABLE family_mode_changes');
+        await old.customStatement(
+          'ALTER TABLE income_plans DROP COLUMN is_family_support',
+        );
+        await old.customStatement('PRAGMA user_version = 6');
+      } finally {
+        await old.close();
+      }
+
+      final current = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(current.close);
+      final backup = BackupRepository(current);
+      await backup.restoreFrom(source);
+      expect(await current.appSettingsDao.getValue('old_backup'), 'preserved');
+      expect(await current.getDatabaseVersion(), 7);
+      expect(await backup.inspect(source), 6);
+    },
+  );
+
   test('backup restore replaces data, rejects an invalid file and can reset defaults', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
