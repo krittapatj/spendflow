@@ -49,6 +49,15 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: const Text('สำรองและกู้คืนข้อมูล'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.backupRestore),
+              ),
+            ),
+            const SizedBox(height: 24),
             Text('ฐานข้อมูลในเครื่อง', style: theme.textTheme.titleMedium),
 
             const SizedBox(height: 12),

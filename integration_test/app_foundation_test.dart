@@ -17,12 +17,37 @@ import 'package:spendflow/core/database/database_provider.dart';
 import 'package:spendflow/features/calendar/data/calendar_repository.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/settings/presentation/providers/database_status_provider.dart';
+import 'package:spendflow/features/settings/data/backup_repository.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 
 import '../test/helpers/fake_app_clock.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('SQLite backup restores a validated snapshot on Android', (
+    tester,
+  ) async {
+    final cache = await getTemporaryDirectory();
+    final directory = await cache.createTemp('spendflow_backup_integration_');
+    final path = File('${directory.path}${Platform.pathSeparator}live.sqlite');
+    final snapshot = File(
+      '${directory.path}${Platform.pathSeparator}backup.sqlite',
+    );
+    final database = AppDatabase.forTesting(NativeDatabase(path));
+    final repository = BackupRepository(database);
+    try {
+      await database.appSettingsDao.setValue('backup_probe', 'before');
+      await repository.exportTo(snapshot);
+      await database.appSettingsDao.setValue('backup_probe', 'after');
+      expect(await repository.inspect(snapshot), database.schemaVersion);
+      await repository.restoreFrom(snapshot);
+      expect(await database.appSettingsDao.getValue('backup_probe'), 'before');
+    } finally {
+      await database.close();
+      await directory.delete(recursive: true);
+    }
+  });
 
   Future<void> pumpUntil(WidgetTester tester, bool Function() condition) async {
     const interval = Duration(milliseconds: 100);

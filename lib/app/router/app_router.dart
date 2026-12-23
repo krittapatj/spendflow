@@ -16,6 +16,7 @@ import 'package:spendflow/features/monthly_plan/presentation/screens/monthly_pla
 import 'package:spendflow/features/monthly_plan/presentation/screens/monthly_plan_list_screen.dart';
 import 'package:spendflow/features/reports/presentation/screens/reports_screen.dart';
 import 'package:spendflow/features/settings/presentation/screens/settings_screen.dart';
+import 'package:spendflow/features/settings/presentation/screens/backup_screen.dart';
 import 'package:spendflow/features/settings/presentation/screens/settings_management_screen.dart';
 
 import 'package:spendflow/shared/widgets/route_error_screen.dart';
@@ -110,6 +111,11 @@ abstract final class AppRouter {
         GoRoute(
           path: AppRoutes.categories,
           builder: (context, state) => const SettingsManagementScreen(),
+        ),
+
+        GoRoute(
+          path: AppRoutes.backupRestore,
+          builder: (context, state) => const BackupScreen(),
         ),
 
         StatefulShellRoute.indexedStack(
