@@ -10,11 +10,22 @@ class ExpensesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FeaturePlaceholder(
-      action: FilledButton.tonalIcon(
-        key: const Key('open_expense_plans'),
-        onPressed: () => context.push(AppRoutes.expensePlans),
-        icon: const Icon(Icons.event_note_outlined),
-        label: const Text('จัดการแผนรายจ่าย'),
+      action: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton.icon(
+            key: const Key('open_daily_expenses'),
+            onPressed: () => context.push(AppRoutes.dailyExpenses),
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: const Text('บันทึกรายจ่ายรายวัน'),
+          ),
+          FilledButton.tonalIcon(
+            key: const Key('open_expense_plans'),
+            onPressed: () => context.push(AppRoutes.expensePlans),
+            icon: const Icon(Icons.event_note_outlined),
+            label: const Text('จัดการแผนรายจ่าย'),
+          ),
+        ],
       ),
       title: 'รายการ',
       emptyTitle: 'ยังไม่มีรายการค่าใช้จ่าย',

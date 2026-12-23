@@ -1,0 +1,61 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
+
+class ExpenseTrackingLifecycle extends ConsumerStatefulWidget {
+  const ExpenseTrackingLifecycle({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<ExpenseTrackingLifecycle> createState() =>
+      _ExpenseTrackingLifecycleState();
+}
+
+class _ExpenseTrackingLifecycleState
+    extends ConsumerState<ExpenseTrackingLifecycle> {
+  late final AppLifecycleListener _listener;
+  bool _running = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(onResume: _synchronize);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _synchronize());
+  }
+
+  void _synchronize() {
+    if (!mounted || _running) return;
+    unawaited(_run());
+  }
+
+  Future<void> _run() async {
+    _running = true;
+    try {
+      await ref.read(expenseTrackingRepositoryProvider).synchronize();
+      if (mounted) ref.invalidate(expenseLedgerProvider);
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'daily expense tracking',
+          context: ErrorDescription('while synchronizing automatic expenses'),
+        ),
+      );
+    } finally {
+      _running = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

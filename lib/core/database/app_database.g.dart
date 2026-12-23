@@ -4353,6 +4353,644 @@ class ExpensePlanRulesCompanion extends UpdateCompanion<ExpenseRuleRow> {
   }
 }
 
+class $ExpenseRecordsTable extends ExpenseRecords
+    with TableInfo<$ExpenseRecordsTable, ExpenseRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExpenseRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _monthlyPlanIdMeta = const VerificationMeta(
+    'monthlyPlanId',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPlanId = GeneratedColumn<int>(
+    'monthly_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES monthly_plans (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _expensePlanIdMeta = const VerificationMeta(
+    'expensePlanId',
+  );
+  @override
+  late final GeneratedColumn<int> expensePlanId = GeneratedColumn<int>(
+    'expense_plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES expense_plans (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualSatangMeta = const VerificationMeta(
+    'actualSatang',
+  );
+  @override
+  late final GeneratedColumn<int> actualSatang = GeneratedColumn<int>(
+    'actual_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payerMeta = const VerificationMeta('payer');
+  @override
+  late final GeneratedColumn<String> payer = GeneratedColumn<String>(
+    'payer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isAutomaticMeta = const VerificationMeta(
+    'isAutomatic',
+  );
+  @override
+  late final GeneratedColumn<bool> isAutomatic = GeneratedColumn<bool>(
+    'is_automatic',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_automatic" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    monthlyPlanId,
+    expensePlanId,
+    date,
+    name,
+    category,
+    actualSatang,
+    payer,
+    notes,
+    isAutomatic,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'expense_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExpenseRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('monthly_plan_id')) {
+      context.handle(
+        _monthlyPlanIdMeta,
+        monthlyPlanId.isAcceptableOrUnknown(
+          data['monthly_plan_id']!,
+          _monthlyPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPlanIdMeta);
+    }
+    if (data.containsKey('expense_plan_id')) {
+      context.handle(
+        _expensePlanIdMeta,
+        expensePlanId.isAcceptableOrUnknown(
+          data['expense_plan_id']!,
+          _expensePlanIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('actual_satang')) {
+      context.handle(
+        _actualSatangMeta,
+        actualSatang.isAcceptableOrUnknown(
+          data['actual_satang']!,
+          _actualSatangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actualSatangMeta);
+    }
+    if (data.containsKey('payer')) {
+      context.handle(
+        _payerMeta,
+        payer.isAcceptableOrUnknown(data['payer']!, _payerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payerMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('is_automatic')) {
+      context.handle(
+        _isAutomaticMeta,
+        isAutomatic.isAcceptableOrUnknown(
+          data['is_automatic']!,
+          _isAutomaticMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {expensePlanId, date},
+  ];
+  @override
+  ExpenseRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExpenseRecordRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      monthlyPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_plan_id'],
+      )!,
+      expensePlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expense_plan_id'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      actualSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actual_satang'],
+      )!,
+      payer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payer'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      isAutomatic: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_automatic'],
+      )!,
+    );
+  }
+
+  @override
+  $ExpenseRecordsTable createAlias(String alias) {
+    return $ExpenseRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class ExpenseRecordRow extends DataClass
+    implements Insertable<ExpenseRecordRow> {
+  final int id;
+  final int monthlyPlanId;
+  final int? expensePlanId;
+  final String date;
+  final String name;
+  final String category;
+  final int actualSatang;
+  final String payer;
+  final String? notes;
+  final bool isAutomatic;
+  const ExpenseRecordRow({
+    required this.id,
+    required this.monthlyPlanId,
+    this.expensePlanId,
+    required this.date,
+    required this.name,
+    required this.category,
+    required this.actualSatang,
+    required this.payer,
+    this.notes,
+    required this.isAutomatic,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['monthly_plan_id'] = Variable<int>(monthlyPlanId);
+    if (!nullToAbsent || expensePlanId != null) {
+      map['expense_plan_id'] = Variable<int>(expensePlanId);
+    }
+    map['date'] = Variable<String>(date);
+    map['name'] = Variable<String>(name);
+    map['category'] = Variable<String>(category);
+    map['actual_satang'] = Variable<int>(actualSatang);
+    map['payer'] = Variable<String>(payer);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['is_automatic'] = Variable<bool>(isAutomatic);
+    return map;
+  }
+
+  ExpenseRecordsCompanion toCompanion(bool nullToAbsent) {
+    return ExpenseRecordsCompanion(
+      id: Value(id),
+      monthlyPlanId: Value(monthlyPlanId),
+      expensePlanId: expensePlanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expensePlanId),
+      date: Value(date),
+      name: Value(name),
+      category: Value(category),
+      actualSatang: Value(actualSatang),
+      payer: Value(payer),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      isAutomatic: Value(isAutomatic),
+    );
+  }
+
+  factory ExpenseRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExpenseRecordRow(
+      id: serializer.fromJson<int>(json['id']),
+      monthlyPlanId: serializer.fromJson<int>(json['monthlyPlanId']),
+      expensePlanId: serializer.fromJson<int?>(json['expensePlanId']),
+      date: serializer.fromJson<String>(json['date']),
+      name: serializer.fromJson<String>(json['name']),
+      category: serializer.fromJson<String>(json['category']),
+      actualSatang: serializer.fromJson<int>(json['actualSatang']),
+      payer: serializer.fromJson<String>(json['payer']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      isAutomatic: serializer.fromJson<bool>(json['isAutomatic']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'monthlyPlanId': serializer.toJson<int>(monthlyPlanId),
+      'expensePlanId': serializer.toJson<int?>(expensePlanId),
+      'date': serializer.toJson<String>(date),
+      'name': serializer.toJson<String>(name),
+      'category': serializer.toJson<String>(category),
+      'actualSatang': serializer.toJson<int>(actualSatang),
+      'payer': serializer.toJson<String>(payer),
+      'notes': serializer.toJson<String?>(notes),
+      'isAutomatic': serializer.toJson<bool>(isAutomatic),
+    };
+  }
+
+  ExpenseRecordRow copyWith({
+    int? id,
+    int? monthlyPlanId,
+    Value<int?> expensePlanId = const Value.absent(),
+    String? date,
+    String? name,
+    String? category,
+    int? actualSatang,
+    String? payer,
+    Value<String?> notes = const Value.absent(),
+    bool? isAutomatic,
+  }) => ExpenseRecordRow(
+    id: id ?? this.id,
+    monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+    expensePlanId: expensePlanId.present
+        ? expensePlanId.value
+        : this.expensePlanId,
+    date: date ?? this.date,
+    name: name ?? this.name,
+    category: category ?? this.category,
+    actualSatang: actualSatang ?? this.actualSatang,
+    payer: payer ?? this.payer,
+    notes: notes.present ? notes.value : this.notes,
+    isAutomatic: isAutomatic ?? this.isAutomatic,
+  );
+  ExpenseRecordRow copyWithCompanion(ExpenseRecordsCompanion data) {
+    return ExpenseRecordRow(
+      id: data.id.present ? data.id.value : this.id,
+      monthlyPlanId: data.monthlyPlanId.present
+          ? data.monthlyPlanId.value
+          : this.monthlyPlanId,
+      expensePlanId: data.expensePlanId.present
+          ? data.expensePlanId.value
+          : this.expensePlanId,
+      date: data.date.present ? data.date.value : this.date,
+      name: data.name.present ? data.name.value : this.name,
+      category: data.category.present ? data.category.value : this.category,
+      actualSatang: data.actualSatang.present
+          ? data.actualSatang.value
+          : this.actualSatang,
+      payer: data.payer.present ? data.payer.value : this.payer,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      isAutomatic: data.isAutomatic.present
+          ? data.isAutomatic.value
+          : this.isAutomatic,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseRecordRow(')
+          ..write('id: $id, ')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('expensePlanId: $expensePlanId, ')
+          ..write('date: $date, ')
+          ..write('name: $name, ')
+          ..write('category: $category, ')
+          ..write('actualSatang: $actualSatang, ')
+          ..write('payer: $payer, ')
+          ..write('notes: $notes, ')
+          ..write('isAutomatic: $isAutomatic')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    monthlyPlanId,
+    expensePlanId,
+    date,
+    name,
+    category,
+    actualSatang,
+    payer,
+    notes,
+    isAutomatic,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExpenseRecordRow &&
+          other.id == this.id &&
+          other.monthlyPlanId == this.monthlyPlanId &&
+          other.expensePlanId == this.expensePlanId &&
+          other.date == this.date &&
+          other.name == this.name &&
+          other.category == this.category &&
+          other.actualSatang == this.actualSatang &&
+          other.payer == this.payer &&
+          other.notes == this.notes &&
+          other.isAutomatic == this.isAutomatic);
+}
+
+class ExpenseRecordsCompanion extends UpdateCompanion<ExpenseRecordRow> {
+  final Value<int> id;
+  final Value<int> monthlyPlanId;
+  final Value<int?> expensePlanId;
+  final Value<String> date;
+  final Value<String> name;
+  final Value<String> category;
+  final Value<int> actualSatang;
+  final Value<String> payer;
+  final Value<String?> notes;
+  final Value<bool> isAutomatic;
+  const ExpenseRecordsCompanion({
+    this.id = const Value.absent(),
+    this.monthlyPlanId = const Value.absent(),
+    this.expensePlanId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.name = const Value.absent(),
+    this.category = const Value.absent(),
+    this.actualSatang = const Value.absent(),
+    this.payer = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.isAutomatic = const Value.absent(),
+  });
+  ExpenseRecordsCompanion.insert({
+    this.id = const Value.absent(),
+    required int monthlyPlanId,
+    this.expensePlanId = const Value.absent(),
+    required String date,
+    required String name,
+    required String category,
+    required int actualSatang,
+    required String payer,
+    this.notes = const Value.absent(),
+    this.isAutomatic = const Value.absent(),
+  }) : monthlyPlanId = Value(monthlyPlanId),
+       date = Value(date),
+       name = Value(name),
+       category = Value(category),
+       actualSatang = Value(actualSatang),
+       payer = Value(payer);
+  static Insertable<ExpenseRecordRow> custom({
+    Expression<int>? id,
+    Expression<int>? monthlyPlanId,
+    Expression<int>? expensePlanId,
+    Expression<String>? date,
+    Expression<String>? name,
+    Expression<String>? category,
+    Expression<int>? actualSatang,
+    Expression<String>? payer,
+    Expression<String>? notes,
+    Expression<bool>? isAutomatic,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (monthlyPlanId != null) 'monthly_plan_id': monthlyPlanId,
+      if (expensePlanId != null) 'expense_plan_id': expensePlanId,
+      if (date != null) 'date': date,
+      if (name != null) 'name': name,
+      if (category != null) 'category': category,
+      if (actualSatang != null) 'actual_satang': actualSatang,
+      if (payer != null) 'payer': payer,
+      if (notes != null) 'notes': notes,
+      if (isAutomatic != null) 'is_automatic': isAutomatic,
+    });
+  }
+
+  ExpenseRecordsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? monthlyPlanId,
+    Value<int?>? expensePlanId,
+    Value<String>? date,
+    Value<String>? name,
+    Value<String>? category,
+    Value<int>? actualSatang,
+    Value<String>? payer,
+    Value<String?>? notes,
+    Value<bool>? isAutomatic,
+  }) {
+    return ExpenseRecordsCompanion(
+      id: id ?? this.id,
+      monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+      expensePlanId: expensePlanId ?? this.expensePlanId,
+      date: date ?? this.date,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      actualSatang: actualSatang ?? this.actualSatang,
+      payer: payer ?? this.payer,
+      notes: notes ?? this.notes,
+      isAutomatic: isAutomatic ?? this.isAutomatic,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (monthlyPlanId.present) {
+      map['monthly_plan_id'] = Variable<int>(monthlyPlanId.value);
+    }
+    if (expensePlanId.present) {
+      map['expense_plan_id'] = Variable<int>(expensePlanId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (actualSatang.present) {
+      map['actual_satang'] = Variable<int>(actualSatang.value);
+    }
+    if (payer.present) {
+      map['payer'] = Variable<String>(payer.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (isAutomatic.present) {
+      map['is_automatic'] = Variable<bool>(isAutomatic.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('expensePlanId: $expensePlanId, ')
+          ..write('date: $date, ')
+          ..write('name: $name, ')
+          ..write('category: $category, ')
+          ..write('actualSatang: $actualSatang, ')
+          ..write('payer: $payer, ')
+          ..write('notes: $notes, ')
+          ..write('isAutomatic: $isAutomatic')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4375,6 +5013,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExpensePlanRulesTable expensePlanRules = $ExpensePlanRulesTable(
     this,
   );
+  late final $ExpenseRecordsTable expenseRecords = $ExpenseRecordsTable(this);
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
@@ -4398,6 +5037,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     expensePlans,
     expensePlanVersions,
     expensePlanRules,
+    expenseRecords,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4449,6 +5089,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('expense_plan_rules', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'expense_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('expense_records', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -4724,6 +5371,24 @@ final class $$MonthlyPlansTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ExpenseRecordsTable, List<ExpenseRecordRow>>
+  _expenseRecordsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.expenseRecords,
+    aliasName: 'monthly_plans__id__expense_records__monthly_plan_id',
+  );
+
+  $$ExpenseRecordsTableProcessedTableManager get expenseRecordsRefs {
+    final manager = $$ExpenseRecordsTableTableManager(
+      $_db,
+      $_db.expenseRecords,
+    ).filter((f) => f.monthlyPlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_expenseRecordsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$MonthlyPlansTableFilterComposer
@@ -4866,6 +5531,31 @@ class $$MonthlyPlansTableFilterComposer
           }) => $$ExpensePlansTableFilterComposer(
             $db: $db,
             $table: $db.expensePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> expenseRecordsRefs(
+    Expression<bool> Function($$ExpenseRecordsTableFilterComposer f) f,
+  ) {
+    final $$ExpenseRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseRecords,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.expenseRecords,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5062,6 +5752,31 @@ class $$MonthlyPlansTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> expenseRecordsRefs<T extends Object>(
+    Expression<T> Function($$ExpenseRecordsTableAnnotationComposer a) f,
+  ) {
+    final $$ExpenseRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseRecords,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expenseRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MonthlyPlansTableTableManager
@@ -5082,6 +5797,7 @@ class $$MonthlyPlansTableTableManager
             bool calendarWeekdaysRefs,
             bool incomePlansRefs,
             bool expensePlansRefs,
+            bool expenseRecordsRefs,
           })
         > {
   $$MonthlyPlansTableTableManager(_$AppDatabase db, $MonthlyPlansTable table)
@@ -5149,6 +5865,7 @@ class $$MonthlyPlansTableTableManager
                 calendarWeekdaysRefs = false,
                 incomePlansRefs = false,
                 expensePlansRefs = false,
+                expenseRecordsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5157,6 +5874,7 @@ class $$MonthlyPlansTableTableManager
                     if (calendarWeekdaysRefs) db.calendarWeekdays,
                     if (incomePlansRefs) db.incomePlans,
                     if (expensePlansRefs) db.expensePlans,
+                    if (expenseRecordsRefs) db.expenseRecords,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -5241,6 +5959,26 @@ class $$MonthlyPlansTableTableManager
                           referencedColumn: 'monthly_plan_id',
                           typedResults: items,
                         ),
+                      if (expenseRecordsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthlyPlanRow,
+                          $MonthlyPlansTable,
+                          ExpenseRecordRow,
+                          $ExpenseRecordsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MonthlyPlansTableReferences
+                              ._expenseRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MonthlyPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).expenseRecordsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'monthly_plan_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5266,6 +6004,7 @@ typedef $$MonthlyPlansTableProcessedTableManager =
         bool calendarWeekdaysRefs,
         bool incomePlansRefs,
         bool expensePlansRefs,
+        bool expenseRecordsRefs,
       })
     >;
 typedef $$DayTypesTableCreateCompanionBuilder = DayTypesCompanion Function({
@@ -8175,6 +8914,24 @@ final class $$ExpensePlansTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ExpenseRecordsTable, List<ExpenseRecordRow>>
+  _expenseRecordsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.expenseRecords,
+    aliasName: 'expense_plans__id__expense_records__expense_plan_id',
+  );
+
+  $$ExpenseRecordsTableProcessedTableManager get expenseRecordsRefs {
+    final manager = $$ExpenseRecordsTableTableManager(
+      $_db,
+      $_db.expenseRecords,
+    ).filter((f) => f.expensePlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_expenseRecordsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ExpensePlansTableFilterComposer
@@ -8258,6 +9015,31 @@ class $$ExpensePlansTableFilterComposer
           }) => $$ExpensePlanVersionsTableFilterComposer(
             $db: $db,
             $table: $db.expensePlanVersions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> expenseRecordsRefs(
+    Expression<bool> Function($$ExpenseRecordsTableFilterComposer f) f,
+  ) {
+    final $$ExpenseRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseRecords,
+      getReferencedColumn: (t) => t.expensePlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.expenseRecords,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8421,6 +9203,31 @@ class $$ExpensePlansTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> expenseRecordsRefs<T extends Object>(
+    Expression<T> Function($$ExpenseRecordsTableAnnotationComposer a) f,
+  ) {
+    final $$ExpenseRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseRecords,
+      getReferencedColumn: (t) => t.expensePlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expenseRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExpensePlansTableTableManager
@@ -8440,6 +9247,7 @@ class $$ExpensePlansTableTableManager
             bool monthlyPlanId,
             bool categoryId,
             bool expensePlanVersionsRefs,
+            bool expenseRecordsRefs,
           })
         > {
   $$ExpensePlansTableTableManager(_$AppDatabase db, $ExpensePlansTable table)
@@ -8490,11 +9298,13 @@ class $$ExpensePlansTableTableManager
                 monthlyPlanId = false,
                 categoryId = false,
                 expensePlanVersionsRefs = false,
+                expenseRecordsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (expensePlanVersionsRefs) db.expensePlanVersions,
+                    if (expenseRecordsRefs) db.expenseRecords,
                   ],
                   addJoins:
                       <
@@ -8559,6 +9369,26 @@ class $$ExpensePlansTableTableManager
                           referencedColumn: 'expense_plan_id',
                           typedResults: items,
                         ),
+                      if (expenseRecordsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExpensePlanRow,
+                          $ExpensePlansTable,
+                          ExpenseRecordRow,
+                          $ExpenseRecordsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExpensePlansTableReferences
+                              ._expenseRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExpensePlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).expenseRecordsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'expense_plan_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8583,6 +9413,7 @@ typedef $$ExpensePlansTableProcessedTableManager =
         bool monthlyPlanId,
         bool categoryId,
         bool expensePlanVersionsRefs,
+        bool expenseRecordsRefs,
       })
     >;
 typedef $$ExpensePlanVersionsTableCreateCompanionBuilder =
@@ -9508,6 +10339,508 @@ typedef $$ExpensePlanRulesTableProcessedTableManager =
       ExpenseRuleRow,
       PrefetchHooks Function({bool versionId, bool dayTypeId})
     >;
+typedef $$ExpenseRecordsTableCreateCompanionBuilder =
+    ExpenseRecordsCompanion Function({
+      Value<int> id,
+      required int monthlyPlanId,
+      Value<int?> expensePlanId,
+      required String date,
+      required String name,
+      required String category,
+      required int actualSatang,
+      required String payer,
+      Value<String?> notes,
+      Value<bool> isAutomatic,
+    });
+typedef $$ExpenseRecordsTableUpdateCompanionBuilder =
+    ExpenseRecordsCompanion Function({
+      Value<int> id,
+      Value<int> monthlyPlanId,
+      Value<int?> expensePlanId,
+      Value<String> date,
+      Value<String> name,
+      Value<String> category,
+      Value<int> actualSatang,
+      Value<String> payer,
+      Value<String?> notes,
+      Value<bool> isAutomatic,
+    });
+
+final class $$ExpenseRecordsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ExpenseRecordsTable, ExpenseRecordRow> {
+  $$ExpenseRecordsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MonthlyPlansTable _monthlyPlanIdTable(_$AppDatabase db) => db
+      .monthlyPlans
+      .createAlias('expense_records__monthly_plan_id__monthly_plans__id');
+
+  $$MonthlyPlansTableProcessedTableManager get monthlyPlanId {
+    final $_column = $_itemColumn<int>('monthly_plan_id')!;
+
+    final manager = $$MonthlyPlansTableTableManager(
+      $_db,
+      $_db.monthlyPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthlyPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ExpensePlansTable _expensePlanIdTable(_$AppDatabase db) => db
+      .expensePlans
+      .createAlias('expense_records__expense_plan_id__expense_plans__id');
+
+  $$ExpensePlansTableProcessedTableManager? get expensePlanId {
+    final $_column = $_itemColumn<int>('expense_plan_id');
+    if ($_column == null) return null;
+    final manager = $$ExpensePlansTableTableManager(
+      $_db,
+      $_db.expensePlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_expensePlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExpenseRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExpenseRecordsTable> {
+  $$ExpenseRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get actualSatang => $composableBuilder(
+    column: $table.actualSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payer => $composableBuilder(
+    column: $table.payer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MonthlyPlansTableFilterComposer get monthlyPlanId {
+    final $$MonthlyPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExpensePlansTableFilterComposer get expensePlanId {
+    final $$ExpensePlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.expensePlanId,
+      referencedTable: $db.expensePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensePlansTableFilterComposer(
+            $db: $db,
+            $table: $db.expensePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpenseRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExpenseRecordsTable> {
+  $$ExpenseRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get actualSatang => $composableBuilder(
+    column: $table.actualSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payer => $composableBuilder(
+    column: $table.payer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MonthlyPlansTableOrderingComposer get monthlyPlanId {
+    final $$MonthlyPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExpensePlansTableOrderingComposer get expensePlanId {
+    final $$ExpensePlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.expensePlanId,
+      referencedTable: $db.expensePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensePlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.expensePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpenseRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExpenseRecordsTable> {
+  $$ExpenseRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get actualSatang => $composableBuilder(
+    column: $table.actualSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get payer =>
+      $composableBuilder(column: $table.payer, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get isAutomatic => $composableBuilder(
+    column: $table.isAutomatic,
+    builder: (column) => column,
+  );
+
+  $$MonthlyPlansTableAnnotationComposer get monthlyPlanId {
+    final $$MonthlyPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExpensePlansTableAnnotationComposer get expensePlanId {
+    final $$ExpensePlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.expensePlanId,
+      referencedTable: $db.expensePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensePlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expensePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpenseRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExpenseRecordsTable,
+          ExpenseRecordRow,
+          $$ExpenseRecordsTableFilterComposer,
+          $$ExpenseRecordsTableOrderingComposer,
+          $$ExpenseRecordsTableAnnotationComposer,
+          $$ExpenseRecordsTableCreateCompanionBuilder,
+          $$ExpenseRecordsTableUpdateCompanionBuilder,
+          (ExpenseRecordRow, $$ExpenseRecordsTableReferences),
+          ExpenseRecordRow,
+          PrefetchHooks Function({bool monthlyPlanId, bool expensePlanId})
+        > {
+  $$ExpenseRecordsTableTableManager(
+    _$AppDatabase db,
+    $ExpenseRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExpenseRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExpenseRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExpenseRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> monthlyPlanId = const Value.absent(),
+                Value<int?> expensePlanId = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> actualSatang = const Value.absent(),
+                Value<String> payer = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> isAutomatic = const Value.absent(),
+              }) => ExpenseRecordsCompanion(
+                id: id,
+                monthlyPlanId: monthlyPlanId,
+                expensePlanId: expensePlanId,
+                date: date,
+                name: name,
+                category: category,
+                actualSatang: actualSatang,
+                payer: payer,
+                notes: notes,
+                isAutomatic: isAutomatic,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int monthlyPlanId,
+                Value<int?> expensePlanId = const Value.absent(),
+                required String date,
+                required String name,
+                required String category,
+                required int actualSatang,
+                required String payer,
+                Value<String?> notes = const Value.absent(),
+                Value<bool> isAutomatic = const Value.absent(),
+              }) => ExpenseRecordsCompanion.insert(
+                id: id,
+                monthlyPlanId: monthlyPlanId,
+                expensePlanId: expensePlanId,
+                date: date,
+                name: name,
+                category: category,
+                actualSatang: actualSatang,
+                payer: payer,
+                notes: notes,
+                isAutomatic: isAutomatic,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExpenseRecordsTable, ExpenseRecordRow>(table),
+                  $$ExpenseRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({monthlyPlanId = false, expensePlanId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (monthlyPlanId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.monthlyPlanId,
+                            referencedTable: $$ExpenseRecordsTableReferences
+                                ._monthlyPlanIdTable(db),
+                            referencedColumn: $$ExpenseRecordsTableReferences
+                                ._monthlyPlanIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (expensePlanId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.expensePlanId,
+                            referencedTable: $$ExpenseRecordsTableReferences
+                                ._expensePlanIdTable(db),
+                            referencedColumn: $$ExpenseRecordsTableReferences
+                                ._expensePlanIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ExpenseRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExpenseRecordsTable,
+      ExpenseRecordRow,
+      $$ExpenseRecordsTableFilterComposer,
+      $$ExpenseRecordsTableOrderingComposer,
+      $$ExpenseRecordsTableAnnotationComposer,
+      $$ExpenseRecordsTableCreateCompanionBuilder,
+      $$ExpenseRecordsTableUpdateCompanionBuilder,
+      (ExpenseRecordRow, $$ExpenseRecordsTableReferences),
+      ExpenseRecordRow,
+      PrefetchHooks Function({bool monthlyPlanId, bool expensePlanId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9536,4 +10869,6 @@ class $AppDatabaseManager {
       $$ExpensePlanVersionsTableTableManager(_db, _db.expensePlanVersions);
   $$ExpensePlanRulesTableTableManager get expensePlanRules =>
       $$ExpensePlanRulesTableTableManager(_db, _db.expensePlanRules);
+  $$ExpenseRecordsTableTableManager get expenseRecords =>
+      $$ExpenseRecordsTableTableManager(_db, _db.expenseRecords);
 }

@@ -23,6 +23,7 @@ void main() {
               dayTypeId: 1,
             ),
           );
+      await previous.customStatement('DROP TABLE expense_records');
       await previous.customStatement('DROP TABLE expense_plan_rules');
       await previous.customStatement('DROP TABLE expense_plan_versions');
       await previous.customStatement('DROP TABLE expense_plans');
@@ -37,7 +38,7 @@ void main() {
 
     final migrated = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(migrated.close);
-    expect(await migrated.getDatabaseVersion(), 5);
+    expect(await migrated.getDatabaseVersion(), 6);
     expect(
       (await migrated.select(migrated.calendarDays).getSingle()).date,
       '2027-02-01',
@@ -55,6 +56,7 @@ void main() {
       await previous
           .into(previous.monthlyPlans)
           .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+      await previous.customStatement('DROP TABLE expense_records');
       await previous.customStatement('DROP TABLE expense_plan_rules');
       await previous.customStatement('DROP TABLE expense_plan_versions');
       await previous.customStatement('DROP TABLE expense_plans');
@@ -71,7 +73,7 @@ void main() {
 
     final migrated = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(migrated.close);
-    expect(await migrated.getDatabaseVersion(), 5);
+    expect(await migrated.getDatabaseVersion(), 6);
     final plan = await migrated.select(migrated.monthlyPlans).getSingle();
     expect((plan.year, plan.month, plan.familyMode), (2027, 2, 'offset'));
     expect(await migrated.select(migrated.calendarDays).get(), isEmpty);
@@ -124,7 +126,7 @@ void main() {
     );
 
     try {
-      expect(await database.getDatabaseVersion(), 5);
+      expect(await database.getDatabaseVersion(), 6);
       expect(await database.isForeignKeysEnabled(), isTrue);
 
       final plan = await database.select(database.monthlyPlans).getSingle();
@@ -148,7 +150,7 @@ void main() {
 
     final reopened = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(reopened.close);
-    expect(await reopened.getDatabaseVersion(), 5);
+    expect(await reopened.getDatabaseVersion(), 6);
     expect((await reopened.select(reopened.monthlyPlans).getSingle()).id, 7);
   });
 }
