@@ -34,6 +34,7 @@ abstract final class AppRoutes {
   static const String editExpensePlan = '/expense-plans/:id/edit';
 
   // Daily expenses
+  static const String dailyExpenses = '/daily-expenses';
   static const String createExpense = '/expenses/create';
   static const String editExpense = '/expenses/:id/edit';
 

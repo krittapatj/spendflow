@@ -16,6 +16,7 @@ import 'package:spendflow/core/database/tables/expense_categories_table.dart';
 import 'package:spendflow/core/database/tables/expense_plans_table.dart';
 import 'package:spendflow/core/database/tables/expense_plan_versions_table.dart';
 import 'package:spendflow/core/database/tables/expense_plan_rules_table.dart';
+import 'package:spendflow/core/database/tables/expense_records_table.dart';
 
 import 'package:spendflow/core/database/daos/app_settings_dao.dart';
 import 'package:spendflow/core/database/daos/monthly_plan_dao.dart';
@@ -36,6 +37,7 @@ part 'app_database.g.dart';
     ExpensePlans,
     ExpensePlanVersions,
     ExpensePlanRules,
+    ExpenseRecords,
   ],
   daos: [AppSettingsDao, MonthlyPlanDao],
 )

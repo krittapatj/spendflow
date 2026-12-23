@@ -1,7 +1,7 @@
 abstract final class DatabaseConstants {
   static const String databaseName = 'spendflow';
 
-  static const int schemaVersion = 5;
+  static const int schemaVersion = 6;
 
   // Application settings keys.
   static const String languageKey = 'language';
