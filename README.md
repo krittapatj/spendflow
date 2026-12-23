@@ -15,7 +15,7 @@ daily expenses, budgets, and family settlements.
 | Application Type | Personal Expense Planner |
 | Platform | Android |
 | Target Version | 1.0.0 |
-| Current Stage | Business Feature Development |
+| Current Stage | Phase 7 verification complete |
 | Language | Thai |
 | Connectivity | Offline-first |
 
@@ -24,8 +24,8 @@ daily expenses, budgets, and family settlements.
 The application foundation has been completed
 and verified.
 
-Phase 7 (Flutter Application Development) is in progress.
-Phase 7.1 adds monthly plan management.
+Phase 7 implementation is complete on the feature branches.
+See the [Phase 7 verification report](docs/phase-07/verification.md) for test results and remaining manual checks.
 
 ### Application Foundation
 
@@ -47,7 +47,7 @@ Phase 7.1 adds monthly plan management.
 - [x] Shared UI components
 - [x] Foundation testing and verification
 
-## Planned Features
+## Implemented Features
 
 - [x] F01 - Monthly Plan Management
 - [x] F02 - Monthly Income Management
@@ -310,8 +310,8 @@ Database files, personal backups, environment
 secrets, and Android signing keys must not be
 committed to the repository.
 
-Database encryption and backup/restore features
-are not implemented in the current foundation.
+The SQLite database and exported backups are unencrypted.
+Store backup files in a private location.
 
 ## Development Roadmap
 
@@ -323,7 +323,7 @@ are not implemented in the current foundation.
 | 4 | System Design | Completed |
 | 5 | UI/UX Design | Completed |
 | 6 | Development Environment and Foundation | Completed |
-| 7 | Flutter Application Development | In Progress |
+| 7 | Flutter Application Development | Verified on feature branches |
 | 8 | Testing and Debugging | Planned |
 | 9 | Build APK and Release | Planned |
 
