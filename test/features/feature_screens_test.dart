@@ -1,3 +1,5 @@
+import 'package:spendflow/features/settings/data/settings_repository.dart';
+import 'package:spendflow/features/settings/presentation/providers/settings_preferences_provider.dart';
 import 'package:spendflow/features/reports/presentation/report_provider.dart';
 import 'package:spendflow/features/dashboard/presentation/providers/dashboard_overview_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +34,9 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
+        appPreferencesProvider.overrideWith(
+          (ref) => Stream.value(AppPreferences.defaults),
+        ),
         reportProvider.overrideWith((ref, range) async => null),
         dashboardOverviewProvider.overrideWith((ref, month) async => null),
         appClockProvider.overrideWithValue(FakeAppClock(DateTime(2026, 12, 5))),

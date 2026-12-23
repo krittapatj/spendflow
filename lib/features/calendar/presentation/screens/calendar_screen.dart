@@ -8,6 +8,7 @@ import 'package:spendflow/core/utils/date_utils.dart';
 import 'package:spendflow/features/calendar/presentation/screens/calendar_editor.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
+import 'package:spendflow/features/settings/presentation/providers/settings_preferences_provider.dart';
 import 'package:spendflow/shared/widgets/month_selector.dart';
 
 class CalendarScreen extends ConsumerWidget {
@@ -18,6 +19,8 @@ class CalendarScreen extends ConsumerWidget {
     final month = ref.watch(selectedMonthProvider);
     final notifier = ref.read(selectedMonthProvider.notifier);
     final today = ref.watch(appClockProvider).today();
+    final sunday =
+        ref.watch(appPreferencesProvider).value?.weekStartsSunday ?? false;
 
     return Scaffold(
       appBar: AppBar(title: const Text('ปฏิทิน')),
@@ -37,7 +40,12 @@ class CalendarScreen extends ConsumerWidget {
                   onCurrentMonth: notifier.goToCurrentMonth,
                 ),
                 const SizedBox(height: 12),
-                _MonthGrid(key: ValueKey(month), month: month, today: today),
+                _MonthGrid(
+                  key: ValueKey(month),
+                  month: month,
+                  today: today,
+                  startsSunday: sunday,
+                ),
               ],
             ),
           ),
@@ -51,7 +59,14 @@ class _MonthGrid extends StatefulWidget {
   final YearMonth month;
   final DateTime today;
 
-  const _MonthGrid({super.key, required this.month, required this.today});
+  final bool startsSunday;
+
+  const _MonthGrid({
+    super.key,
+    required this.month,
+    required this.today,
+    required this.startsSunday,
+  });
 
   @override
   State<_MonthGrid> createState() => _MonthGridState();
@@ -83,7 +98,11 @@ class _MonthGridState extends State<_MonthGrid> {
   Widget build(BuildContext context) {
     final month = widget.month;
     final selectedDay = _selectedDay;
-    final firstColumn = month.firstDay.weekday - DateTime.monday;
+    final firstDay = widget.startsSunday ? DateTime.sunday : DateTime.monday;
+    final firstColumn = (month.firstDay.weekday - firstDay) % 7;
+    final headings = widget.startsSunday
+        ? [_weekdays.last, ..._weekdays.take(6)]
+        : _weekdays;
     final colors = Theme.of(context).colorScheme;
 
     return Column(
@@ -91,7 +110,7 @@ class _MonthGridState extends State<_MonthGrid> {
       children: [
         Row(
           children: [
-            for (final (shortName, name) in _weekdays)
+            for (final (shortName, name) in headings)
               Expanded(
                 child: Semantics(
                   label: name,

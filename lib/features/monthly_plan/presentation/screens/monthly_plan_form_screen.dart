@@ -13,6 +13,7 @@ import 'package:spendflow/features/monthly_plan/presentation/providers/monthly_p
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/monthly_plan/presentation/widgets/monthly_plan_month_picker.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
+import 'package:spendflow/features/settings/presentation/providers/settings_preferences_provider.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
 import 'package:spendflow/shared/widgets/loading_indicator.dart';
 
@@ -24,6 +25,7 @@ class MonthlyPlanFormScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = planId;
+    final preferences = id == null ? ref.watch(appPreferencesProvider) : null;
     return Scaffold(
       appBar: AppBar(
         title: Text(id == null ? 'สร้างแผนรายเดือน' : 'แก้ไขแผนรายเดือน'),
@@ -35,8 +37,15 @@ class MonthlyPlanFormScreen extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: id == null
-                ? _MonthlyPlanEditor(
-                    initialMonth: ref.watch(selectedMonthProvider),
+                ? preferences!.when(
+                    loading: () => const LoadingIndicator(),
+                    error: (_, _) => _MonthlyPlanEditor(
+                      initialMonth: ref.watch(selectedMonthProvider),
+                    ),
+                    data: (value) => _MonthlyPlanEditor(
+                      initialMonth: ref.watch(selectedMonthProvider),
+                      preferredPayer: value.defaultPayer,
+                    ),
                   )
                 : ref
                       .watch(monthlyPlanProvider(id))
@@ -73,7 +82,14 @@ class _MonthlyPlanEditor extends ConsumerStatefulWidget {
   final YearMonth initialMonth;
   final MonthlyPlan? plan;
 
-  const _MonthlyPlanEditor({super.key, required this.initialMonth, this.plan});
+  final String? preferredPayer;
+
+  const _MonthlyPlanEditor({
+    super.key,
+    required this.initialMonth,
+    this.plan,
+    this.preferredPayer,
+  });
 
   @override
   ConsumerState<_MonthlyPlanEditor> createState() => _MonthlyPlanEditorState();
@@ -96,7 +112,10 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
     final defaults = MonthlyPlanDraft(yearMonth: _month);
     _familyMode = widget.plan?.familyMode ?? defaults.familyMode;
     _payer = TextEditingController(
-      text: widget.plan?.familyPayerName ?? defaults.familyPayerName,
+      text:
+          widget.plan?.familyPayerName ??
+          widget.preferredPayer ??
+          defaults.familyPayerName,
     );
     _notes = TextEditingController(text: widget.plan?.notes);
   }
