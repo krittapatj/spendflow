@@ -78,6 +78,7 @@ final class MonthlyPlanService {
       familyMode: draft.familyMode,
       familyPayerName: payerName,
       notes: notes.isEmpty ? null : notes,
+      copySourcePlanId: draft.copySourcePlanId,
     );
   }
 }

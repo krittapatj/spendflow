@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
+import 'package:spendflow/features/reports/presentation/report_provider.dart';
 
 class ExpenseTrackingLifecycle extends ConsumerStatefulWidget {
   const ExpenseTrackingLifecycle({super.key, required this.child});
@@ -35,7 +36,10 @@ class _ExpenseTrackingLifecycleState
     _running = true;
     try {
       await ref.read(expenseTrackingRepositoryProvider).synchronize();
-      if (mounted) ref.invalidate(expenseLedgerProvider);
+      if (mounted) {
+        ref.invalidate(expenseLedgerProvider);
+        ref.invalidate(reportProvider);
+      }
     } catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
