@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:spendflow/app/app.dart';
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/router/router_provider.dart';
+import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/constants/database_constants.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
@@ -17,6 +18,8 @@ import 'package:spendflow/features/calendar/data/calendar_repository.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/settings/presentation/providers/database_status_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
+
+import '../test/helpers/fake_app_clock.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -287,6 +290,92 @@ void main() {
         final calendar = await CalendarRepository(reopened).load(month);
         expect(calendar.typeFor(DateTime(2027, 2, 1))?.code, 'LEAVE');
         expect(calendar.typeFor(DateTime(2027, 2, 2))?.code, 'OFFICE');
+      } finally {
+        await reopened.close();
+      }
+    } finally {
+      await directory.delete(recursive: true);
+    }
+  });
+
+  testWidgets('Monthly income and actual receipt persist on Android', (
+    tester,
+  ) async {
+    final cache = await getTemporaryDirectory();
+    final directory = await cache.createTemp('spendflow_income_integration_');
+    final file = File(
+      '${directory.path}${Platform.pathSeparator}income.sqlite',
+    );
+    final database = AppDatabase.forTesting(NativeDatabase(file));
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    try {
+      try {
+        await database
+            .into(database.monthlyPlans)
+            .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(database),
+              appClockProvider.overrideWithValue(
+                FakeAppClock(DateTime(2027, 2, 12)),
+              ),
+            ],
+            child: const SpendFlowApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tap(find.byKey(const Key('open_monthly_income')));
+        await tap(find.byKey(const Key('add_income')));
+        await tester.enterText(
+          find.byKey(const Key('income_title')),
+          'เงินเดือน',
+        );
+        await tester.enterText(
+          find.byKey(const Key('income_amount')),
+          '1000.25',
+        );
+        await tap(find.byKey(const Key('save_income')));
+
+        final plan = await database.select(database.incomePlans).getSingle();
+        await tap(find.text('เงินเดือน'));
+        await tap(find.byKey(ValueKey('add_income_receipt_${plan.id}')));
+        await tester.enterText(find.byKey(const Key('income_amount')), '450');
+        await tap(find.byKey(const Key('save_income')));
+
+        String? total(String key) =>
+            tester.widget<Text>(find.byKey(ValueKey(key))).data;
+        expect(total('income_forecast'), '฿1,000.25');
+        expect(total('income_received'), '฿450.00');
+        expect(total('income_accrued'), '฿0.00');
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        await database.close();
+      }
+
+      final reopened = AppDatabase.forTesting(NativeDatabase(file));
+      try {
+        final plan = await reopened.select(reopened.incomePlans).getSingle();
+        final receipt = await reopened
+            .select(reopened.incomeReceipts)
+            .getSingle();
+        expect(
+          (plan.title, plan.amountSatang, plan.dueDate),
+          ('เงินเดือน', 100025, '2027-02-28'),
+        );
+        expect(
+          (receipt.incomePlanId, receipt.amountSatang, receipt.receivedDate),
+          (plan.id, 45000, '2027-02-12'),
+        );
       } finally {
         await reopened.close();
       }

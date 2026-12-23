@@ -50,8 +50,8 @@ Phase 7.1 adds monthly plan management.
 ## Planned Features
 
 - [x] F01 - Monthly Plan Management
-- [ ] F02 - Monthly Income Management
-- [ ] F03 - Calendar Management
+- [x] F02 - Monthly Income Management
+- [x] F03 - Calendar Management
 - [ ] F04 - Expense Planning
 - [ ] F05 - Daily Expense Tracking
 - [ ] F06 - Budget and Free Spending
@@ -196,7 +196,7 @@ SpendFlow uses SQLite with Drift for local persistence.
 
 ### Current Schema
 
-Schema Version: 2
+Schema Version: 4
 
 Foundation tables:
 
@@ -205,6 +205,11 @@ Foundation tables:
 | app_settings | Application preferences |
 | monthly_plans | Monthly plans, family settings, and notes |
 | day_types | Day type definitions |
+| calendar_days | Day type overrides for specific dates |
+| calendar_weekdays | Weekly day types for monthly plans |
+| income_plans | Fixed, daily-rate, and one-time income plans |
+| income_plan_day_types | Day types eligible for a daily income rate |
+| income_receipts | Amounts and dates of actual payments received |
 
 The v1 to v2 migration preserves existing data and adds the family settings and
 notes columns to existing monthly plans.

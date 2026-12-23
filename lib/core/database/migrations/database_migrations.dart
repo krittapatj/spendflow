@@ -13,7 +13,7 @@ abstract final class DatabaseMigrations {
       },
 
       onUpgrade: (migrator, from, to) async {
-        if (from < 1 || from >= to || to > 3) {
+        if (from < 1 || from >= to || to > 4) {
           throw UnsupportedError(
             'Unsupported database migration: $from -> $to',
           );
@@ -29,6 +29,12 @@ abstract final class DatabaseMigrations {
           if (from < 3 && to >= 3) {
             await migrator.createTable(database.calendarDays);
             await migrator.createTable(database.calendarWeekdays);
+          }
+
+          if (from < 4 && to >= 4) {
+            await migrator.createTable(database.incomePlans);
+            await migrator.createTable(database.incomePlanDayTypes);
+            await migrator.createTable(database.incomeReceipts);
           }
 
           // Commit the schema version with the columns so opening can be retried.

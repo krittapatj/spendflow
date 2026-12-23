@@ -7,6 +7,7 @@ import 'package:spendflow/app/shell/main_shell_screen.dart';
 import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:spendflow/features/calendar/presentation/screens/calendar_screen.dart';
 import 'package:spendflow/features/expense/presentation/screens/expenses_screen.dart';
+import 'package:spendflow/features/income/presentation/income_screen.dart';
 import 'package:spendflow/features/monthly_plan/presentation/screens/monthly_plan_form_screen.dart';
 import 'package:spendflow/features/monthly_plan/presentation/screens/monthly_plan_list_screen.dart';
 import 'package:spendflow/features/reports/presentation/screens/reports_screen.dart';
@@ -74,6 +75,11 @@ abstract final class AppRouter {
               },
             ),
           ],
+        ),
+
+        GoRoute(
+          path: AppRoutes.income,
+          builder: (context, state) => const IncomeScreen(),
         ),
 
         StatefulShellRoute.indexedStack(

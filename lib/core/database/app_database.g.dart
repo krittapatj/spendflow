@@ -1783,6 +1783,1094 @@ class CalendarWeekdaysCompanion extends UpdateCompanion<CalendarWeekdayRow> {
   }
 }
 
+class $IncomePlansTable extends IncomePlans
+    with TableInfo<$IncomePlansTable, IncomePlanRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IncomePlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _monthlyPlanIdMeta = const VerificationMeta(
+    'monthlyPlanId',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPlanId = GeneratedColumn<int>(
+    'monthly_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES monthly_plans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountSatangMeta = const VerificationMeta(
+    'amountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> amountSatang = GeneratedColumn<int>(
+    'amount_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<String> dueDate = GeneratedColumn<String>(
+    'due_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _allWorkdaysMeta = const VerificationMeta(
+    'allWorkdays',
+  );
+  @override
+  late final GeneratedColumn<bool> allWorkdays = GeneratedColumn<bool>(
+    'all_workdays',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("all_workdays" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    monthlyPlanId,
+    title,
+    kind,
+    amountSatang,
+    dueDate,
+    allWorkdays,
+    isActive,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'income_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IncomePlanRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('monthly_plan_id')) {
+      context.handle(
+        _monthlyPlanIdMeta,
+        monthlyPlanId.isAcceptableOrUnknown(
+          data['monthly_plan_id']!,
+          _monthlyPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPlanIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('amount_satang')) {
+      context.handle(
+        _amountSatangMeta,
+        amountSatang.isAcceptableOrUnknown(
+          data['amount_satang']!,
+          _amountSatangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountSatangMeta);
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
+    if (data.containsKey('all_workdays')) {
+      context.handle(
+        _allWorkdaysMeta,
+        allWorkdays.isAcceptableOrUnknown(
+          data['all_workdays']!,
+          _allWorkdaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {monthlyPlanId, title, kind},
+  ];
+  @override
+  IncomePlanRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IncomePlanRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      monthlyPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_plan_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      amountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_satang'],
+      )!,
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}due_date'],
+      ),
+      allWorkdays: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}all_workdays'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+    );
+  }
+
+  @override
+  $IncomePlansTable createAlias(String alias) {
+    return $IncomePlansTable(attachedDatabase, alias);
+  }
+}
+
+class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
+  final int id;
+  final int monthlyPlanId;
+  final String title;
+  final String kind;
+  final int amountSatang;
+  final String? dueDate;
+  final bool allWorkdays;
+  final bool isActive;
+  const IncomePlanRow({
+    required this.id,
+    required this.monthlyPlanId,
+    required this.title,
+    required this.kind,
+    required this.amountSatang,
+    this.dueDate,
+    required this.allWorkdays,
+    required this.isActive,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['monthly_plan_id'] = Variable<int>(monthlyPlanId);
+    map['title'] = Variable<String>(title);
+    map['kind'] = Variable<String>(kind);
+    map['amount_satang'] = Variable<int>(amountSatang);
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<String>(dueDate);
+    }
+    map['all_workdays'] = Variable<bool>(allWorkdays);
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  IncomePlansCompanion toCompanion(bool nullToAbsent) {
+    return IncomePlansCompanion(
+      id: Value(id),
+      monthlyPlanId: Value(monthlyPlanId),
+      title: Value(title),
+      kind: Value(kind),
+      amountSatang: Value(amountSatang),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
+      allWorkdays: Value(allWorkdays),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory IncomePlanRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IncomePlanRow(
+      id: serializer.fromJson<int>(json['id']),
+      monthlyPlanId: serializer.fromJson<int>(json['monthlyPlanId']),
+      title: serializer.fromJson<String>(json['title']),
+      kind: serializer.fromJson<String>(json['kind']),
+      amountSatang: serializer.fromJson<int>(json['amountSatang']),
+      dueDate: serializer.fromJson<String?>(json['dueDate']),
+      allWorkdays: serializer.fromJson<bool>(json['allWorkdays']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'monthlyPlanId': serializer.toJson<int>(monthlyPlanId),
+      'title': serializer.toJson<String>(title),
+      'kind': serializer.toJson<String>(kind),
+      'amountSatang': serializer.toJson<int>(amountSatang),
+      'dueDate': serializer.toJson<String?>(dueDate),
+      'allWorkdays': serializer.toJson<bool>(allWorkdays),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  IncomePlanRow copyWith({
+    int? id,
+    int? monthlyPlanId,
+    String? title,
+    String? kind,
+    int? amountSatang,
+    Value<String?> dueDate = const Value.absent(),
+    bool? allWorkdays,
+    bool? isActive,
+  }) => IncomePlanRow(
+    id: id ?? this.id,
+    monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+    title: title ?? this.title,
+    kind: kind ?? this.kind,
+    amountSatang: amountSatang ?? this.amountSatang,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    allWorkdays: allWorkdays ?? this.allWorkdays,
+    isActive: isActive ?? this.isActive,
+  );
+  IncomePlanRow copyWithCompanion(IncomePlansCompanion data) {
+    return IncomePlanRow(
+      id: data.id.present ? data.id.value : this.id,
+      monthlyPlanId: data.monthlyPlanId.present
+          ? data.monthlyPlanId.value
+          : this.monthlyPlanId,
+      title: data.title.present ? data.title.value : this.title,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      amountSatang: data.amountSatang.present
+          ? data.amountSatang.value
+          : this.amountSatang,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      allWorkdays: data.allWorkdays.present
+          ? data.allWorkdays.value
+          : this.allWorkdays,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomePlanRow(')
+          ..write('id: $id, ')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('title: $title, ')
+          ..write('kind: $kind, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('allWorkdays: $allWorkdays, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    monthlyPlanId,
+    title,
+    kind,
+    amountSatang,
+    dueDate,
+    allWorkdays,
+    isActive,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IncomePlanRow &&
+          other.id == this.id &&
+          other.monthlyPlanId == this.monthlyPlanId &&
+          other.title == this.title &&
+          other.kind == this.kind &&
+          other.amountSatang == this.amountSatang &&
+          other.dueDate == this.dueDate &&
+          other.allWorkdays == this.allWorkdays &&
+          other.isActive == this.isActive);
+}
+
+class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
+  final Value<int> id;
+  final Value<int> monthlyPlanId;
+  final Value<String> title;
+  final Value<String> kind;
+  final Value<int> amountSatang;
+  final Value<String?> dueDate;
+  final Value<bool> allWorkdays;
+  final Value<bool> isActive;
+  const IncomePlansCompanion({
+    this.id = const Value.absent(),
+    this.monthlyPlanId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.amountSatang = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.allWorkdays = const Value.absent(),
+    this.isActive = const Value.absent(),
+  });
+  IncomePlansCompanion.insert({
+    this.id = const Value.absent(),
+    required int monthlyPlanId,
+    required String title,
+    required String kind,
+    required int amountSatang,
+    this.dueDate = const Value.absent(),
+    this.allWorkdays = const Value.absent(),
+    this.isActive = const Value.absent(),
+  }) : monthlyPlanId = Value(monthlyPlanId),
+       title = Value(title),
+       kind = Value(kind),
+       amountSatang = Value(amountSatang);
+  static Insertable<IncomePlanRow> custom({
+    Expression<int>? id,
+    Expression<int>? monthlyPlanId,
+    Expression<String>? title,
+    Expression<String>? kind,
+    Expression<int>? amountSatang,
+    Expression<String>? dueDate,
+    Expression<bool>? allWorkdays,
+    Expression<bool>? isActive,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (monthlyPlanId != null) 'monthly_plan_id': monthlyPlanId,
+      if (title != null) 'title': title,
+      if (kind != null) 'kind': kind,
+      if (amountSatang != null) 'amount_satang': amountSatang,
+      if (dueDate != null) 'due_date': dueDate,
+      if (allWorkdays != null) 'all_workdays': allWorkdays,
+      if (isActive != null) 'is_active': isActive,
+    });
+  }
+
+  IncomePlansCompanion copyWith({
+    Value<int>? id,
+    Value<int>? monthlyPlanId,
+    Value<String>? title,
+    Value<String>? kind,
+    Value<int>? amountSatang,
+    Value<String?>? dueDate,
+    Value<bool>? allWorkdays,
+    Value<bool>? isActive,
+  }) {
+    return IncomePlansCompanion(
+      id: id ?? this.id,
+      monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+      title: title ?? this.title,
+      kind: kind ?? this.kind,
+      amountSatang: amountSatang ?? this.amountSatang,
+      dueDate: dueDate ?? this.dueDate,
+      allWorkdays: allWorkdays ?? this.allWorkdays,
+      isActive: isActive ?? this.isActive,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (monthlyPlanId.present) {
+      map['monthly_plan_id'] = Variable<int>(monthlyPlanId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (amountSatang.present) {
+      map['amount_satang'] = Variable<int>(amountSatang.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<String>(dueDate.value);
+    }
+    if (allWorkdays.present) {
+      map['all_workdays'] = Variable<bool>(allWorkdays.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomePlansCompanion(')
+          ..write('id: $id, ')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('title: $title, ')
+          ..write('kind: $kind, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('allWorkdays: $allWorkdays, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $IncomePlanDayTypesTable extends IncomePlanDayTypes
+    with TableInfo<$IncomePlanDayTypesTable, IncomePlanDayType> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IncomePlanDayTypesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _incomePlanIdMeta = const VerificationMeta(
+    'incomePlanId',
+  );
+  @override
+  late final GeneratedColumn<int> incomePlanId = GeneratedColumn<int>(
+    'income_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES income_plans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _dayTypeIdMeta = const VerificationMeta(
+    'dayTypeId',
+  );
+  @override
+  late final GeneratedColumn<int> dayTypeId = GeneratedColumn<int>(
+    'day_type_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES day_types (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [incomePlanId, dayTypeId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'income_plan_day_types';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IncomePlanDayType> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('income_plan_id')) {
+      context.handle(
+        _incomePlanIdMeta,
+        incomePlanId.isAcceptableOrUnknown(
+          data['income_plan_id']!,
+          _incomePlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_incomePlanIdMeta);
+    }
+    if (data.containsKey('day_type_id')) {
+      context.handle(
+        _dayTypeIdMeta,
+        dayTypeId.isAcceptableOrUnknown(data['day_type_id']!, _dayTypeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayTypeIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {incomePlanId, dayTypeId};
+  @override
+  IncomePlanDayType map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IncomePlanDayType(
+      incomePlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}income_plan_id'],
+      )!,
+      dayTypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_type_id'],
+      )!,
+    );
+  }
+
+  @override
+  $IncomePlanDayTypesTable createAlias(String alias) {
+    return $IncomePlanDayTypesTable(attachedDatabase, alias);
+  }
+}
+
+class IncomePlanDayType extends DataClass
+    implements Insertable<IncomePlanDayType> {
+  final int incomePlanId;
+  final int dayTypeId;
+  const IncomePlanDayType({
+    required this.incomePlanId,
+    required this.dayTypeId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['income_plan_id'] = Variable<int>(incomePlanId);
+    map['day_type_id'] = Variable<int>(dayTypeId);
+    return map;
+  }
+
+  IncomePlanDayTypesCompanion toCompanion(bool nullToAbsent) {
+    return IncomePlanDayTypesCompanion(
+      incomePlanId: Value(incomePlanId),
+      dayTypeId: Value(dayTypeId),
+    );
+  }
+
+  factory IncomePlanDayType.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IncomePlanDayType(
+      incomePlanId: serializer.fromJson<int>(json['incomePlanId']),
+      dayTypeId: serializer.fromJson<int>(json['dayTypeId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'incomePlanId': serializer.toJson<int>(incomePlanId),
+      'dayTypeId': serializer.toJson<int>(dayTypeId),
+    };
+  }
+
+  IncomePlanDayType copyWith({int? incomePlanId, int? dayTypeId}) =>
+      IncomePlanDayType(
+        incomePlanId: incomePlanId ?? this.incomePlanId,
+        dayTypeId: dayTypeId ?? this.dayTypeId,
+      );
+  IncomePlanDayType copyWithCompanion(IncomePlanDayTypesCompanion data) {
+    return IncomePlanDayType(
+      incomePlanId: data.incomePlanId.present
+          ? data.incomePlanId.value
+          : this.incomePlanId,
+      dayTypeId: data.dayTypeId.present ? data.dayTypeId.value : this.dayTypeId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomePlanDayType(')
+          ..write('incomePlanId: $incomePlanId, ')
+          ..write('dayTypeId: $dayTypeId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(incomePlanId, dayTypeId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IncomePlanDayType &&
+          other.incomePlanId == this.incomePlanId &&
+          other.dayTypeId == this.dayTypeId);
+}
+
+class IncomePlanDayTypesCompanion extends UpdateCompanion<IncomePlanDayType> {
+  final Value<int> incomePlanId;
+  final Value<int> dayTypeId;
+  final Value<int> rowid;
+  const IncomePlanDayTypesCompanion({
+    this.incomePlanId = const Value.absent(),
+    this.dayTypeId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IncomePlanDayTypesCompanion.insert({
+    required int incomePlanId,
+    required int dayTypeId,
+    this.rowid = const Value.absent(),
+  }) : incomePlanId = Value(incomePlanId),
+       dayTypeId = Value(dayTypeId);
+  static Insertable<IncomePlanDayType> custom({
+    Expression<int>? incomePlanId,
+    Expression<int>? dayTypeId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (incomePlanId != null) 'income_plan_id': incomePlanId,
+      if (dayTypeId != null) 'day_type_id': dayTypeId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IncomePlanDayTypesCompanion copyWith({
+    Value<int>? incomePlanId,
+    Value<int>? dayTypeId,
+    Value<int>? rowid,
+  }) {
+    return IncomePlanDayTypesCompanion(
+      incomePlanId: incomePlanId ?? this.incomePlanId,
+      dayTypeId: dayTypeId ?? this.dayTypeId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (incomePlanId.present) {
+      map['income_plan_id'] = Variable<int>(incomePlanId.value);
+    }
+    if (dayTypeId.present) {
+      map['day_type_id'] = Variable<int>(dayTypeId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomePlanDayTypesCompanion(')
+          ..write('incomePlanId: $incomePlanId, ')
+          ..write('dayTypeId: $dayTypeId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $IncomeReceiptsTable extends IncomeReceipts
+    with TableInfo<$IncomeReceiptsTable, IncomeReceiptRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IncomeReceiptsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _incomePlanIdMeta = const VerificationMeta(
+    'incomePlanId',
+  );
+  @override
+  late final GeneratedColumn<int> incomePlanId = GeneratedColumn<int>(
+    'income_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES income_plans (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _amountSatangMeta = const VerificationMeta(
+    'amountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> amountSatang = GeneratedColumn<int>(
+    'amount_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receivedDateMeta = const VerificationMeta(
+    'receivedDate',
+  );
+  @override
+  late final GeneratedColumn<String> receivedDate = GeneratedColumn<String>(
+    'received_date',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    incomePlanId,
+    amountSatang,
+    receivedDate,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'income_receipts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IncomeReceiptRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('income_plan_id')) {
+      context.handle(
+        _incomePlanIdMeta,
+        incomePlanId.isAcceptableOrUnknown(
+          data['income_plan_id']!,
+          _incomePlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_incomePlanIdMeta);
+    }
+    if (data.containsKey('amount_satang')) {
+      context.handle(
+        _amountSatangMeta,
+        amountSatang.isAcceptableOrUnknown(
+          data['amount_satang']!,
+          _amountSatangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountSatangMeta);
+    }
+    if (data.containsKey('received_date')) {
+      context.handle(
+        _receivedDateMeta,
+        receivedDate.isAcceptableOrUnknown(
+          data['received_date']!,
+          _receivedDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_receivedDateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  IncomeReceiptRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IncomeReceiptRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      incomePlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}income_plan_id'],
+      )!,
+      amountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_satang'],
+      )!,
+      receivedDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}received_date'],
+      )!,
+    );
+  }
+
+  @override
+  $IncomeReceiptsTable createAlias(String alias) {
+    return $IncomeReceiptsTable(attachedDatabase, alias);
+  }
+}
+
+class IncomeReceiptRow extends DataClass
+    implements Insertable<IncomeReceiptRow> {
+  final int id;
+  final int incomePlanId;
+  final int amountSatang;
+  final String receivedDate;
+  const IncomeReceiptRow({
+    required this.id,
+    required this.incomePlanId,
+    required this.amountSatang,
+    required this.receivedDate,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['income_plan_id'] = Variable<int>(incomePlanId);
+    map['amount_satang'] = Variable<int>(amountSatang);
+    map['received_date'] = Variable<String>(receivedDate);
+    return map;
+  }
+
+  IncomeReceiptsCompanion toCompanion(bool nullToAbsent) {
+    return IncomeReceiptsCompanion(
+      id: Value(id),
+      incomePlanId: Value(incomePlanId),
+      amountSatang: Value(amountSatang),
+      receivedDate: Value(receivedDate),
+    );
+  }
+
+  factory IncomeReceiptRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IncomeReceiptRow(
+      id: serializer.fromJson<int>(json['id']),
+      incomePlanId: serializer.fromJson<int>(json['incomePlanId']),
+      amountSatang: serializer.fromJson<int>(json['amountSatang']),
+      receivedDate: serializer.fromJson<String>(json['receivedDate']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'incomePlanId': serializer.toJson<int>(incomePlanId),
+      'amountSatang': serializer.toJson<int>(amountSatang),
+      'receivedDate': serializer.toJson<String>(receivedDate),
+    };
+  }
+
+  IncomeReceiptRow copyWith({
+    int? id,
+    int? incomePlanId,
+    int? amountSatang,
+    String? receivedDate,
+  }) => IncomeReceiptRow(
+    id: id ?? this.id,
+    incomePlanId: incomePlanId ?? this.incomePlanId,
+    amountSatang: amountSatang ?? this.amountSatang,
+    receivedDate: receivedDate ?? this.receivedDate,
+  );
+  IncomeReceiptRow copyWithCompanion(IncomeReceiptsCompanion data) {
+    return IncomeReceiptRow(
+      id: data.id.present ? data.id.value : this.id,
+      incomePlanId: data.incomePlanId.present
+          ? data.incomePlanId.value
+          : this.incomePlanId,
+      amountSatang: data.amountSatang.present
+          ? data.amountSatang.value
+          : this.amountSatang,
+      receivedDate: data.receivedDate.present
+          ? data.receivedDate.value
+          : this.receivedDate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomeReceiptRow(')
+          ..write('id: $id, ')
+          ..write('incomePlanId: $incomePlanId, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('receivedDate: $receivedDate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, incomePlanId, amountSatang, receivedDate);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IncomeReceiptRow &&
+          other.id == this.id &&
+          other.incomePlanId == this.incomePlanId &&
+          other.amountSatang == this.amountSatang &&
+          other.receivedDate == this.receivedDate);
+}
+
+class IncomeReceiptsCompanion extends UpdateCompanion<IncomeReceiptRow> {
+  final Value<int> id;
+  final Value<int> incomePlanId;
+  final Value<int> amountSatang;
+  final Value<String> receivedDate;
+  const IncomeReceiptsCompanion({
+    this.id = const Value.absent(),
+    this.incomePlanId = const Value.absent(),
+    this.amountSatang = const Value.absent(),
+    this.receivedDate = const Value.absent(),
+  });
+  IncomeReceiptsCompanion.insert({
+    this.id = const Value.absent(),
+    required int incomePlanId,
+    required int amountSatang,
+    required String receivedDate,
+  }) : incomePlanId = Value(incomePlanId),
+       amountSatang = Value(amountSatang),
+       receivedDate = Value(receivedDate);
+  static Insertable<IncomeReceiptRow> custom({
+    Expression<int>? id,
+    Expression<int>? incomePlanId,
+    Expression<int>? amountSatang,
+    Expression<String>? receivedDate,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (incomePlanId != null) 'income_plan_id': incomePlanId,
+      if (amountSatang != null) 'amount_satang': amountSatang,
+      if (receivedDate != null) 'received_date': receivedDate,
+    });
+  }
+
+  IncomeReceiptsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? incomePlanId,
+    Value<int>? amountSatang,
+    Value<String>? receivedDate,
+  }) {
+    return IncomeReceiptsCompanion(
+      id: id ?? this.id,
+      incomePlanId: incomePlanId ?? this.incomePlanId,
+      amountSatang: amountSatang ?? this.amountSatang,
+      receivedDate: receivedDate ?? this.receivedDate,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (incomePlanId.present) {
+      map['income_plan_id'] = Variable<int>(incomePlanId.value);
+    }
+    if (amountSatang.present) {
+      map['amount_satang'] = Variable<int>(amountSatang.value);
+    }
+    if (receivedDate.present) {
+      map['received_date'] = Variable<String>(receivedDate.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomeReceiptsCompanion(')
+          ..write('id: $id, ')
+          ..write('incomePlanId: $incomePlanId, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('receivedDate: $receivedDate')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1793,6 +2881,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CalendarWeekdaysTable calendarWeekdays = $CalendarWeekdaysTable(
     this,
   );
+  late final $IncomePlansTable incomePlans = $IncomePlansTable(this);
+  late final $IncomePlanDayTypesTable incomePlanDayTypes =
+      $IncomePlanDayTypesTable(this);
+  late final $IncomeReceiptsTable incomeReceipts = $IncomeReceiptsTable(this);
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
@@ -1809,6 +2901,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dayTypes,
     calendarDays,
     calendarWeekdays,
+    incomePlans,
+    incomePlanDayTypes,
+    incomeReceipts,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1825,6 +2920,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('calendar_weekdays', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'monthly_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('income_plans', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'income_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('income_plan_day_types', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2064,6 +3173,24 @@ final class $$MonthlyPlansTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$IncomePlansTable, List<IncomePlanRow>>
+  _incomePlansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.incomePlans,
+    aliasName: 'monthly_plans__id__income_plans__monthly_plan_id',
+  );
+
+  $$IncomePlansTableProcessedTableManager get incomePlansRefs {
+    final manager = $$IncomePlansTableTableManager(
+      $_db,
+      $_db.incomePlans,
+    ).filter((f) => f.monthlyPlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_incomePlansRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$MonthlyPlansTableFilterComposer
@@ -2156,6 +3283,31 @@ class $$MonthlyPlansTableFilterComposer
           }) => $$CalendarWeekdaysTableFilterComposer(
             $db: $db,
             $table: $db.calendarWeekdays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> incomePlansRefs(
+    Expression<bool> Function($$IncomePlansTableFilterComposer f) f,
+  ) {
+    final $$IncomePlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableFilterComposer(
+            $db: $db,
+            $table: $db.incomePlans,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2302,6 +3454,31 @@ class $$MonthlyPlansTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> incomePlansRefs<T extends Object>(
+    Expression<T> Function($$IncomePlansTableAnnotationComposer a) f,
+  ) {
+    final $$IncomePlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.incomePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MonthlyPlansTableTableManager
@@ -2320,6 +3497,7 @@ class $$MonthlyPlansTableTableManager
           PrefetchHooks Function({
             bool calendarDaysRefs,
             bool calendarWeekdaysRefs,
+            bool incomePlansRefs,
           })
         > {
   $$MonthlyPlansTableTableManager(_$AppDatabase db, $MonthlyPlansTable table)
@@ -2382,12 +3560,17 @@ class $$MonthlyPlansTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({calendarDaysRefs = false, calendarWeekdaysRefs = false}) {
+              ({
+                calendarDaysRefs = false,
+                calendarWeekdaysRefs = false,
+                incomePlansRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (calendarDaysRefs) db.calendarDays,
                     if (calendarWeekdaysRefs) db.calendarWeekdays,
+                    if (incomePlansRefs) db.incomePlans,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2432,6 +3615,26 @@ class $$MonthlyPlansTableTableManager
                           referencedColumn: 'monthly_plan_id',
                           typedResults: items,
                         ),
+                      if (incomePlansRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthlyPlanRow,
+                          $MonthlyPlansTable,
+                          IncomePlanRow,
+                          $IncomePlansTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MonthlyPlansTableReferences
+                              ._incomePlansRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MonthlyPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).incomePlansRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'monthly_plan_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2452,7 +3655,11 @@ typedef $$MonthlyPlansTableProcessedTableManager =
       $$MonthlyPlansTableUpdateCompanionBuilder,
       (MonthlyPlanRow, $$MonthlyPlansTableReferences),
       MonthlyPlanRow,
-      PrefetchHooks Function({bool calendarDaysRefs, bool calendarWeekdaysRefs})
+      PrefetchHooks Function({
+        bool calendarDaysRefs,
+        bool calendarWeekdaysRefs,
+        bool incomePlansRefs,
+      })
     >;
 typedef $$DayTypesTableCreateCompanionBuilder = DayTypesCompanion Function({
   Value<int> id,
@@ -2509,6 +3716,27 @@ final class $$DayTypesTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _calendarWeekdaysRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$IncomePlanDayTypesTable, List<IncomePlanDayType>>
+  _incomePlanDayTypesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.incomePlanDayTypes,
+        aliasName: 'day_types__id__income_plan_day_types__day_type_id',
+      );
+
+  $$IncomePlanDayTypesTableProcessedTableManager get incomePlanDayTypesRefs {
+    final manager = $$IncomePlanDayTypesTableTableManager(
+      $_db,
+      $_db.incomePlanDayTypes,
+    ).filter((f) => f.dayTypeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _incomePlanDayTypesRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -2601,6 +3829,31 @@ class $$DayTypesTableFilterComposer
           }) => $$CalendarWeekdaysTableFilterComposer(
             $db: $db,
             $table: $db.calendarWeekdays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> incomePlanDayTypesRefs(
+    Expression<bool> Function($$IncomePlanDayTypesTableFilterComposer f) f,
+  ) {
+    final $$IncomePlanDayTypesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.incomePlanDayTypes,
+      getReferencedColumn: (t) => t.dayTypeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlanDayTypesTableFilterComposer(
+            $db: $db,
+            $table: $db.incomePlanDayTypes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2735,6 +3988,32 @@ class $$DayTypesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> incomePlanDayTypesRefs<T extends Object>(
+    Expression<T> Function($$IncomePlanDayTypesTableAnnotationComposer a) f,
+  ) {
+    final $$IncomePlanDayTypesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.incomePlanDayTypes,
+          getReferencedColumn: (t) => t.dayTypeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$IncomePlanDayTypesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.incomePlanDayTypes,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$DayTypesTableTableManager
@@ -2753,6 +4032,7 @@ class $$DayTypesTableTableManager
           PrefetchHooks Function({
             bool calendarDaysRefs,
             bool calendarWeekdaysRefs,
+            bool incomePlanDayTypesRefs,
           })
         > {
   $$DayTypesTableTableManager(_$AppDatabase db, $DayTypesTable table)
@@ -2811,12 +4091,17 @@ class $$DayTypesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({calendarDaysRefs = false, calendarWeekdaysRefs = false}) {
+              ({
+                calendarDaysRefs = false,
+                calendarWeekdaysRefs = false,
+                incomePlanDayTypesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (calendarDaysRefs) db.calendarDays,
                     if (calendarWeekdaysRefs) db.calendarWeekdays,
+                    if (incomePlanDayTypesRefs) db.incomePlanDayTypes,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2861,6 +4146,26 @@ class $$DayTypesTableTableManager
                           referencedColumn: 'day_type_id',
                           typedResults: items,
                         ),
+                      if (incomePlanDayTypesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DayTypeRow,
+                          $DayTypesTable,
+                          IncomePlanDayType,
+                          $IncomePlanDayTypesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DayTypesTableReferences
+                              ._incomePlanDayTypesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DayTypesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).incomePlanDayTypesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'day_type_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2881,7 +4186,11 @@ typedef $$DayTypesTableProcessedTableManager =
       $$DayTypesTableUpdateCompanionBuilder,
       (DayTypeRow, $$DayTypesTableReferences),
       DayTypeRow,
-      PrefetchHooks Function({bool calendarDaysRefs, bool calendarWeekdaysRefs})
+      PrefetchHooks Function({
+        bool calendarDaysRefs,
+        bool calendarWeekdaysRefs,
+        bool incomePlanDayTypesRefs,
+      })
     >;
 typedef $$CalendarDaysTableCreateCompanionBuilder =
     CalendarDaysCompanion Function({
@@ -3620,6 +4929,1235 @@ typedef $$CalendarWeekdaysTableProcessedTableManager =
       CalendarWeekdayRow,
       PrefetchHooks Function({bool monthlyPlanId, bool dayTypeId})
     >;
+typedef $$IncomePlansTableCreateCompanionBuilder =
+    IncomePlansCompanion Function({
+      Value<int> id,
+      required int monthlyPlanId,
+      required String title,
+      required String kind,
+      required int amountSatang,
+      Value<String?> dueDate,
+      Value<bool> allWorkdays,
+      Value<bool> isActive,
+    });
+typedef $$IncomePlansTableUpdateCompanionBuilder =
+    IncomePlansCompanion Function({
+      Value<int> id,
+      Value<int> monthlyPlanId,
+      Value<String> title,
+      Value<String> kind,
+      Value<int> amountSatang,
+      Value<String?> dueDate,
+      Value<bool> allWorkdays,
+      Value<bool> isActive,
+    });
+
+final class $$IncomePlansTableReferences
+    extends BaseReferences<_$AppDatabase, $IncomePlansTable, IncomePlanRow> {
+  $$IncomePlansTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MonthlyPlansTable _monthlyPlanIdTable(_$AppDatabase db) => db
+      .monthlyPlans
+      .createAlias('income_plans__monthly_plan_id__monthly_plans__id');
+
+  $$MonthlyPlansTableProcessedTableManager get monthlyPlanId {
+    final $_column = $_itemColumn<int>('monthly_plan_id')!;
+
+    final manager = $$MonthlyPlansTableTableManager(
+      $_db,
+      $_db.monthlyPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthlyPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$IncomePlanDayTypesTable, List<IncomePlanDayType>>
+  _incomePlanDayTypesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.incomePlanDayTypes,
+        aliasName: 'income_plans__id__income_plan_day_types__income_plan_id',
+      );
+
+  $$IncomePlanDayTypesTableProcessedTableManager get incomePlanDayTypesRefs {
+    final manager = $$IncomePlanDayTypesTableTableManager(
+      $_db,
+      $_db.incomePlanDayTypes,
+    ).filter((f) => f.incomePlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _incomePlanDayTypesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$IncomeReceiptsTable, List<IncomeReceiptRow>>
+  _incomeReceiptsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.incomeReceipts,
+    aliasName: 'income_plans__id__income_receipts__income_plan_id',
+  );
+
+  $$IncomeReceiptsTableProcessedTableManager get incomeReceiptsRefs {
+    final manager = $$IncomeReceiptsTableTableManager(
+      $_db,
+      $_db.incomeReceipts,
+    ).filter((f) => f.incomePlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_incomeReceiptsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$IncomePlansTableFilterComposer
+    extends Composer<_$AppDatabase, $IncomePlansTable> {
+  $$IncomePlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allWorkdays => $composableBuilder(
+    column: $table.allWorkdays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MonthlyPlansTableFilterComposer get monthlyPlanId {
+    final $$MonthlyPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> incomePlanDayTypesRefs(
+    Expression<bool> Function($$IncomePlanDayTypesTableFilterComposer f) f,
+  ) {
+    final $$IncomePlanDayTypesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.incomePlanDayTypes,
+      getReferencedColumn: (t) => t.incomePlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlanDayTypesTableFilterComposer(
+            $db: $db,
+            $table: $db.incomePlanDayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> incomeReceiptsRefs(
+    Expression<bool> Function($$IncomeReceiptsTableFilterComposer f) f,
+  ) {
+    final $$IncomeReceiptsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.incomeReceipts,
+      getReferencedColumn: (t) => t.incomePlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomeReceiptsTableFilterComposer(
+            $db: $db,
+            $table: $db.incomeReceipts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$IncomePlansTableOrderingComposer
+    extends Composer<_$AppDatabase, $IncomePlansTable> {
+  $$IncomePlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allWorkdays => $composableBuilder(
+    column: $table.allWorkdays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MonthlyPlansTableOrderingComposer get monthlyPlanId {
+    final $$MonthlyPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IncomePlansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $IncomePlansTable> {
+  $$IncomePlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<bool> get allWorkdays => $composableBuilder(
+    column: $table.allWorkdays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  $$MonthlyPlansTableAnnotationComposer get monthlyPlanId {
+    final $$MonthlyPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> incomePlanDayTypesRefs<T extends Object>(
+    Expression<T> Function($$IncomePlanDayTypesTableAnnotationComposer a) f,
+  ) {
+    final $$IncomePlanDayTypesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.incomePlanDayTypes,
+          getReferencedColumn: (t) => t.incomePlanId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$IncomePlanDayTypesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.incomePlanDayTypes,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> incomeReceiptsRefs<T extends Object>(
+    Expression<T> Function($$IncomeReceiptsTableAnnotationComposer a) f,
+  ) {
+    final $$IncomeReceiptsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.incomeReceipts,
+      getReferencedColumn: (t) => t.incomePlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomeReceiptsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.incomeReceipts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$IncomePlansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $IncomePlansTable,
+          IncomePlanRow,
+          $$IncomePlansTableFilterComposer,
+          $$IncomePlansTableOrderingComposer,
+          $$IncomePlansTableAnnotationComposer,
+          $$IncomePlansTableCreateCompanionBuilder,
+          $$IncomePlansTableUpdateCompanionBuilder,
+          (IncomePlanRow, $$IncomePlansTableReferences),
+          IncomePlanRow,
+          PrefetchHooks Function({
+            bool monthlyPlanId,
+            bool incomePlanDayTypesRefs,
+            bool incomeReceiptsRefs,
+          })
+        > {
+  $$IncomePlansTableTableManager(_$AppDatabase db, $IncomePlansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IncomePlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IncomePlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IncomePlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> monthlyPlanId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> amountSatang = const Value.absent(),
+                Value<String?> dueDate = const Value.absent(),
+                Value<bool> allWorkdays = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+              }) => IncomePlansCompanion(
+                id: id,
+                monthlyPlanId: monthlyPlanId,
+                title: title,
+                kind: kind,
+                amountSatang: amountSatang,
+                dueDate: dueDate,
+                allWorkdays: allWorkdays,
+                isActive: isActive,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int monthlyPlanId,
+                required String title,
+                required String kind,
+                required int amountSatang,
+                Value<String?> dueDate = const Value.absent(),
+                Value<bool> allWorkdays = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+              }) => IncomePlansCompanion.insert(
+                id: id,
+                monthlyPlanId: monthlyPlanId,
+                title: title,
+                kind: kind,
+                amountSatang: amountSatang,
+                dueDate: dueDate,
+                allWorkdays: allWorkdays,
+                isActive: isActive,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$IncomePlansTable, IncomePlanRow>(table),
+                  $$IncomePlansTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                monthlyPlanId = false,
+                incomePlanDayTypesRefs = false,
+                incomeReceiptsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (incomePlanDayTypesRefs) db.incomePlanDayTypes,
+                    if (incomeReceiptsRefs) db.incomeReceipts,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (monthlyPlanId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.monthlyPlanId,
+                            referencedTable: $$IncomePlansTableReferences
+                                ._monthlyPlanIdTable(db),
+                            referencedColumn: $$IncomePlansTableReferences
+                                ._monthlyPlanIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (incomePlanDayTypesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          IncomePlanRow,
+                          $IncomePlansTable,
+                          IncomePlanDayType,
+                          $IncomePlanDayTypesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$IncomePlansTableReferences
+                              ._incomePlanDayTypesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$IncomePlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).incomePlanDayTypesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'income_plan_id',
+                          typedResults: items,
+                        ),
+                      if (incomeReceiptsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          IncomePlanRow,
+                          $IncomePlansTable,
+                          IncomeReceiptRow,
+                          $IncomeReceiptsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$IncomePlansTableReferences
+                              ._incomeReceiptsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$IncomePlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).incomeReceiptsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'income_plan_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$IncomePlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $IncomePlansTable,
+      IncomePlanRow,
+      $$IncomePlansTableFilterComposer,
+      $$IncomePlansTableOrderingComposer,
+      $$IncomePlansTableAnnotationComposer,
+      $$IncomePlansTableCreateCompanionBuilder,
+      $$IncomePlansTableUpdateCompanionBuilder,
+      (IncomePlanRow, $$IncomePlansTableReferences),
+      IncomePlanRow,
+      PrefetchHooks Function({
+        bool monthlyPlanId,
+        bool incomePlanDayTypesRefs,
+        bool incomeReceiptsRefs,
+      })
+    >;
+typedef $$IncomePlanDayTypesTableCreateCompanionBuilder =
+    IncomePlanDayTypesCompanion Function({
+      required int incomePlanId,
+      required int dayTypeId,
+      Value<int> rowid,
+    });
+typedef $$IncomePlanDayTypesTableUpdateCompanionBuilder =
+    IncomePlanDayTypesCompanion Function({
+      Value<int> incomePlanId,
+      Value<int> dayTypeId,
+      Value<int> rowid,
+    });
+
+final class $$IncomePlanDayTypesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $IncomePlanDayTypesTable,
+          IncomePlanDayType
+        > {
+  $$IncomePlanDayTypesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $IncomePlansTable _incomePlanIdTable(_$AppDatabase db) => db
+      .incomePlans
+      .createAlias('income_plan_day_types__income_plan_id__income_plans__id');
+
+  $$IncomePlansTableProcessedTableManager get incomePlanId {
+    final $_column = $_itemColumn<int>('income_plan_id')!;
+
+    final manager = $$IncomePlansTableTableManager(
+      $_db,
+      $_db.incomePlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_incomePlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DayTypesTable _dayTypeIdTable(_$AppDatabase db) => db.dayTypes
+      .createAlias('income_plan_day_types__day_type_id__day_types__id');
+
+  $$DayTypesTableProcessedTableManager get dayTypeId {
+    final $_column = $_itemColumn<int>('day_type_id')!;
+
+    final manager = $$DayTypesTableTableManager(
+      $_db,
+      $_db.dayTypes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_dayTypeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$IncomePlanDayTypesTableFilterComposer
+    extends Composer<_$AppDatabase, $IncomePlanDayTypesTable> {
+  $$IncomePlanDayTypesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$IncomePlansTableFilterComposer get incomePlanId {
+    final $$IncomePlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.incomePlanId,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableFilterComposer(
+            $db: $db,
+            $table: $db.incomePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableFilterComposer get dayTypeId {
+    final $$DayTypesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableFilterComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IncomePlanDayTypesTableOrderingComposer
+    extends Composer<_$AppDatabase, $IncomePlanDayTypesTable> {
+  $$IncomePlanDayTypesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$IncomePlansTableOrderingComposer get incomePlanId {
+    final $$IncomePlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.incomePlanId,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.incomePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableOrderingComposer get dayTypeId {
+    final $$DayTypesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableOrderingComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IncomePlanDayTypesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $IncomePlanDayTypesTable> {
+  $$IncomePlanDayTypesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$IncomePlansTableAnnotationComposer get incomePlanId {
+    final $$IncomePlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.incomePlanId,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.incomePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DayTypesTableAnnotationComposer get dayTypeId {
+    final $$DayTypesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayTypeId,
+      referencedTable: $db.dayTypes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayTypesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dayTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IncomePlanDayTypesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $IncomePlanDayTypesTable,
+          IncomePlanDayType,
+          $$IncomePlanDayTypesTableFilterComposer,
+          $$IncomePlanDayTypesTableOrderingComposer,
+          $$IncomePlanDayTypesTableAnnotationComposer,
+          $$IncomePlanDayTypesTableCreateCompanionBuilder,
+          $$IncomePlanDayTypesTableUpdateCompanionBuilder,
+          (IncomePlanDayType, $$IncomePlanDayTypesTableReferences),
+          IncomePlanDayType,
+          PrefetchHooks Function({bool incomePlanId, bool dayTypeId})
+        > {
+  $$IncomePlanDayTypesTableTableManager(
+    _$AppDatabase db,
+    $IncomePlanDayTypesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IncomePlanDayTypesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IncomePlanDayTypesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IncomePlanDayTypesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> incomePlanId = const Value.absent(),
+                Value<int> dayTypeId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => IncomePlanDayTypesCompanion(
+                incomePlanId: incomePlanId,
+                dayTypeId: dayTypeId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int incomePlanId,
+                required int dayTypeId,
+                Value<int> rowid = const Value.absent(),
+              }) => IncomePlanDayTypesCompanion.insert(
+                incomePlanId: incomePlanId,
+                dayTypeId: dayTypeId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$IncomePlanDayTypesTable, IncomePlanDayType>(
+                    table,
+                  ),
+                  $$IncomePlanDayTypesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({incomePlanId = false, dayTypeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (incomePlanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.incomePlanId,
+                        referencedTable: $$IncomePlanDayTypesTableReferences
+                            ._incomePlanIdTable(db),
+                        referencedColumn: $$IncomePlanDayTypesTableReferences
+                            ._incomePlanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (dayTypeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.dayTypeId,
+                        referencedTable: $$IncomePlanDayTypesTableReferences
+                            ._dayTypeIdTable(db),
+                        referencedColumn: $$IncomePlanDayTypesTableReferences
+                            ._dayTypeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$IncomePlanDayTypesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $IncomePlanDayTypesTable,
+      IncomePlanDayType,
+      $$IncomePlanDayTypesTableFilterComposer,
+      $$IncomePlanDayTypesTableOrderingComposer,
+      $$IncomePlanDayTypesTableAnnotationComposer,
+      $$IncomePlanDayTypesTableCreateCompanionBuilder,
+      $$IncomePlanDayTypesTableUpdateCompanionBuilder,
+      (IncomePlanDayType, $$IncomePlanDayTypesTableReferences),
+      IncomePlanDayType,
+      PrefetchHooks Function({bool incomePlanId, bool dayTypeId})
+    >;
+typedef $$IncomeReceiptsTableCreateCompanionBuilder =
+    IncomeReceiptsCompanion Function({
+      Value<int> id,
+      required int incomePlanId,
+      required int amountSatang,
+      required String receivedDate,
+    });
+typedef $$IncomeReceiptsTableUpdateCompanionBuilder =
+    IncomeReceiptsCompanion Function({
+      Value<int> id,
+      Value<int> incomePlanId,
+      Value<int> amountSatang,
+      Value<String> receivedDate,
+    });
+
+final class $$IncomeReceiptsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $IncomeReceiptsTable, IncomeReceiptRow> {
+  $$IncomeReceiptsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $IncomePlansTable _incomePlanIdTable(_$AppDatabase db) => db
+      .incomePlans
+      .createAlias('income_receipts__income_plan_id__income_plans__id');
+
+  $$IncomePlansTableProcessedTableManager get incomePlanId {
+    final $_column = $_itemColumn<int>('income_plan_id')!;
+
+    final manager = $$IncomePlansTableTableManager(
+      $_db,
+      $_db.incomePlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_incomePlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$IncomeReceiptsTableFilterComposer
+    extends Composer<_$AppDatabase, $IncomeReceiptsTable> {
+  $$IncomeReceiptsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get receivedDate => $composableBuilder(
+    column: $table.receivedDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$IncomePlansTableFilterComposer get incomePlanId {
+    final $$IncomePlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.incomePlanId,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableFilterComposer(
+            $db: $db,
+            $table: $db.incomePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IncomeReceiptsTableOrderingComposer
+    extends Composer<_$AppDatabase, $IncomeReceiptsTable> {
+  $$IncomeReceiptsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get receivedDate => $composableBuilder(
+    column: $table.receivedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$IncomePlansTableOrderingComposer get incomePlanId {
+    final $$IncomePlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.incomePlanId,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.incomePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IncomeReceiptsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $IncomeReceiptsTable> {
+  $$IncomeReceiptsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get receivedDate => $composableBuilder(
+    column: $table.receivedDate,
+    builder: (column) => column,
+  );
+
+  $$IncomePlansTableAnnotationComposer get incomePlanId {
+    final $$IncomePlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.incomePlanId,
+      referencedTable: $db.incomePlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$IncomePlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.incomePlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$IncomeReceiptsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $IncomeReceiptsTable,
+          IncomeReceiptRow,
+          $$IncomeReceiptsTableFilterComposer,
+          $$IncomeReceiptsTableOrderingComposer,
+          $$IncomeReceiptsTableAnnotationComposer,
+          $$IncomeReceiptsTableCreateCompanionBuilder,
+          $$IncomeReceiptsTableUpdateCompanionBuilder,
+          (IncomeReceiptRow, $$IncomeReceiptsTableReferences),
+          IncomeReceiptRow,
+          PrefetchHooks Function({bool incomePlanId})
+        > {
+  $$IncomeReceiptsTableTableManager(
+    _$AppDatabase db,
+    $IncomeReceiptsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IncomeReceiptsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IncomeReceiptsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IncomeReceiptsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> incomePlanId = const Value.absent(),
+                Value<int> amountSatang = const Value.absent(),
+                Value<String> receivedDate = const Value.absent(),
+              }) => IncomeReceiptsCompanion(
+                id: id,
+                incomePlanId: incomePlanId,
+                amountSatang: amountSatang,
+                receivedDate: receivedDate,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int incomePlanId,
+                required int amountSatang,
+                required String receivedDate,
+              }) => IncomeReceiptsCompanion.insert(
+                id: id,
+                incomePlanId: incomePlanId,
+                amountSatang: amountSatang,
+                receivedDate: receivedDate,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$IncomeReceiptsTable, IncomeReceiptRow>(table),
+                  $$IncomeReceiptsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({incomePlanId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (incomePlanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.incomePlanId,
+                        referencedTable: $$IncomeReceiptsTableReferences
+                            ._incomePlanIdTable(db),
+                        referencedColumn: $$IncomeReceiptsTableReferences
+                            ._incomePlanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$IncomeReceiptsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $IncomeReceiptsTable,
+      IncomeReceiptRow,
+      $$IncomeReceiptsTableFilterComposer,
+      $$IncomeReceiptsTableOrderingComposer,
+      $$IncomeReceiptsTableAnnotationComposer,
+      $$IncomeReceiptsTableCreateCompanionBuilder,
+      $$IncomeReceiptsTableUpdateCompanionBuilder,
+      (IncomeReceiptRow, $$IncomeReceiptsTableReferences),
+      IncomeReceiptRow,
+      PrefetchHooks Function({bool incomePlanId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3634,4 +6172,10 @@ class $AppDatabaseManager {
       $$CalendarDaysTableTableManager(_db, _db.calendarDays);
   $$CalendarWeekdaysTableTableManager get calendarWeekdays =>
       $$CalendarWeekdaysTableTableManager(_db, _db.calendarWeekdays);
+  $$IncomePlansTableTableManager get incomePlans =>
+      $$IncomePlansTableTableManager(_db, _db.incomePlans);
+  $$IncomePlanDayTypesTableTableManager get incomePlanDayTypes =>
+      $$IncomePlanDayTypesTableTableManager(_db, _db.incomePlanDayTypes);
+  $$IncomeReceiptsTableTableManager get incomeReceipts =>
+      $$IncomeReceiptsTableTableManager(_db, _db.incomeReceipts);
 }

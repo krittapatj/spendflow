@@ -5,6 +5,43 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendflow/core/database/app_database.dart';
 
 void main() {
+  test('Upgrades v3 and preserves calendar settings and plans', () async {
+    final directory = await Directory.systemTemp.createTemp('spendflow_v3_');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}${Platform.pathSeparator}v3.sqlite');
+    final previous = AppDatabase.forTesting(NativeDatabase(file));
+    try {
+      final planId = await previous
+          .into(previous.monthlyPlans)
+          .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+      await previous
+          .into(previous.calendarDays)
+          .insert(
+            CalendarDaysCompanion.insert(
+              monthlyPlanId: planId,
+              date: '2027-02-01',
+              dayTypeId: 1,
+            ),
+          );
+      await previous.customStatement('DROP TABLE income_receipts');
+      await previous.customStatement('DROP TABLE income_plan_day_types');
+      await previous.customStatement('DROP TABLE income_plans');
+      await previous.customStatement('PRAGMA user_version = 3');
+    } finally {
+      await previous.close();
+    }
+
+    final migrated = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(migrated.close);
+    expect(await migrated.getDatabaseVersion(), 4);
+    expect(
+      (await migrated.select(migrated.calendarDays).getSingle()).date,
+      '2027-02-01',
+    );
+    expect(await migrated.select(migrated.incomePlans).get(), isEmpty);
+    expect(await migrated.select(migrated.incomeReceipts).get(), isEmpty);
+  });
+
   test('Upgrades a v2 database without changing its monthly plan', () async {
     final directory = await Directory.systemTemp.createTemp('spendflow_v2_');
     addTearDown(() => directory.delete(recursive: true));
@@ -14,6 +51,9 @@ void main() {
       await previous
           .into(previous.monthlyPlans)
           .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+      await previous.customStatement('DROP TABLE income_receipts');
+      await previous.customStatement('DROP TABLE income_plan_day_types');
+      await previous.customStatement('DROP TABLE income_plans');
       await previous.customStatement('DROP TABLE calendar_days');
       await previous.customStatement('DROP TABLE calendar_weekdays');
       await previous.customStatement('PRAGMA user_version = 2');
@@ -23,7 +63,7 @@ void main() {
 
     final migrated = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(migrated.close);
-    expect(await migrated.getDatabaseVersion(), 3);
+    expect(await migrated.getDatabaseVersion(), 4);
     final plan = await migrated.select(migrated.monthlyPlans).getSingle();
     expect((plan.year, plan.month, plan.familyMode), (2027, 2, 'offset'));
     expect(await migrated.select(migrated.calendarDays).get(), isEmpty);
@@ -76,7 +116,7 @@ void main() {
     );
 
     try {
-      expect(await database.getDatabaseVersion(), 3);
+      expect(await database.getDatabaseVersion(), 4);
       expect(await database.isForeignKeysEnabled(), isTrue);
 
       final plan = await database.select(database.monthlyPlans).getSingle();
@@ -100,7 +140,7 @@ void main() {
 
     final reopened = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(reopened.close);
-    expect(await reopened.getDatabaseVersion(), 3);
+    expect(await reopened.getDatabaseVersion(), 4);
     expect((await reopened.select(reopened.monthlyPlans).getSingle()).id, 7);
   });
 }
