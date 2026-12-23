@@ -12,6 +12,7 @@ import 'package:spendflow/features/income/data/income_repository.dart';
 import 'package:spendflow/features/income/domain/income_models.dart';
 import 'package:spendflow/features/income/presentation/income_editors.dart';
 import 'package:spendflow/features/income/presentation/income_providers.dart';
+import 'package:spendflow/features/reports/presentation/report_provider.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
@@ -34,7 +35,10 @@ class _IncomeScreenState extends ConsumerState<IncomeScreen> {
 
   Future<void> _change(Future<void> Function(IncomeRepository) save) async {
     await save(ref.read(incomeRepositoryProvider));
-    if (mounted) ref.invalidate(incomeMonthProvider);
+    if (mounted) {
+      ref.invalidate(incomeMonthProvider);
+      ref.invalidate(reportProvider);
+    }
   }
 
   Future<void> _editPlan(

@@ -74,27 +74,62 @@ void main() {
             ),
           );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(database),
-            appClockProvider.overrideWithValue(
-              FakeAppClock(DateTime(2027, 2, 12)),
-            ),
-          ],
-          child: const SpendFlowApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+      try {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(database),
+              appClockProvider.overrideWithValue(
+                FakeAppClock(DateTime(2027, 2, 12)),
+              ),
+            ],
+            child: const SpendFlowApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(
-        tester
-            .widget<Text>(find.byKey(const Key('dashboard_free_spending')))
-            .data,
-        '฿800.00',
-      );
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<Text>(find.byKey(const Key('dashboard_free_spending')))
+              .data,
+          '฿800.00',
+        );
+        Future<void> tap(Key key) async {
+          final finder = find.byKey(key);
+          await tester.ensureVisible(finder);
+          await tester.pumpAndSettle();
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+        }
+
+        await tap(const Key('dashboard_record_expense'));
+        await tap(const Key('add_unplanned_expense'));
+        await tester.enterText(
+          find.byKey(const Key('actual_expense_name')),
+          'ของใช้',
+        );
+        await tester.enterText(
+          find.byKey(const Key('actual_expense_category')),
+          'ทั่วไป',
+        );
+        await tester.enterText(
+          find.byKey(const Key('actual_expense_amount')),
+          '25',
+        );
+        await tap(const Key('save_actual_expense'));
+        expect(find.byType(AlertDialog), findsNothing);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<Text>(find.byKey(const Key('dashboard_free_spending')))
+              .data,
+          '฿775.00',
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      }
     },
   );
 }

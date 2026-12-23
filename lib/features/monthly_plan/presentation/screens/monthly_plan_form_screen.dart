@@ -103,6 +103,7 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
   late FamilyMode _familyMode;
   bool _busy = false;
   bool _duplicate = false;
+  int? _copySourcePlanId;
   String? _error;
 
   @override
@@ -135,6 +136,7 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
     if (!mounted || month == null || month == _month) return;
     setState(() {
       _month = month;
+      _copySourcePlanId = null;
       _duplicate = false;
       _error = null;
     });
@@ -153,6 +155,7 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
         return;
       }
       setState(() {
+        _copySourcePlanId = previous.copySourcePlanId;
         _familyMode = previous.familyMode;
         _payer.text = previous.familyPayerName;
       });
@@ -199,6 +202,7 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
       familyMode: _familyMode,
       familyPayerName: _payer.text,
       notes: _notes.text,
+      copySourcePlanId: _copySourcePlanId,
     );
     try {
       final service = ref.read(monthlyPlanServiceProvider);
@@ -267,6 +271,19 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
               icon: const Icon(Icons.copy_outlined),
               label: const Text('คัดลอกการตั้งค่าเดือนก่อน'),
             ),
+            if (_copySourcePlanId != null)
+              ListTile(
+                title: const Text(
+                  'คัดลอกรูปแบบสัปดาห์และแผนรายรับรายจ่ายประจำเมื่อบันทึก',
+                ),
+                trailing: IconButton(
+                  tooltip: 'ยกเลิกการคัดลอกแผนประจำ',
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() => _copySourcePlanId = null),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
           ],
           const SizedBox(height: 20),
           DropdownButtonFormField<FamilyMode>(

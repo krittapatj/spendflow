@@ -10,6 +10,7 @@ import 'package:spendflow/core/utils/money_formatter.dart';
 import 'package:spendflow/features/expense/data/expense_tracking_repository.dart';
 import 'package:spendflow/features/expense/domain/expense_planner.dart';
 import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
+import 'package:spendflow/features/reports/presentation/report_provider.dart';
 import 'package:spendflow/features/expense/presentation/screens/expense_plan_editor.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
@@ -68,7 +69,10 @@ class _DailyExpensesScreenState extends ConsumerState<DailyExpensesScreen> {
                 planId: line?.planId,
                 recordId: line?.actual?.id,
               );
-          if (mounted) ref.invalidate(expenseLedgerProvider(month));
+          if (mounted) {
+            ref.invalidate(expenseLedgerProvider(month));
+            ref.invalidate(reportProvider);
+          }
         },
       ),
     );
@@ -97,7 +101,10 @@ class _DailyExpensesScreenState extends ConsumerState<DailyExpensesScreen> {
       await ref
           .read(expenseTrackingRepositoryProvider)
           .deleteUnplanned(line.actual!.id);
-      if (mounted) ref.invalidate(expenseLedgerProvider(month));
+      if (mounted) {
+        ref.invalidate(expenseLedgerProvider(month));
+        ref.invalidate(reportProvider);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)

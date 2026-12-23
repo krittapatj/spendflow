@@ -11,12 +11,14 @@ final class MonthlyPlanDraft {
   final FamilyMode familyMode;
   final String familyPayerName;
   final String? notes;
+  final int? copySourcePlanId;
 
   const MonthlyPlanDraft({
     required this.yearMonth,
     this.familyMode = FamilyMode.offset,
     this.familyPayerName = 'แม่',
     this.notes,
+    this.copySourcePlanId,
   });
 
   factory MonthlyPlanDraft.fromPlan(MonthlyPlan plan) {
@@ -36,6 +38,7 @@ final class MonthlyPlanDraft {
       yearMonth: target,
       familyMode: source.familyMode,
       familyPayerName: source.familyPayerName,
+      copySourcePlanId: source.id,
     );
   }
 }

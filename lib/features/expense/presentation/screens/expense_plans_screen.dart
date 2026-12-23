@@ -9,6 +9,7 @@ import 'package:spendflow/core/utils/money_formatter.dart';
 import 'package:spendflow/features/expense/data/expense_plan_repository.dart';
 import 'package:spendflow/features/expense/presentation/expense_plan_providers.dart';
 import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
+import 'package:spendflow/features/reports/presentation/report_provider.dart';
 import 'package:spendflow/features/expense/presentation/screens/expense_plan_editor.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
@@ -59,6 +60,7 @@ class _ExpensePlansScreenState extends ConsumerState<ExpensePlansScreen> {
           if (mounted) {
             ref.invalidate(expenseMonthProvider(month));
             ref.invalidate(expenseLedgerProvider(month));
+            ref.invalidate(reportProvider);
           }
         },
       ),
@@ -91,6 +93,7 @@ class _ExpensePlansScreenState extends ConsumerState<ExpensePlansScreen> {
       if (mounted) {
         ref.invalidate(expenseMonthProvider(month));
         ref.invalidate(expenseLedgerProvider(month));
+        ref.invalidate(reportProvider);
       }
     } catch (_) {
       if (mounted) {
