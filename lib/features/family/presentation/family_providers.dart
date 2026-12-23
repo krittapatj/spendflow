@@ -16,6 +16,9 @@ final familyRepositoryProvider = Provider<FamilyRepository>((ref) {
 });
 
 final familyMonthProvider = FutureProvider.autoDispose
-    .family<FamilyMonth?, YearMonth>(
-      (ref, month) => ref.watch(familyRepositoryProvider).load(month),
-    );
+    .family<FamilyMonth?, YearMonth>((ref, month) {
+      final expenses = ref.watch(expenseLedgerProvider(month).future);
+      final income = ref.watch(incomeMonthProvider(month).future);
+      final repository = ref.watch(familyRepositoryProvider);
+      return (expenses, income).wait.then((_) => repository.load(month));
+    });

@@ -1,18 +1,23 @@
+import 'package:spendflow/features/dashboard/presentation/providers/dashboard_overview_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendflow/app/app.dart';
-import 'package:spendflow/app/dependencies.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/app/theme/app_colors.dart';
 import 'package:spendflow/app/theme/app_typography.dart';
-import 'package:spendflow/app/theme/theme_preview_screen.dart';
+import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 
 import 'helpers/fake_app_clock.dart';
 
 Future<void> pumpSpendFlow(WidgetTester tester) async {
   await tester.pumpWidget(
-    AppDependencies.createScope(
-      clock: FakeAppClock(DateTime(2026, 12, 5)),
+    ProviderScope(
+      overrides: [
+        dashboardOverviewProvider.overrideWith((ref, month) async => null),
+        appClockProvider.overrideWithValue(FakeAppClock(DateTime(2026, 12, 5))),
+      ],
       child: const SpendFlowApp(),
     ),
   );
@@ -28,7 +33,7 @@ void main() {
 
     expect(find.text('ภาพรวมรายเดือน'), findsOneWidget);
 
-    expect(find.byType(ThemePreviewScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 
   testWidgets('SpendFlow uses Material Design 3', (tester) async {
@@ -55,72 +60,13 @@ void main() {
     );
   });
 
-  testWidgets('Preview displays calculated free spending', (tester) async {
+  testWidgets('Dashboard offers entry points and an empty state', (
+    tester,
+  ) async {
     await pumpSpendFlow(tester);
-
-    final amount = find.text('฿450.00');
-
-    await tester.scrollUntilVisible(
-      amount,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(amount, findsOneWidget);
-  });
-
-  testWidgets('Preview button displays a snackbar', (tester) async {
-    await pumpSpendFlow(tester);
-
-    final button = find.widgetWithText(FilledButton, 'บันทึกค่าใช้จ่าย');
-
-    final dashboardScrollable = find
-        .descendant(
-          of: find.byType(ThemePreviewScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-
-    await tester.scrollUntilVisible(
-      button,
-      200,
-      scrollable: dashboardScrollable,
-    );
-
-    await tester.ensureVisible(button);
-    await tester.pumpAndSettle();
-
-    expect(button.hitTestable(), findsOneWidget);
-
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-
-    expect(find.text('ทดสอบการแสดง SnackBar สำเร็จ'), findsOneWidget);
-  });
-
-  testWidgets('Preview opens and closes a dialog', (tester) async {
-    await pumpSpendFlow(tester);
-
-    final button = find.widgetWithText(OutlinedButton, 'ดูรายละเอียด');
-
-    await tester.scrollUntilVisible(
-      button,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    await tester.ensureVisible(button);
-    await tester.pumpAndSettle();
-
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-
-    expect(find.text('ทดสอบ Dialog'), findsOneWidget);
-
-    await tester.tap(find.text('ตกลง'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('ทดสอบ Dialog'), findsNothing);
+    expect(find.text('เดือนนี้ยังไม่มีแผนรายเดือน'), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_record_expense')), findsOneWidget);
+    expect(find.byKey(const Key('open_monthly_income')), findsOneWidget);
   });
 
   testWidgets('Selected month initializes from injected clock', (tester) async {

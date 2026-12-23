@@ -56,7 +56,7 @@ Phase 7.1 adds monthly plan management.
 - [x] F05 - Daily Expense Tracking
 - [x] F06 - Budget and Free Spending
 - [x] F07 - Family Settlement
-- [ ] F08 - Dashboard
+- [x] F08 - Dashboard
 - [ ] F09 - Reports and Analytics
 - [ ] F10 - Settings and Data Management
 

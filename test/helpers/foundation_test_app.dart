@@ -1,3 +1,4 @@
+import 'package:spendflow/features/dashboard/presentation/providers/dashboard_overview_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ final class FoundationTestApp {
   FoundationTestApp()
     : container = ProviderContainer(
         overrides: [
+          dashboardOverviewProvider.overrideWith((ref, month) async => null),
           appClockProvider.overrideWithValue(
             FakeAppClock(DateTime(2026, 12, 5)),
           ),
