@@ -23,9 +23,9 @@ void main() {
     });
 
     // Test 2
-    test('Uses schema version 6', () async {
-      expect(database.schemaVersion, 6);
-      expect(await database.getDatabaseVersion(), 6);
+    test('Uses schema version 7', () async {
+      expect(database.schemaVersion, 7);
+      expect(await database.getDatabaseVersion(), 7);
     });
 
     // Test 3

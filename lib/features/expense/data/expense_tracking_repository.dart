@@ -5,6 +5,8 @@ import 'package:spendflow/core/errors/app_exception.dart';
 import 'package:spendflow/core/utils/date_utils.dart';
 import 'package:spendflow/features/expense/data/expense_plan_repository.dart';
 import 'package:spendflow/features/expense/domain/expense_planner.dart';
+import 'package:spendflow/features/family/data/family_mode_history.dart';
+import 'package:spendflow/features/monthly_plan/domain/entities/family_mode.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 
@@ -43,11 +45,14 @@ class ExpenseTrackingRepository {
         );
       }
       final currentPlan = await _database.monthlyPlanDao.getById(monthlyPlanId);
-      final selfPaid = currentPlan?.familyMode == 'self_paid';
+      final history = currentPlan == null
+          ? null
+          : await FamilyModeHistory.load(_database, currentPlan);
       final today = _clock.today();
       final projected = <(int, String), ExpenseLine>{};
       for (final entry in plan.entries) {
         for (final expense in entry.occurrences) {
+          final selfPaid = history?.modeOn(expense.date) == FamilyMode.selfPaid;
           final payer = selfPaid ? ExpensePayer.self : expense.terms.payer;
           final date = AppDateUtils.toIsoDate(expense.date);
           projected[(entry.plan.id, date)] = (

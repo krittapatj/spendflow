@@ -1875,6 +1875,21 @@ class $IncomePlansTable extends IncomePlans
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _isFamilySupportMeta = const VerificationMeta(
+    'isFamilySupport',
+  );
+  @override
+  late final GeneratedColumn<bool> isFamilySupport = GeneratedColumn<bool>(
+    'is_family_support',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_family_support" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -1899,6 +1914,7 @@ class $IncomePlansTable extends IncomePlans
     amountSatang,
     dueDate,
     allWorkdays,
+    isFamilySupport,
     isActive,
   ];
   @override
@@ -1969,6 +1985,15 @@ class $IncomePlansTable extends IncomePlans
         ),
       );
     }
+    if (data.containsKey('is_family_support')) {
+      context.handle(
+        _isFamilySupportMeta,
+        isFamilySupport.isAcceptableOrUnknown(
+          data['is_family_support']!,
+          _isFamilySupportMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_active')) {
       context.handle(
         _isActiveMeta,
@@ -2016,6 +2041,10 @@ class $IncomePlansTable extends IncomePlans
         DriftSqlType.bool,
         data['${effectivePrefix}all_workdays'],
       )!,
+      isFamilySupport: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_family_support'],
+      )!,
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
@@ -2037,6 +2066,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
   final int amountSatang;
   final String? dueDate;
   final bool allWorkdays;
+  final bool isFamilySupport;
   final bool isActive;
   const IncomePlanRow({
     required this.id,
@@ -2046,6 +2076,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
     required this.amountSatang,
     this.dueDate,
     required this.allWorkdays,
+    required this.isFamilySupport,
     required this.isActive,
   });
   @override
@@ -2060,6 +2091,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
       map['due_date'] = Variable<String>(dueDate);
     }
     map['all_workdays'] = Variable<bool>(allWorkdays);
+    map['is_family_support'] = Variable<bool>(isFamilySupport);
     map['is_active'] = Variable<bool>(isActive);
     return map;
   }
@@ -2075,6 +2107,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
           ? const Value.absent()
           : Value(dueDate),
       allWorkdays: Value(allWorkdays),
+      isFamilySupport: Value(isFamilySupport),
       isActive: Value(isActive),
     );
   }
@@ -2092,6 +2125,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
       amountSatang: serializer.fromJson<int>(json['amountSatang']),
       dueDate: serializer.fromJson<String?>(json['dueDate']),
       allWorkdays: serializer.fromJson<bool>(json['allWorkdays']),
+      isFamilySupport: serializer.fromJson<bool>(json['isFamilySupport']),
       isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
@@ -2106,6 +2140,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
       'amountSatang': serializer.toJson<int>(amountSatang),
       'dueDate': serializer.toJson<String?>(dueDate),
       'allWorkdays': serializer.toJson<bool>(allWorkdays),
+      'isFamilySupport': serializer.toJson<bool>(isFamilySupport),
       'isActive': serializer.toJson<bool>(isActive),
     };
   }
@@ -2118,6 +2153,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
     int? amountSatang,
     Value<String?> dueDate = const Value.absent(),
     bool? allWorkdays,
+    bool? isFamilySupport,
     bool? isActive,
   }) => IncomePlanRow(
     id: id ?? this.id,
@@ -2127,6 +2163,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
     amountSatang: amountSatang ?? this.amountSatang,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
     allWorkdays: allWorkdays ?? this.allWorkdays,
+    isFamilySupport: isFamilySupport ?? this.isFamilySupport,
     isActive: isActive ?? this.isActive,
   );
   IncomePlanRow copyWithCompanion(IncomePlansCompanion data) {
@@ -2144,6 +2181,9 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
       allWorkdays: data.allWorkdays.present
           ? data.allWorkdays.value
           : this.allWorkdays,
+      isFamilySupport: data.isFamilySupport.present
+          ? data.isFamilySupport.value
+          : this.isFamilySupport,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
@@ -2158,6 +2198,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
           ..write('amountSatang: $amountSatang, ')
           ..write('dueDate: $dueDate, ')
           ..write('allWorkdays: $allWorkdays, ')
+          ..write('isFamilySupport: $isFamilySupport, ')
           ..write('isActive: $isActive')
           ..write(')'))
         .toString();
@@ -2172,6 +2213,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
     amountSatang,
     dueDate,
     allWorkdays,
+    isFamilySupport,
     isActive,
   );
   @override
@@ -2185,6 +2227,7 @@ class IncomePlanRow extends DataClass implements Insertable<IncomePlanRow> {
           other.amountSatang == this.amountSatang &&
           other.dueDate == this.dueDate &&
           other.allWorkdays == this.allWorkdays &&
+          other.isFamilySupport == this.isFamilySupport &&
           other.isActive == this.isActive);
 }
 
@@ -2196,6 +2239,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
   final Value<int> amountSatang;
   final Value<String?> dueDate;
   final Value<bool> allWorkdays;
+  final Value<bool> isFamilySupport;
   final Value<bool> isActive;
   const IncomePlansCompanion({
     this.id = const Value.absent(),
@@ -2205,6 +2249,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
     this.amountSatang = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.allWorkdays = const Value.absent(),
+    this.isFamilySupport = const Value.absent(),
     this.isActive = const Value.absent(),
   });
   IncomePlansCompanion.insert({
@@ -2215,6 +2260,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
     required int amountSatang,
     this.dueDate = const Value.absent(),
     this.allWorkdays = const Value.absent(),
+    this.isFamilySupport = const Value.absent(),
     this.isActive = const Value.absent(),
   }) : monthlyPlanId = Value(monthlyPlanId),
        title = Value(title),
@@ -2228,6 +2274,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
     Expression<int>? amountSatang,
     Expression<String>? dueDate,
     Expression<bool>? allWorkdays,
+    Expression<bool>? isFamilySupport,
     Expression<bool>? isActive,
   }) {
     return RawValuesInsertable({
@@ -2238,6 +2285,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
       if (amountSatang != null) 'amount_satang': amountSatang,
       if (dueDate != null) 'due_date': dueDate,
       if (allWorkdays != null) 'all_workdays': allWorkdays,
+      if (isFamilySupport != null) 'is_family_support': isFamilySupport,
       if (isActive != null) 'is_active': isActive,
     });
   }
@@ -2250,6 +2298,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
     Value<int>? amountSatang,
     Value<String?>? dueDate,
     Value<bool>? allWorkdays,
+    Value<bool>? isFamilySupport,
     Value<bool>? isActive,
   }) {
     return IncomePlansCompanion(
@@ -2260,6 +2309,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
       amountSatang: amountSatang ?? this.amountSatang,
       dueDate: dueDate ?? this.dueDate,
       allWorkdays: allWorkdays ?? this.allWorkdays,
+      isFamilySupport: isFamilySupport ?? this.isFamilySupport,
       isActive: isActive ?? this.isActive,
     );
   }
@@ -2288,6 +2338,9 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
     if (allWorkdays.present) {
       map['all_workdays'] = Variable<bool>(allWorkdays.value);
     }
+    if (isFamilySupport.present) {
+      map['is_family_support'] = Variable<bool>(isFamilySupport.value);
+    }
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
@@ -2304,6 +2357,7 @@ class IncomePlansCompanion extends UpdateCompanion<IncomePlanRow> {
           ..write('amountSatang: $amountSatang, ')
           ..write('dueDate: $dueDate, ')
           ..write('allWorkdays: $allWorkdays, ')
+          ..write('isFamilySupport: $isFamilySupport, ')
           ..write('isActive: $isActive')
           ..write(')'))
         .toString();
@@ -4991,6 +5045,658 @@ class ExpenseRecordsCompanion extends UpdateCompanion<ExpenseRecordRow> {
   }
 }
 
+class $FamilyModeChangesTable extends FamilyModeChanges
+    with TableInfo<$FamilyModeChangesTable, FamilyModeChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FamilyModeChangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _monthlyPlanIdMeta = const VerificationMeta(
+    'monthlyPlanId',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPlanId = GeneratedColumn<int>(
+    'monthly_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES monthly_plans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _effectiveFromMeta = const VerificationMeta(
+    'effectiveFrom',
+  );
+  @override
+  late final GeneratedColumn<String> effectiveFrom = GeneratedColumn<String>(
+    'effective_from',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  @override
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [monthlyPlanId, effectiveFrom, mode];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'family_mode_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FamilyModeChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('monthly_plan_id')) {
+      context.handle(
+        _monthlyPlanIdMeta,
+        monthlyPlanId.isAcceptableOrUnknown(
+          data['monthly_plan_id']!,
+          _monthlyPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPlanIdMeta);
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+        _effectiveFromMeta,
+        effectiveFrom.isAcceptableOrUnknown(
+          data['effective_from']!,
+          _effectiveFromMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('mode')) {
+      context.handle(
+        _modeMeta,
+        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {monthlyPlanId, effectiveFrom};
+  @override
+  FamilyModeChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FamilyModeChangeRow(
+      monthlyPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_plan_id'],
+      )!,
+      effectiveFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effective_from'],
+      )!,
+      mode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mode'],
+      )!,
+    );
+  }
+
+  @override
+  $FamilyModeChangesTable createAlias(String alias) {
+    return $FamilyModeChangesTable(attachedDatabase, alias);
+  }
+}
+
+class FamilyModeChangeRow extends DataClass
+    implements Insertable<FamilyModeChangeRow> {
+  final int monthlyPlanId;
+  final String effectiveFrom;
+  final String mode;
+  const FamilyModeChangeRow({
+    required this.monthlyPlanId,
+    required this.effectiveFrom,
+    required this.mode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['monthly_plan_id'] = Variable<int>(monthlyPlanId);
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    map['mode'] = Variable<String>(mode);
+    return map;
+  }
+
+  FamilyModeChangesCompanion toCompanion(bool nullToAbsent) {
+    return FamilyModeChangesCompanion(
+      monthlyPlanId: Value(monthlyPlanId),
+      effectiveFrom: Value(effectiveFrom),
+      mode: Value(mode),
+    );
+  }
+
+  factory FamilyModeChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FamilyModeChangeRow(
+      monthlyPlanId: serializer.fromJson<int>(json['monthlyPlanId']),
+      effectiveFrom: serializer.fromJson<String>(json['effectiveFrom']),
+      mode: serializer.fromJson<String>(json['mode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'monthlyPlanId': serializer.toJson<int>(monthlyPlanId),
+      'effectiveFrom': serializer.toJson<String>(effectiveFrom),
+      'mode': serializer.toJson<String>(mode),
+    };
+  }
+
+  FamilyModeChangeRow copyWith({
+    int? monthlyPlanId,
+    String? effectiveFrom,
+    String? mode,
+  }) => FamilyModeChangeRow(
+    monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+    effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+    mode: mode ?? this.mode,
+  );
+  FamilyModeChangeRow copyWithCompanion(FamilyModeChangesCompanion data) {
+    return FamilyModeChangeRow(
+      monthlyPlanId: data.monthlyPlanId.present
+          ? data.monthlyPlanId.value
+          : this.monthlyPlanId,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      mode: data.mode.present ? data.mode.value : this.mode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyModeChangeRow(')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('mode: $mode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(monthlyPlanId, effectiveFrom, mode);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FamilyModeChangeRow &&
+          other.monthlyPlanId == this.monthlyPlanId &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.mode == this.mode);
+}
+
+class FamilyModeChangesCompanion extends UpdateCompanion<FamilyModeChangeRow> {
+  final Value<int> monthlyPlanId;
+  final Value<String> effectiveFrom;
+  final Value<String> mode;
+  final Value<int> rowid;
+  const FamilyModeChangesCompanion({
+    this.monthlyPlanId = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FamilyModeChangesCompanion.insert({
+    required int monthlyPlanId,
+    required String effectiveFrom,
+    required String mode,
+    this.rowid = const Value.absent(),
+  }) : monthlyPlanId = Value(monthlyPlanId),
+       effectiveFrom = Value(effectiveFrom),
+       mode = Value(mode);
+  static Insertable<FamilyModeChangeRow> custom({
+    Expression<int>? monthlyPlanId,
+    Expression<String>? effectiveFrom,
+    Expression<String>? mode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (monthlyPlanId != null) 'monthly_plan_id': monthlyPlanId,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (mode != null) 'mode': mode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FamilyModeChangesCompanion copyWith({
+    Value<int>? monthlyPlanId,
+    Value<String>? effectiveFrom,
+    Value<String>? mode,
+    Value<int>? rowid,
+  }) {
+    return FamilyModeChangesCompanion(
+      monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      mode: mode ?? this.mode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (monthlyPlanId.present) {
+      map['monthly_plan_id'] = Variable<int>(monthlyPlanId.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyModeChangesCompanion(')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('mode: $mode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FamilyPaymentsTable extends FamilyPayments
+    with TableInfo<$FamilyPaymentsTable, FamilyPaymentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FamilyPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _monthlyPlanIdMeta = const VerificationMeta(
+    'monthlyPlanId',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPlanId = GeneratedColumn<int>(
+    'monthly_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES monthly_plans (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountSatangMeta = const VerificationMeta(
+    'amountSatang',
+  );
+  @override
+  late final GeneratedColumn<int> amountSatang = GeneratedColumn<int>(
+    'amount_satang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    monthlyPlanId,
+    date,
+    amountSatang,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'family_payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FamilyPaymentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('monthly_plan_id')) {
+      context.handle(
+        _monthlyPlanIdMeta,
+        monthlyPlanId.isAcceptableOrUnknown(
+          data['monthly_plan_id']!,
+          _monthlyPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPlanIdMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('amount_satang')) {
+      context.handle(
+        _amountSatangMeta,
+        amountSatang.isAcceptableOrUnknown(
+          data['amount_satang']!,
+          _amountSatangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountSatangMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FamilyPaymentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FamilyPaymentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      monthlyPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_plan_id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      amountSatang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_satang'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $FamilyPaymentsTable createAlias(String alias) {
+    return $FamilyPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class FamilyPaymentRow extends DataClass
+    implements Insertable<FamilyPaymentRow> {
+  final int id;
+  final int monthlyPlanId;
+  final String date;
+  final int amountSatang;
+  final String? notes;
+  const FamilyPaymentRow({
+    required this.id,
+    required this.monthlyPlanId,
+    required this.date,
+    required this.amountSatang,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['monthly_plan_id'] = Variable<int>(monthlyPlanId);
+    map['date'] = Variable<String>(date);
+    map['amount_satang'] = Variable<int>(amountSatang);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  FamilyPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return FamilyPaymentsCompanion(
+      id: Value(id),
+      monthlyPlanId: Value(monthlyPlanId),
+      date: Value(date),
+      amountSatang: Value(amountSatang),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory FamilyPaymentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FamilyPaymentRow(
+      id: serializer.fromJson<int>(json['id']),
+      monthlyPlanId: serializer.fromJson<int>(json['monthlyPlanId']),
+      date: serializer.fromJson<String>(json['date']),
+      amountSatang: serializer.fromJson<int>(json['amountSatang']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'monthlyPlanId': serializer.toJson<int>(monthlyPlanId),
+      'date': serializer.toJson<String>(date),
+      'amountSatang': serializer.toJson<int>(amountSatang),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  FamilyPaymentRow copyWith({
+    int? id,
+    int? monthlyPlanId,
+    String? date,
+    int? amountSatang,
+    Value<String?> notes = const Value.absent(),
+  }) => FamilyPaymentRow(
+    id: id ?? this.id,
+    monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+    date: date ?? this.date,
+    amountSatang: amountSatang ?? this.amountSatang,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  FamilyPaymentRow copyWithCompanion(FamilyPaymentsCompanion data) {
+    return FamilyPaymentRow(
+      id: data.id.present ? data.id.value : this.id,
+      monthlyPlanId: data.monthlyPlanId.present
+          ? data.monthlyPlanId.value
+          : this.monthlyPlanId,
+      date: data.date.present ? data.date.value : this.date,
+      amountSatang: data.amountSatang.present
+          ? data.amountSatang.value
+          : this.amountSatang,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyPaymentRow(')
+          ..write('id: $id, ')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('date: $date, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, monthlyPlanId, date, amountSatang, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FamilyPaymentRow &&
+          other.id == this.id &&
+          other.monthlyPlanId == this.monthlyPlanId &&
+          other.date == this.date &&
+          other.amountSatang == this.amountSatang &&
+          other.notes == this.notes);
+}
+
+class FamilyPaymentsCompanion extends UpdateCompanion<FamilyPaymentRow> {
+  final Value<int> id;
+  final Value<int> monthlyPlanId;
+  final Value<String> date;
+  final Value<int> amountSatang;
+  final Value<String?> notes;
+  const FamilyPaymentsCompanion({
+    this.id = const Value.absent(),
+    this.monthlyPlanId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.amountSatang = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  FamilyPaymentsCompanion.insert({
+    this.id = const Value.absent(),
+    required int monthlyPlanId,
+    required String date,
+    required int amountSatang,
+    this.notes = const Value.absent(),
+  }) : monthlyPlanId = Value(monthlyPlanId),
+       date = Value(date),
+       amountSatang = Value(amountSatang);
+  static Insertable<FamilyPaymentRow> custom({
+    Expression<int>? id,
+    Expression<int>? monthlyPlanId,
+    Expression<String>? date,
+    Expression<int>? amountSatang,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (monthlyPlanId != null) 'monthly_plan_id': monthlyPlanId,
+      if (date != null) 'date': date,
+      if (amountSatang != null) 'amount_satang': amountSatang,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  FamilyPaymentsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? monthlyPlanId,
+    Value<String>? date,
+    Value<int>? amountSatang,
+    Value<String?>? notes,
+  }) {
+    return FamilyPaymentsCompanion(
+      id: id ?? this.id,
+      monthlyPlanId: monthlyPlanId ?? this.monthlyPlanId,
+      date: date ?? this.date,
+      amountSatang: amountSatang ?? this.amountSatang,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (monthlyPlanId.present) {
+      map['monthly_plan_id'] = Variable<int>(monthlyPlanId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (amountSatang.present) {
+      map['amount_satang'] = Variable<int>(amountSatang.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyPaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('monthlyPlanId: $monthlyPlanId, ')
+          ..write('date: $date, ')
+          ..write('amountSatang: $amountSatang, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5014,6 +5720,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $ExpenseRecordsTable expenseRecords = $ExpenseRecordsTable(this);
+  late final $FamilyModeChangesTable familyModeChanges =
+      $FamilyModeChangesTable(this);
+  late final $FamilyPaymentsTable familyPayments = $FamilyPaymentsTable(this);
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
@@ -5038,6 +5747,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     expensePlanVersions,
     expensePlanRules,
     expenseRecords,
+    familyModeChanges,
+    familyPayments,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5096,6 +5807,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('expense_records', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'monthly_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('family_mode_changes', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -5389,6 +6107,45 @@ final class $$MonthlyPlansTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$FamilyModeChangesTable, List<FamilyModeChangeRow>>
+  _familyModeChangesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.familyModeChanges,
+        aliasName: 'monthly_plans__id__family_mode_changes__monthly_plan_id',
+      );
+
+  $$FamilyModeChangesTableProcessedTableManager get familyModeChangesRefs {
+    final manager = $$FamilyModeChangesTableTableManager(
+      $_db,
+      $_db.familyModeChanges,
+    ).filter((f) => f.monthlyPlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _familyModeChangesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$FamilyPaymentsTable, List<FamilyPaymentRow>>
+  _familyPaymentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.familyPayments,
+    aliasName: 'monthly_plans__id__family_payments__monthly_plan_id',
+  );
+
+  $$FamilyPaymentsTableProcessedTableManager get familyPaymentsRefs {
+    final manager = $$FamilyPaymentsTableTableManager(
+      $_db,
+      $_db.familyPayments,
+    ).filter((f) => f.monthlyPlanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_familyPaymentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$MonthlyPlansTableFilterComposer
@@ -5556,6 +6313,56 @@ class $$MonthlyPlansTableFilterComposer
           }) => $$ExpenseRecordsTableFilterComposer(
             $db: $db,
             $table: $db.expenseRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> familyModeChangesRefs(
+    Expression<bool> Function($$FamilyModeChangesTableFilterComposer f) f,
+  ) {
+    final $$FamilyModeChangesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.familyModeChanges,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamilyModeChangesTableFilterComposer(
+            $db: $db,
+            $table: $db.familyModeChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> familyPaymentsRefs(
+    Expression<bool> Function($$FamilyPaymentsTableFilterComposer f) f,
+  ) {
+    final $$FamilyPaymentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.familyPayments,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamilyPaymentsTableFilterComposer(
+            $db: $db,
+            $table: $db.familyPayments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5777,6 +6584,57 @@ class $$MonthlyPlansTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> familyModeChangesRefs<T extends Object>(
+    Expression<T> Function($$FamilyModeChangesTableAnnotationComposer a) f,
+  ) {
+    final $$FamilyModeChangesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.familyModeChanges,
+          getReferencedColumn: (t) => t.monthlyPlanId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FamilyModeChangesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.familyModeChanges,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> familyPaymentsRefs<T extends Object>(
+    Expression<T> Function($$FamilyPaymentsTableAnnotationComposer a) f,
+  ) {
+    final $$FamilyPaymentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.familyPayments,
+      getReferencedColumn: (t) => t.monthlyPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamilyPaymentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.familyPayments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MonthlyPlansTableTableManager
@@ -5798,6 +6656,8 @@ class $$MonthlyPlansTableTableManager
             bool incomePlansRefs,
             bool expensePlansRefs,
             bool expenseRecordsRefs,
+            bool familyModeChangesRefs,
+            bool familyPaymentsRefs,
           })
         > {
   $$MonthlyPlansTableTableManager(_$AppDatabase db, $MonthlyPlansTable table)
@@ -5866,6 +6726,8 @@ class $$MonthlyPlansTableTableManager
                 incomePlansRefs = false,
                 expensePlansRefs = false,
                 expenseRecordsRefs = false,
+                familyModeChangesRefs = false,
+                familyPaymentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5875,6 +6737,8 @@ class $$MonthlyPlansTableTableManager
                     if (incomePlansRefs) db.incomePlans,
                     if (expensePlansRefs) db.expensePlans,
                     if (expenseRecordsRefs) db.expenseRecords,
+                    if (familyModeChangesRefs) db.familyModeChanges,
+                    if (familyPaymentsRefs) db.familyPayments,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -5979,6 +6843,46 @@ class $$MonthlyPlansTableTableManager
                           referencedColumn: 'monthly_plan_id',
                           typedResults: items,
                         ),
+                      if (familyModeChangesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthlyPlanRow,
+                          $MonthlyPlansTable,
+                          FamilyModeChangeRow,
+                          $FamilyModeChangesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MonthlyPlansTableReferences
+                              ._familyModeChangesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MonthlyPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).familyModeChangesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'monthly_plan_id',
+                          typedResults: items,
+                        ),
+                      if (familyPaymentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthlyPlanRow,
+                          $MonthlyPlansTable,
+                          FamilyPaymentRow,
+                          $FamilyPaymentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MonthlyPlansTableReferences
+                              ._familyPaymentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MonthlyPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).familyPaymentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'monthly_plan_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6005,6 +6909,8 @@ typedef $$MonthlyPlansTableProcessedTableManager =
         bool incomePlansRefs,
         bool expensePlansRefs,
         bool expenseRecordsRefs,
+        bool familyModeChangesRefs,
+        bool familyPaymentsRefs,
       })
     >;
 typedef $$DayTypesTableCreateCompanionBuilder = DayTypesCompanion Function({
@@ -7378,6 +8284,7 @@ typedef $$IncomePlansTableCreateCompanionBuilder =
       required int amountSatang,
       Value<String?> dueDate,
       Value<bool> allWorkdays,
+      Value<bool> isFamilySupport,
       Value<bool> isActive,
     });
 typedef $$IncomePlansTableUpdateCompanionBuilder =
@@ -7389,6 +8296,7 @@ typedef $$IncomePlansTableUpdateCompanionBuilder =
       Value<int> amountSatang,
       Value<String?> dueDate,
       Value<bool> allWorkdays,
+      Value<bool> isFamilySupport,
       Value<bool> isActive,
     });
 
@@ -7490,6 +8398,11 @@ class $$IncomePlansTableFilterComposer
 
   ColumnFilters<bool> get allWorkdays => $composableBuilder(
     column: $table.allWorkdays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFamilySupport => $composableBuilder(
+    column: $table.isFamilySupport,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7611,6 +8524,11 @@ class $$IncomePlansTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isFamilySupport => $composableBuilder(
+    column: $table.isFamilySupport,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -7668,6 +8586,11 @@ class $$IncomePlansTableAnnotationComposer
 
   GeneratedColumn<bool> get allWorkdays => $composableBuilder(
     column: $table.allWorkdays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isFamilySupport => $composableBuilder(
+    column: $table.isFamilySupport,
     builder: (column) => column,
   );
 
@@ -7788,6 +8711,7 @@ class $$IncomePlansTableTableManager
                 Value<int> amountSatang = const Value.absent(),
                 Value<String?> dueDate = const Value.absent(),
                 Value<bool> allWorkdays = const Value.absent(),
+                Value<bool> isFamilySupport = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
               }) => IncomePlansCompanion(
                 id: id,
@@ -7797,6 +8721,7 @@ class $$IncomePlansTableTableManager
                 amountSatang: amountSatang,
                 dueDate: dueDate,
                 allWorkdays: allWorkdays,
+                isFamilySupport: isFamilySupport,
                 isActive: isActive,
               ),
           createCompanionCallback:
@@ -7808,6 +8733,7 @@ class $$IncomePlansTableTableManager
                 required int amountSatang,
                 Value<String?> dueDate = const Value.absent(),
                 Value<bool> allWorkdays = const Value.absent(),
+                Value<bool> isFamilySupport = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
               }) => IncomePlansCompanion.insert(
                 id: id,
@@ -7817,6 +8743,7 @@ class $$IncomePlansTableTableManager
                 amountSatang: amountSatang,
                 dueDate: dueDate,
                 allWorkdays: allWorkdays,
+                isFamilySupport: isFamilySupport,
                 isActive: isActive,
               ),
           withReferenceMapper: (p0) => p0
@@ -10841,6 +11768,621 @@ typedef $$ExpenseRecordsTableProcessedTableManager =
       ExpenseRecordRow,
       PrefetchHooks Function({bool monthlyPlanId, bool expensePlanId})
     >;
+typedef $$FamilyModeChangesTableCreateCompanionBuilder =
+    FamilyModeChangesCompanion Function({
+      required int monthlyPlanId,
+      required String effectiveFrom,
+      required String mode,
+      Value<int> rowid,
+    });
+typedef $$FamilyModeChangesTableUpdateCompanionBuilder =
+    FamilyModeChangesCompanion Function({
+      Value<int> monthlyPlanId,
+      Value<String> effectiveFrom,
+      Value<String> mode,
+      Value<int> rowid,
+    });
+
+final class $$FamilyModeChangesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FamilyModeChangesTable,
+          FamilyModeChangeRow
+        > {
+  $$FamilyModeChangesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MonthlyPlansTable _monthlyPlanIdTable(_$AppDatabase db) => db
+      .monthlyPlans
+      .createAlias('family_mode_changes__monthly_plan_id__monthly_plans__id');
+
+  $$MonthlyPlansTableProcessedTableManager get monthlyPlanId {
+    final $_column = $_itemColumn<int>('monthly_plan_id')!;
+
+    final manager = $$MonthlyPlansTableTableManager(
+      $_db,
+      $_db.monthlyPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthlyPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FamilyModeChangesTableFilterComposer
+    extends Composer<_$AppDatabase, $FamilyModeChangesTable> {
+  $$FamilyModeChangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MonthlyPlansTableFilterComposer get monthlyPlanId {
+    final $$MonthlyPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FamilyModeChangesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FamilyModeChangesTable> {
+  $$FamilyModeChangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MonthlyPlansTableOrderingComposer get monthlyPlanId {
+    final $$MonthlyPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FamilyModeChangesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FamilyModeChangesTable> {
+  $$FamilyModeChangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  $$MonthlyPlansTableAnnotationComposer get monthlyPlanId {
+    final $$MonthlyPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FamilyModeChangesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FamilyModeChangesTable,
+          FamilyModeChangeRow,
+          $$FamilyModeChangesTableFilterComposer,
+          $$FamilyModeChangesTableOrderingComposer,
+          $$FamilyModeChangesTableAnnotationComposer,
+          $$FamilyModeChangesTableCreateCompanionBuilder,
+          $$FamilyModeChangesTableUpdateCompanionBuilder,
+          (FamilyModeChangeRow, $$FamilyModeChangesTableReferences),
+          FamilyModeChangeRow,
+          PrefetchHooks Function({bool monthlyPlanId})
+        > {
+  $$FamilyModeChangesTableTableManager(
+    _$AppDatabase db,
+    $FamilyModeChangesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FamilyModeChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FamilyModeChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FamilyModeChangesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> monthlyPlanId = const Value.absent(),
+                Value<String> effectiveFrom = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FamilyModeChangesCompanion(
+                monthlyPlanId: monthlyPlanId,
+                effectiveFrom: effectiveFrom,
+                mode: mode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int monthlyPlanId,
+                required String effectiveFrom,
+                required String mode,
+                Value<int> rowid = const Value.absent(),
+              }) => FamilyModeChangesCompanion.insert(
+                monthlyPlanId: monthlyPlanId,
+                effectiveFrom: effectiveFrom,
+                mode: mode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FamilyModeChangesTable, FamilyModeChangeRow>(
+                    table,
+                  ),
+                  $$FamilyModeChangesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({monthlyPlanId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (monthlyPlanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.monthlyPlanId,
+                        referencedTable: $$FamilyModeChangesTableReferences
+                            ._monthlyPlanIdTable(db),
+                        referencedColumn: $$FamilyModeChangesTableReferences
+                            ._monthlyPlanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FamilyModeChangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FamilyModeChangesTable,
+      FamilyModeChangeRow,
+      $$FamilyModeChangesTableFilterComposer,
+      $$FamilyModeChangesTableOrderingComposer,
+      $$FamilyModeChangesTableAnnotationComposer,
+      $$FamilyModeChangesTableCreateCompanionBuilder,
+      $$FamilyModeChangesTableUpdateCompanionBuilder,
+      (FamilyModeChangeRow, $$FamilyModeChangesTableReferences),
+      FamilyModeChangeRow,
+      PrefetchHooks Function({bool monthlyPlanId})
+    >;
+typedef $$FamilyPaymentsTableCreateCompanionBuilder =
+    FamilyPaymentsCompanion Function({
+      Value<int> id,
+      required int monthlyPlanId,
+      required String date,
+      required int amountSatang,
+      Value<String?> notes,
+    });
+typedef $$FamilyPaymentsTableUpdateCompanionBuilder =
+    FamilyPaymentsCompanion Function({
+      Value<int> id,
+      Value<int> monthlyPlanId,
+      Value<String> date,
+      Value<int> amountSatang,
+      Value<String?> notes,
+    });
+
+final class $$FamilyPaymentsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $FamilyPaymentsTable, FamilyPaymentRow> {
+  $$FamilyPaymentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MonthlyPlansTable _monthlyPlanIdTable(_$AppDatabase db) => db
+      .monthlyPlans
+      .createAlias('family_payments__monthly_plan_id__monthly_plans__id');
+
+  $$MonthlyPlansTableProcessedTableManager get monthlyPlanId {
+    final $_column = $_itemColumn<int>('monthly_plan_id')!;
+
+    final manager = $$MonthlyPlansTableTableManager(
+      $_db,
+      $_db.monthlyPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthlyPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FamilyPaymentsTableFilterComposer
+    extends Composer<_$AppDatabase, $FamilyPaymentsTable> {
+  $$FamilyPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MonthlyPlansTableFilterComposer get monthlyPlanId {
+    final $$MonthlyPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FamilyPaymentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FamilyPaymentsTable> {
+  $$FamilyPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MonthlyPlansTableOrderingComposer get monthlyPlanId {
+    final $$MonthlyPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FamilyPaymentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FamilyPaymentsTable> {
+  $$FamilyPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<int> get amountSatang => $composableBuilder(
+    column: $table.amountSatang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$MonthlyPlansTableAnnotationComposer get monthlyPlanId {
+    final $$MonthlyPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthlyPlanId,
+      referencedTable: $db.monthlyPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MonthlyPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.monthlyPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FamilyPaymentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FamilyPaymentsTable,
+          FamilyPaymentRow,
+          $$FamilyPaymentsTableFilterComposer,
+          $$FamilyPaymentsTableOrderingComposer,
+          $$FamilyPaymentsTableAnnotationComposer,
+          $$FamilyPaymentsTableCreateCompanionBuilder,
+          $$FamilyPaymentsTableUpdateCompanionBuilder,
+          (FamilyPaymentRow, $$FamilyPaymentsTableReferences),
+          FamilyPaymentRow,
+          PrefetchHooks Function({bool monthlyPlanId})
+        > {
+  $$FamilyPaymentsTableTableManager(
+    _$AppDatabase db,
+    $FamilyPaymentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FamilyPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FamilyPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FamilyPaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> monthlyPlanId = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<int> amountSatang = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => FamilyPaymentsCompanion(
+                id: id,
+                monthlyPlanId: monthlyPlanId,
+                date: date,
+                amountSatang: amountSatang,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int monthlyPlanId,
+                required String date,
+                required int amountSatang,
+                Value<String?> notes = const Value.absent(),
+              }) => FamilyPaymentsCompanion.insert(
+                id: id,
+                monthlyPlanId: monthlyPlanId,
+                date: date,
+                amountSatang: amountSatang,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FamilyPaymentsTable, FamilyPaymentRow>(table),
+                  $$FamilyPaymentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({monthlyPlanId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (monthlyPlanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.monthlyPlanId,
+                        referencedTable: $$FamilyPaymentsTableReferences
+                            ._monthlyPlanIdTable(db),
+                        referencedColumn: $$FamilyPaymentsTableReferences
+                            ._monthlyPlanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FamilyPaymentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FamilyPaymentsTable,
+      FamilyPaymentRow,
+      $$FamilyPaymentsTableFilterComposer,
+      $$FamilyPaymentsTableOrderingComposer,
+      $$FamilyPaymentsTableAnnotationComposer,
+      $$FamilyPaymentsTableCreateCompanionBuilder,
+      $$FamilyPaymentsTableUpdateCompanionBuilder,
+      (FamilyPaymentRow, $$FamilyPaymentsTableReferences),
+      FamilyPaymentRow,
+      PrefetchHooks Function({bool monthlyPlanId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10871,4 +12413,8 @@ class $AppDatabaseManager {
       $$ExpensePlanRulesTableTableManager(_db, _db.expensePlanRules);
   $$ExpenseRecordsTableTableManager get expenseRecords =>
       $$ExpenseRecordsTableTableManager(_db, _db.expenseRecords);
+  $$FamilyModeChangesTableTableManager get familyModeChanges =>
+      $$FamilyModeChangesTableTableManager(_db, _db.familyModeChanges);
+  $$FamilyPaymentsTableTableManager get familyPayments =>
+      $$FamilyPaymentsTableTableManager(_db, _db.familyPayments);
 }

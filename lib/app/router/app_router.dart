@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/shell/main_shell_screen.dart';
 import 'package:spendflow/features/budget/presentation/budget_screen.dart';
+import 'package:spendflow/features/family/presentation/family_screen.dart';
 
 import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:spendflow/features/calendar/presentation/screens/calendar_screen.dart';
@@ -98,6 +99,11 @@ abstract final class AppRouter {
         GoRoute(
           path: AppRoutes.budget,
           builder: (context, state) => const BudgetScreen(),
+        ),
+
+        GoRoute(
+          path: AppRoutes.family,
+          builder: (context, state) => const FamilyScreen(),
         ),
 
         StatefulShellRoute.indexedStack(

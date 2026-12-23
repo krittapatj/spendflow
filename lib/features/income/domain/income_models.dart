@@ -18,6 +18,7 @@ final class IncomeDraft {
   final Money amount;
   final DateTime? dueDate;
   final Set<int>? eligibleDayTypeIds;
+  final bool isFamilySupport;
 
   const IncomeDraft({
     required this.title,
@@ -25,5 +26,6 @@ final class IncomeDraft {
     required this.amount,
     required this.dueDate,
     this.eligibleDayTypeIds,
+    this.isFamilySupport = false,
   });
 }

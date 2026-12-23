@@ -1,0 +1,102 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spendflow/core/database/app_database.dart';
+import 'package:spendflow/core/errors/app_exception.dart';
+import 'package:spendflow/features/calendar/data/calendar_repository.dart';
+import 'package:spendflow/features/expense/data/expense_plan_repository.dart';
+import 'package:spendflow/features/expense/data/expense_tracking_repository.dart';
+import 'package:spendflow/features/expense/domain/expense_planner.dart';
+import 'package:spendflow/features/family/data/family_repository.dart';
+import 'package:spendflow/features/income/data/income_repository.dart';
+import 'package:spendflow/features/income/domain/income_models.dart';
+import 'package:spendflow/features/monthly_plan/domain/entities/family_mode.dart';
+import 'package:spendflow/shared/domain/value_objects/money.dart';
+import 'package:spendflow/shared/domain/value_objects/year_month.dart';
+
+import '../../helpers/fake_app_clock.dart';
+
+void main() {
+  test('applies offset and transfer by date and persists repayment in the original month', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final month = YearMonth(year: 2027, month: 2);
+    final id = await database
+        .into(database.monthlyPlans)
+        .insert(
+          MonthlyPlansCompanion.insert(
+            year: month.year,
+            month: month.month,
+            familyMode: const Value('offset'),
+          ),
+        );
+    final calendar = CalendarRepository(database);
+    final clock = FakeAppClock(DateTime(2027, 3, 4));
+    final plans = ExpensePlanRepository(database, calendar);
+    final tracking = ExpenseTrackingRepository(database, plans, clock);
+    final income = IncomeRepository(database, calendar, clock);
+    final family = FamilyRepository(database, tracking, income, clock);
+    await plans.save(
+      monthlyPlanId: id,
+      name: 'ค่าเดินทาง',
+      category: 'เดินทาง',
+      version: ExpensePlanVersion(
+        effectiveFrom: month.firstDay,
+        rule: ExpenseRule(
+          kind: ExpenseKind.fixed,
+          startsOn: month.firstDay,
+          endsOn: DateTime(2027, 2, 3),
+          defaultTerms: (
+            amount: Money.fromBaht(100),
+            payer: ExpensePayer.family,
+          ),
+        ),
+      ),
+    );
+    await income.savePlan(
+      monthlyPlanId: id,
+      draft: IncomeDraft(
+        title: 'เงินสนับสนุน',
+        kind: IncomeKind.fixed,
+        amount: Money.fromBaht(50),
+        dueDate: month.firstDay,
+        isFamilySupport: true,
+      ),
+    );
+    final supportId = (await income.load(month)).entries.single.plan.id;
+    await income.saveReceipt(
+      planId: supportId,
+      amount: Money.fromBaht(50),
+      date: DateTime(2027, 3, 1),
+    );
+    await family.setMode(month, DateTime(2027, 2, 2), FamilyMode.transfer);
+    await family.setMode(month, DateTime(2027, 2, 3), FamilyMode.selfPaid);
+
+    final initial = (await family.load(month))!;
+    expect(initial.forecast.due, Money.fromBaht(150));
+    expect(initial.actual.gross, Money.fromBaht(200));
+    final self = (await tracking.load(month)).lines
+        .singleWhere((line) => line.date.day == 3);
+    expect(self.payer, ExpensePayer.self);
+    await expectLater(
+      family.recordPayment(
+        month,
+        DateTime(2027, 3, 3),
+        Money.fromBaht(151),
+        '',
+      ),
+      throwsA(isA<AppException>()),
+    );
+    await family.recordPayment(
+      month,
+      DateTime(2027, 3, 3),
+      Money.fromBaht(120),
+      'โอนแล้ว',
+    );
+    final recorded = (await family.load(month))!;
+    expect(recorded.remaining, Money.fromBaht(30));
+    expect(recorded.payments.single.monthlyPlanId, id);
+    expect(recorded.payments.single.date, '2027-03-03');
+    expect(await family.load(month.nextMonth), isNull);
+  });
+}
