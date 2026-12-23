@@ -5,6 +5,8 @@ import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/utils/date_utils.dart';
 import 'package:spendflow/features/calendar/data/calendar_repository.dart';
 import 'package:spendflow/features/calendar/presentation/calendar_providers.dart';
+import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
+import 'package:spendflow/features/income/presentation/income_providers.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 
 class CalendarEditor extends ConsumerStatefulWidget {
@@ -43,6 +45,8 @@ class _CalendarEditorState extends ConsumerState<CalendarEditor> {
     try {
       await operation(ref.read(calendarRepositoryProvider));
       if (!mounted) return;
+      ref.invalidate(expenseLedgerProvider(widget.month));
+      ref.invalidate(incomeMonthProvider(widget.month));
       final saved = await ref.refresh(
         calendarMonthProvider(widget.month).future,
       );

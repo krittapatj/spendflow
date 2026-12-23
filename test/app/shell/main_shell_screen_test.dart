@@ -1,3 +1,4 @@
+import 'package:spendflow/features/dashboard/presentation/providers/dashboard_overview_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +9,7 @@ import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/router/router_provider.dart';
 import 'package:spendflow/app/shell/app_bottom_navigation.dart';
 import 'package:spendflow/app/shell/main_shell_screen.dart';
-import 'package:spendflow/app/theme/theme_preview_screen.dart';
+import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
@@ -26,6 +27,7 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
+        dashboardOverviewProvider.overrideWith((ref, month) async => null),
         appClockProvider.overrideWithValue(FakeAppClock(DateTime(2026, 12, 5))),
 
         databaseStatusProvider.overrideWith((ref) async => fakeDatabaseStatus),
@@ -158,7 +160,7 @@ void main() {
 
       expect(currentPath(router), AppRoutes.dashboard);
 
-      expect(find.byType(ThemePreviewScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     // Test 9
@@ -213,65 +215,17 @@ void main() {
     // Test 11
 
     // Test 11
-    testWidgets('Preserves dashboard text field state across branches', (
+    testWidgets('Preserves dashboard month while switching branches', (
       tester,
     ) async {
       await pumpApp(tester);
-
-      final dashboard = find.byType(ThemePreviewScreen);
-
-      final amountField = find.descendant(
-        of: dashboard,
-        matching: find.byType(TextField),
-      );
-
-      final dashboardScrollable = find
-          .descendant(of: dashboard, matching: find.byType(Scrollable))
-          .first;
-
-      await tester.scrollUntilVisible(
-        amountField,
-        200,
-        scrollable: dashboardScrollable,
-      );
-
-      await tester.ensureVisible(amountField);
+      await tester.tap(find.byKey(const Key('next_month_button')));
       await tester.pumpAndSettle();
-
-      expect(amountField, findsOneWidget);
-
-      await tester.enterText(amountField, '125.50');
-
-      FocusManager.instance.primaryFocus?.unfocus();
-
-      await tester.pumpAndSettle();
-
-      // Switch to calendar.
       await tapDestination(tester, 'nav_calendar');
-
       expect(selectedIndex(tester), 1);
-
-      // Return to dashboard.
       await tapDestination(tester, 'nav_dashboard');
-
       expect(selectedIndex(tester), 0);
-
-      await tester.scrollUntilVisible(
-        amountField,
-        200,
-        scrollable: dashboardScrollable,
-      );
-
-      await tester.ensureVisible(amountField);
-      await tester.pumpAndSettle();
-
-      expect(amountField, findsOneWidget);
-
-      final editableText = tester.widget<EditableText>(
-        find.descendant(of: amountField, matching: find.byType(EditableText)),
-      );
-
-      expect(editableText.controller.text, '125.50');
+      expect(find.text('มกราคม 2570'), findsOneWidget);
     });
 
     // Test 12

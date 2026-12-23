@@ -1,3 +1,4 @@
+import 'package:spendflow/features/dashboard/presentation/providers/dashboard_overview_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendflow/app/app.dart';
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/router/router_provider.dart';
-import 'package:spendflow/app/theme/theme_preview_screen.dart';
+
 import 'package:spendflow/core/clock/clock_provider.dart';
 
 import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
@@ -30,6 +31,7 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
+        dashboardOverviewProvider.overrideWith((ref, month) async => null),
         appClockProvider.overrideWithValue(FakeAppClock(DateTime(2026, 12, 5))),
         databaseStatusProvider.overrideWith((ref) async => fakeDatabaseStatus),
       ],
@@ -62,7 +64,7 @@ void main() {
 
       expect(find.byType(DashboardScreen), findsOneWidget);
 
-      expect(find.byType(ThemePreviewScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     // Test 2
