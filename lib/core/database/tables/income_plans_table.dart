@@ -11,6 +11,8 @@ class IncomePlans extends Table {
   IntColumn get amountSatang => integer()();
   TextColumn get dueDate => text().nullable()();
   BoolColumn get allWorkdays => boolean().withDefault(const Constant(true))();
+  BoolColumn get isFamilySupport =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override

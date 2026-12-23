@@ -55,7 +55,7 @@ Phase 7.1 adds monthly plan management.
 - [x] F04 - Expense Planning
 - [x] F05 - Daily Expense Tracking
 - [x] F06 - Budget and Free Spending
-- [ ] F07 - Family Settlement
+- [x] F07 - Family Settlement
 - [ ] F08 - Dashboard
 - [ ] F09 - Reports and Analytics
 - [ ] F10 - Settings and Data Management
@@ -196,7 +196,7 @@ SpendFlow uses SQLite with Drift for local persistence.
 
 ### Current Schema
 
-Schema Version: 6
+Schema Version: 7
 
 Foundation tables:
 
@@ -215,6 +215,8 @@ Foundation tables:
 | expense_plan_versions | Effective dates and schedules for expense plans |
 | expense_plan_rules | Amounts and payers by day type |
 | expense_records | Daily spending, including automatic and unplanned entries |
+| family_mode_changes | Settlement modes and their effective dates |
+| family_payments | Repayments tied to a monthly plan |
 
 The v1 to v2 migration preserves existing data and adds the family settings and
 notes columns to existing monthly plans.

@@ -31,6 +31,7 @@ class _IncomePlanEditorState extends State<IncomePlanEditor> {
   late DateTime? _due = widget.initial == null
       ? widget.month.lastDay
       : widget.initial!.dueDate;
+  late bool _isFamilySupport = widget.initial?.isFamilySupport ?? false;
   late bool _allWorkdays = widget.initial?.eligibleDayTypeIds == null;
   late final Set<int> _selectedTypes = {...?widget.initial?.eligibleDayTypeIds};
   late String _title = widget.initial?.title ?? '';
@@ -43,6 +44,7 @@ class _IncomePlanEditorState extends State<IncomePlanEditor> {
       amount: Money.parse(_amount),
       dueDate: _due,
       eligibleDayTypeIds: _allWorkdays ? null : Set.of(_selectedTypes),
+      isFamilySupport: _isFamilySupport,
     ),
   );
 
@@ -102,6 +104,14 @@ class _IncomePlanEditorState extends State<IncomePlanEditor> {
           today: widget.today,
           date: _due,
           onChanged: (date) => setState(() => _due = date),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('เงินสนับสนุนจากครอบครัว'),
+          value: _isFamilySupport,
+          onChanged: enabled
+              ? (value) => setState(() => _isFamilySupport = value)
+              : null,
         ),
         if (_kind == IncomeKind.daily) ...[
           if (_due != null)

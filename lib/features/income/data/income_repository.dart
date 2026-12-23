@@ -19,6 +19,8 @@ typedef IncomeMonth = ({
   List<IncomeEntry> entries,
   List<DayTypeRow> dayTypes,
   MonthlyIncomeTotals totals,
+  Money supportForecast,
+  Money supportReceived,
 });
 
 class IncomeRepository {
@@ -77,6 +79,7 @@ class IncomeRepository {
             title: plan.title,
             kind: IncomeKind.values.byName(plan.kind),
             amount: Money.fromSatang(plan.amountSatang),
+            isFamilySupport: plan.isFamilySupport,
             dueDate: plan.dueDate == null
                 ? null
                 : DateTime.parse(plan.dueDate!),
@@ -87,41 +90,62 @@ class IncomeRepository {
           receipts: receiptsByPlan[plan.id] ?? const <IncomeReceiptRow>[],
         ),
     ];
-    final active = entries.where((entry) => entry.plan.isActive);
-    final totals = IncomeCalculator.calculate(
-      month: month,
-      asOf: _clock.today(),
-      dayTypeFor: (date) {
-        final type = calendar.typeFor(date);
-        return type == null ? null : (id: type.id, isWorkDay: type.isWorkDay);
-      },
-      dailyRates: active
-          .where((entry) => entry.draft.kind == IncomeKind.daily)
-          .map(
-            (entry) => DailyIncomeRate(
-              entry.draft.amount,
-              eligibleDayTypeIds: entry.draft.eligibleDayTypeIds,
+    MonthlyIncomeTotals calculate(
+      Iterable<IncomeEntry> active,
+      Iterable<IncomeReceiptRow> actual,
+    ) {
+      return IncomeCalculator.calculate(
+        month: month,
+        asOf: _clock.today(),
+        dayTypeFor: (date) {
+          final type = calendar.typeFor(date);
+          return type == null ? null : (id: type.id, isWorkDay: type.isWorkDay);
+        },
+        dailyRates: active
+            .where((entry) => entry.draft.kind == IncomeKind.daily)
+            .map(
+              (entry) => DailyIncomeRate(
+                entry.draft.amount,
+                eligibleDayTypeIds: entry.draft.eligibleDayTypeIds,
+              ),
             ),
+        scheduled: active
+            .where((entry) => entry.draft.kind != IncomeKind.daily)
+            .map(
+              (entry) =>
+                  (amount: entry.draft.amount, dueDate: entry.draft.dueDate!),
+            ),
+        receipts: actual.map(
+          (row) => (
+            amount: Money.fromSatang(row.amountSatang),
+            receivedDate: DateTime.parse(row.receivedDate),
           ),
-      scheduled: active
-          .where((entry) => entry.draft.kind != IncomeKind.daily)
-          .map(
-            (entry) =>
-                (amount: entry.draft.amount, dueDate: entry.draft.dueDate!),
-          ),
-      receipts: receipts.map(
-        (row) => (
-          amount: Money.fromSatang(row.amountSatang),
-          receivedDate: DateTime.parse(row.receivedDate),
         ),
-      ),
-    );
+      );
+    }
+
+    final active = entries.where((entry) => entry.plan.isActive);
+    final support = entries.where((entry) => entry.draft.isFamilySupport);
+    final supportReceived = support
+        .expand((entry) => entry.receipts)
+        .where(
+          (row) => !DateTime.parse(row.receivedDate).isAfter(_clock.today()),
+        )
+        .fold(
+          const Money.zero(),
+          (total, row) => total + Money.fromSatang(row.amountSatang),
+        );
 
     return (
       planId: planId,
       entries: entries,
       dayTypes: calendar.dayTypes,
-      totals: totals,
+      totals: calculate(active, receipts),
+      supportForecast: calculate(
+        active.where((entry) => entry.draft.isFamilySupport),
+        [],
+      ).forecast,
+      supportReceived: supportReceived,
     );
   });
 
@@ -173,6 +197,7 @@ class IncomeRepository {
           dueDate == null ? null : AppDateUtils.toIsoDate(dueDate),
         ),
         allWorkdays: Value(dayTypes == null),
+        isFamilySupport: Value(draft.isFamilySupport),
       );
       final int planId;
       if (id == null) {

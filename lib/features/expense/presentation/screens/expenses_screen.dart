@@ -24,6 +24,11 @@ class ExpensesScreen extends StatelessWidget {
             icon: const Icon(Icons.account_balance_wallet_outlined),
             label: const Text('งบและเงินใช้จ่ายอิสระ'),
           ),
+          OutlinedButton.icon(
+            onPressed: () => context.push(AppRoutes.family),
+            icon: const Icon(Icons.groups_outlined),
+            label: const Text('ชำระเงินกับครอบครัว'),
+          ),
           FilledButton.tonalIcon(
             key: const Key('open_expense_plans'),
             onPressed: () => context.push(AppRoutes.expensePlans),

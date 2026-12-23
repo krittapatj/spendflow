@@ -113,7 +113,7 @@ void main() {
 
       await reopenDatabase();
 
-      expect(await database!.getDatabaseVersion(), 6);
+      expect(await database!.getDatabaseVersion(), 7);
 
       expect(await database!.isForeignKeysEnabled(), isTrue);
     });
