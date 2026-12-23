@@ -11,8 +11,9 @@ import 'package:spendflow/shared/widgets/month_selector.dart';
 
 class ThemePreviewScreen extends ConsumerWidget {
   final Widget? appBarAction;
+  final Widget? overviewAction;
 
-  const ThemePreviewScreen({super.key, this.appBarAction});
+  const ThemePreviewScreen({super.key, this.appBarAction, this.overviewAction});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,6 +61,11 @@ class ThemePreviewScreen extends ConsumerWidget {
             Text('ภาพรวมรายเดือน', style: textTheme.headlineMedium),
 
             const SizedBox(height: 16),
+
+            if (overviewAction case final action?) ...[
+              action,
+              const SizedBox(height: 12),
+            ],
 
             // Shared selected month
             MonthSelector(

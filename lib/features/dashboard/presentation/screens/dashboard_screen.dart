@@ -10,6 +10,12 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ThemePreviewScreen(
+      overviewAction: FilledButton.tonalIcon(
+        key: const Key('open_monthly_income'),
+        onPressed: () => context.push(AppRoutes.income),
+        icon: const Icon(Icons.payments_outlined),
+        label: const Text('จัดการรายรับรายเดือน'),
+      ),
       appBarAction: TextButton(
         key: const Key('open_monthly_plans'),
         onPressed: () => context.push(AppRoutes.monthlyPlans),
