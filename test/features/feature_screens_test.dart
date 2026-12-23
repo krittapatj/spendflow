@@ -16,7 +16,6 @@ import 'package:spendflow/features/settings/presentation/screens/settings_screen
 
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
-import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/month_selector.dart';
 
 import '../helpers/fake_app_clock.dart';
@@ -67,18 +66,26 @@ void main() {
     });
 
     // Test 2
-    testWidgets('Calendar displays month selector and empty state', (
+    testWidgets('Calendar shows a Thai date when a day is selected', (
       tester,
     ) async {
       await pumpApp(tester, AppRoutes.calendar);
-
       expect(find.byType(CalendarScreen), findsOneWidget);
-
       expect(find.byType(MonthSelector), findsOneWidget);
+      expect(find.byKey(const ValueKey('calendar_day_31')), findsOneWidget);
+      expect(find.byKey(const ValueKey('calendar_day_32')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('calendar_day_5')));
+      await tester.pumpAndSettle();
+      expect(find.text('5 ธันวาคม 2569'), findsOneWidget);
 
-      expect(find.byType(EmptyState), findsOneWidget);
+      container
+          .read(selectedMonthProvider.notifier)
+          .selectMonth(YearMonth(year: 2028, month: 2));
+      await tester.pumpAndSettle();
 
-      expect(find.text('ยังไม่มีข้อมูลปฏิทิน'), findsOneWidget);
+      expect(find.byKey(const Key('calendar_selected_date')), findsNothing);
+      expect(find.byKey(const ValueKey('calendar_day_29')), findsOneWidget);
+      expect(find.byKey(const ValueKey('calendar_day_30')), findsNothing);
     });
 
     // Test 3

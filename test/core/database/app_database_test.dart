@@ -23,9 +23,9 @@ void main() {
     });
 
     // Test 2
-    test('Uses schema version 2', () async {
-      expect(database.schemaVersion, 2);
-      expect(await database.getDatabaseVersion(), 2);
+    test('Uses schema version 3', () async {
+      expect(database.schemaVersion, 3);
+      expect(await database.getDatabaseVersion(), 3);
     });
 
     // Test 3
@@ -34,7 +34,7 @@ void main() {
     });
 
     // Test 4
-    test('Creates all three application tables', () async {
+    test('Creates all application tables', () async {
       final tables = await database
           .customSelect(
             "SELECT name FROM sqlite_master "
@@ -46,7 +46,13 @@ void main() {
 
       expect(
         names,
-        containsAll(['app_settings', 'monthly_plans', 'day_types']),
+        containsAll([
+          'app_settings',
+          'monthly_plans',
+          'day_types',
+          'calendar_days',
+          'calendar_weekdays',
+        ]),
       );
     });
 
