@@ -213,6 +213,9 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
         await service.update(id, draft);
       }
       if (!mounted) return;
+      if (id == null) {
+        ref.read(selectedMonthProvider.notifier).selectMonth(_month);
+      }
       _showMessage('บันทึกแผนรายเดือนแล้ว');
       context.pop();
     } on DuplicateMonthlyPlanException {

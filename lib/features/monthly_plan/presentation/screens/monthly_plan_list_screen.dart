@@ -7,6 +7,7 @@ import 'package:spendflow/core/errors/app_exception.dart';
 import 'package:spendflow/core/utils/date_utils.dart';
 import 'package:spendflow/features/monthly_plan/domain/entities/monthly_plan.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/monthly_plan_providers.dart';
+import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/monthly_plan/presentation/widgets/monthly_plan_card.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
@@ -113,6 +114,12 @@ class _MonthlyPlanListScreenState extends ConsumerState<MonthlyPlanListScreen> {
                           final plan = plans[index - 1];
                           return MonthlyPlanCard(
                             plan: plan,
+                            onOpen: () {
+                              ref
+                                  .read(selectedMonthProvider.notifier)
+                                  .selectMonth(plan.yearMonth);
+                              context.go(AppRoutes.dashboard);
+                            },
                             onEdit: () => context.push(
                               AppRoutes.monthlyPlanEditLocation(plan.id),
                             ),

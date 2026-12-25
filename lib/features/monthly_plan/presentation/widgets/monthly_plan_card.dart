@@ -6,12 +6,14 @@ import 'package:spendflow/features/monthly_plan/domain/entities/monthly_plan.dar
 
 class MonthlyPlanCard extends StatelessWidget {
   final MonthlyPlan plan;
+  final VoidCallback onOpen;
   final VoidCallback onEdit;
   final VoidCallback? onDelete;
 
   const MonthlyPlanCard({
     super.key,
     required this.plan,
+    required this.onOpen,
     required this.onEdit,
     this.onDelete,
   });
@@ -21,6 +23,8 @@ class MonthlyPlanCard extends StatelessWidget {
     final notes = plan.notes;
     return Card(
       child: ListTile(
+        key: ValueKey('open_monthly_plan_${plan.id}'),
+        onTap: onOpen,
         contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
         title: Text(AppDateUtils.formatThaiMonth(plan.yearMonth)),
         subtitle: Column(

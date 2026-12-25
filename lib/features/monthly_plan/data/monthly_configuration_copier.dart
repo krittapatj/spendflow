@@ -29,7 +29,7 @@ class MonthlyConfigurationCopier {
       ]);
     });
     await _copyIncome(source.id, destination.id, month);
-    await _copyExpenses(source.id, destination.id, month);
+    await _copyExpenses(source, destination.id, month);
   }
 
   Future<void> _copyIncome(int source, int destination, YearMonth month) async {
@@ -71,13 +71,14 @@ class MonthlyConfigurationCopier {
   }
 
   Future<void> _copyExpenses(
-    int source,
+    MonthlyPlanRow source,
     int destination,
     YearMonth month,
   ) async {
+    final original = YearMonth(year: source.year, month: source.month);
     final plans = await (_database.select(
       _database.expensePlans,
-    )..where((row) => row.monthlyPlanId.equals(source))).get();
+    )..where((row) => row.monthlyPlanId.equals(source.id))).get();
     for (final plan in plans) {
       final version =
           await (_database.select(_database.expensePlanVersions)
@@ -91,6 +92,9 @@ class MonthlyConfigurationCopier {
         continue;
       }
 
+      final fullMonth =
+          version.startsOn == AppDateUtils.toIsoDate(original.firstDay) &&
+          version.endsOn == AppDateUtils.toIsoDate(original.lastDay);
       final planId = await _database
           .into(_database.expensePlans)
           .insert(
@@ -109,7 +113,11 @@ class MonthlyConfigurationCopier {
               isActive: true,
               kind: Value(version.kind),
               startsOn: Value(_dateInMonth(version.startsOn, month)),
-              endsOn: Value(_dateInMonth(version.endsOn, month)),
+              endsOn: Value(
+                fullMonth
+                    ? AppDateUtils.toIsoDate(month.lastDay)
+                    : _dateInMonth(version.endsOn, month),
+              ),
               weekdaysMask: Value(version.weekdaysMask),
               defaultSatang: Value(version.defaultSatang),
               defaultPayer: Value(version.defaultPayer),
