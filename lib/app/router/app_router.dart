@@ -95,7 +95,9 @@ abstract final class AppRouter {
 
         GoRoute(
           path: AppRoutes.dailyExpenses,
-          builder: (context, state) => const DailyExpensesScreen(),
+          builder: (context, state) => DailyExpensesScreen(
+            initialDay: int.tryParse(state.uri.queryParameters['day'] ?? ''),
+          ),
         ),
 
         GoRoute(

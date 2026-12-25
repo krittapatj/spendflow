@@ -86,14 +86,13 @@ void main() {
         await tap(find.byType(BackButton));
         expect(freeSpending(), '฿706.00');
         await tap(find.byKey(const Key('dashboard_record_expense')));
-        await tap(find.byKey(const Key('add_unplanned_expense')));
+        await tap(find.text('นอกแผน'));
         await enter('actual_expense_name', 'ของใช้');
         await enter('actual_expense_category', 'ทั่วไป');
         await enter('actual_expense_amount', '25');
         await tap(find.byKey(const Key('save_actual_expense')));
         expect(find.byType(AlertDialog), findsNothing);
 
-        await tap(find.byType(BackButton));
         expect(freeSpending(), '฿681.00');
         await tap(find.byKey(const Key('nav_reports')));
         expect(find.text('รายจ่ายตามแผน · ฿294.00'), findsOneWidget);
