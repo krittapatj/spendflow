@@ -103,7 +103,7 @@ void main() {
         }
 
         await tap(const Key('dashboard_record_expense'));
-        await tap(const Key('add_unplanned_expense'));
+        expect(find.byKey(const Key('actual_expense_name')), findsOneWidget);
         await tester.enterText(
           find.byKey(const Key('actual_expense_name')),
           'ของใช้',
@@ -118,7 +118,6 @@ void main() {
         );
         await tap(const Key('save_actual_expense'));
         expect(find.byType(AlertDialog), findsNothing);
-        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(
           tester

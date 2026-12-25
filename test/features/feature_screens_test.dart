@@ -1,3 +1,4 @@
+import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
 import 'package:spendflow/features/settings/data/settings_repository.dart';
 import 'package:spendflow/features/settings/presentation/providers/settings_preferences_provider.dart';
 import 'package:spendflow/features/reports/presentation/report_provider.dart';
@@ -38,6 +39,13 @@ void main() {
           (ref) => Stream.value(AppPreferences.defaults),
         ),
         reportProvider.overrideWith((ref, range) async => null),
+        expenseLedgerProvider.overrideWith(
+          (ref, month) async => (
+            monthlyPlanId: null,
+            lines: const <Never>[],
+            categories: const <String>[],
+          ),
+        ),
         dashboardOverviewProvider.overrideWith((ref, month) async => null),
         appClockProvider.overrideWithValue(FakeAppClock(DateTime(2026, 12, 5))),
         databaseStatusProvider.overrideWith((ref) async => fakeDatabaseStatus),
