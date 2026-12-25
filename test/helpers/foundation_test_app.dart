@@ -29,6 +29,7 @@ final class FoundationTestApp {
           expenseLedgerProvider.overrideWith(
             (ref, month) async => (
               monthlyPlanId: null,
+              familyHistory: null,
               lines: const <Never>[],
               categories: const <String>[],
             ),

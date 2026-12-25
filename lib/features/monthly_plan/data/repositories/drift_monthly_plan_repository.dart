@@ -3,6 +3,7 @@ import 'package:spendflow/core/clock/app_clock.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/daos/monthly_plan_dao.dart';
 import 'package:spendflow/core/errors/app_exception.dart';
+import 'package:spendflow/features/family/data/family_mode_history.dart';
 import 'package:spendflow/features/monthly_plan/data/monthly_configuration_copier.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 
@@ -39,6 +40,18 @@ final class DriftMonthlyPlanRepository implements MonthlyPlanRepository {
       await _dao.getByMonth(yearMonth.year, yearMonth.month),
     );
   }
+
+  @override
+  Future<MonthlyPlan?> findCopySource(YearMonth yearMonth) =>
+      _dao.attachedDatabase.transaction(() async {
+        final row = await _dao.getByMonth(yearMonth.year, yearMonth.month);
+        if (row == null) return null;
+        final history = await FamilyModeHistory.load(
+          _dao.attachedDatabase,
+          row,
+        );
+        return _toDomain(row, mode: history.modeOn(yearMonth.lastDay));
+      });
 
   @override
   Future<MonthlyPlan> create(MonthlyPlanDraft draft) =>
@@ -119,11 +132,11 @@ final class DriftMonthlyPlanRepository implements MonthlyPlanRepository {
     return row == null ? null : _toDomain(row);
   }
 
-  MonthlyPlan _toDomain(MonthlyPlanRow row) {
+  MonthlyPlan _toDomain(MonthlyPlanRow row, {FamilyMode? mode}) {
     return MonthlyPlan(
       id: row.id,
       yearMonth: YearMonth(year: row.year, month: row.month),
-      familyMode: FamilyMode.fromValue(row.familyMode),
+      familyMode: mode ?? FamilyMode.fromValue(row.familyMode),
       familyPayerName: row.familyPayerName,
       notes: row.notes,
       createdAt: row.createdAt,

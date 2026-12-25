@@ -17,6 +17,57 @@ import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import '../../helpers/fake_app_clock.dart';
 
 void main() {
+  test('self-paid days reject new family charges outside the plan but preserve history', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final clock = FakeAppClock(DateTime(2027, 2, 10));
+    final calendar = CalendarRepository(db);
+    final tracking = ExpenseTrackingRepository(
+      db,
+      ExpensePlanRepository(db, calendar),
+      clock,
+    );
+    final family = FamilyRepository(
+      db,
+      tracking,
+      IncomeRepository(db, calendar, clock),
+      clock,
+    );
+    final month = YearMonth(year: 2027, month: 2);
+    await db
+        .into(db.monthlyPlans)
+        .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+    Future<void> charge(int day, ExpensePayer payer, {int? id}) =>
+        tracking.save(
+          date: DateTime(2027, 2, day),
+          amount: Money.fromBaht(10),
+          name: 'Taxi',
+          category: 'Travel',
+          payer: payer,
+          notes: '',
+          recordId: id,
+        );
+    await charge(4, ExpensePayer.family);
+    await family.setMode(month, DateTime(2027, 2, 4), FamilyMode.selfPaid);
+    await charge(3, ExpensePayer.family);
+    await expectLater(
+      charge(5, ExpensePayer.family),
+      throwsA(isA<AppException>()),
+    );
+    await charge(5, ExpensePayer.self);
+    final lines = (await tracking.load(month)).lines;
+    expect(lines.map((l) => l.payer), [
+      ExpensePayer.family,
+      ExpensePayer.family,
+      ExpensePayer.self,
+    ]);
+    await charge(4, ExpensePayer.family, id: lines[1].actual!.id);
+    await expectLater(
+      charge(5, ExpensePayer.family, id: lines.last.actual!.id),
+      throwsA(isA<AppException>()),
+    );
+  });
+
   test('applies offset and transfer by date and persists repayment in the original month', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);

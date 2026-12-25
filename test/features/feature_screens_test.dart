@@ -47,6 +47,7 @@ void main() {
         expenseLedgerProvider.overrideWith(
           (ref, month) async => (
             monthlyPlanId: null,
+            familyHistory: null,
             lines: const <Never>[],
             categories: const <String>[],
           ),

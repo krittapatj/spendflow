@@ -22,6 +22,7 @@ typedef ExpenseLine = ({
 
 typedef ExpenseLedger = ({
   int? monthlyPlanId,
+  FamilyModeHistory? familyHistory,
   List<ExpenseLine> lines,
   List<String> categories,
 });
@@ -42,6 +43,7 @@ class ExpenseTrackingRepository {
     if (monthlyPlanId == null) {
       return (
         monthlyPlanId: null,
+        familyHistory: null,
         lines: <ExpenseLine>[],
         categories: plan.categories,
       );
@@ -123,6 +125,7 @@ class ExpenseTrackingRepository {
     });
     return (
       monthlyPlanId: monthlyPlanId,
+      familyHistory: history,
       lines: lines,
       categories: plan.categories,
     );
@@ -171,6 +174,22 @@ class ExpenseTrackingRepository {
       if (monthlyId == null) throw const AppException('ไม่พบแผนรายเดือน');
       final iso = AppDateUtils.toIsoDate(day);
       final table = _database.expenseRecords;
+      if (payer == ExpensePayer.family &&
+          ledger.familyHistory?.modeOn(day) == FamilyMode.selfPaid &&
+          (recordId != null || planId == null)) {
+        final wasFamily =
+            recordId != null &&
+            ledger.lines.any(
+              (line) =>
+                  line.actual?.id == recordId &&
+                  line.payer == ExpensePayer.family,
+            );
+        if (!wasFamily) {
+          throw const AppException(
+            'วันที่เลือกใช้โหมดจ่ายด้วยตัวเอง กรุณาเลือกจ่ายเอง',
+          );
+        }
+      }
       if (recordId != null) {
         final changed =
             await (_database.update(table)..where(

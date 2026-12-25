@@ -13,6 +13,7 @@ import 'package:spendflow/features/family/presentation/family_providers.dart';
 import 'package:spendflow/features/monthly_plan/domain/entities/family_mode.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
+import 'package:spendflow/features/reports/presentation/report_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
@@ -104,7 +105,10 @@ class FamilyScreen extends ConsumerWidget {
             }
             if (context.mounted) {
               ref.invalidate(familyMonthProvider(month));
-              if (!payment) ref.invalidate(expenseLedgerProvider(month));
+              if (!payment) {
+                ref.invalidate(expenseLedgerProvider(month));
+                ref.invalidate(reportProvider);
+              }
             }
           },
         ),

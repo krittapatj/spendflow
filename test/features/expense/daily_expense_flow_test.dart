@@ -6,6 +6,7 @@ import 'package:spendflow/app/app.dart';
 import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
+import 'package:spendflow/features/expense/domain/expense_planner.dart';
 
 import '../../helpers/fake_app_clock.dart';
 
@@ -16,9 +17,18 @@ void main() {
       (tester) async {
         final database = AppDatabase.forTesting(NativeDatabase.memory());
         addTearDown(database.close);
-        await database
+        final planId = await database
             .into(database.monthlyPlans)
             .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+        await database
+            .into(database.familyModeChanges)
+            .insert(
+              FamilyModeChangesCompanion.insert(
+                monthlyPlanId: planId,
+                effectiveFrom: '2027-02-10',
+                mode: 'self_paid',
+              ),
+            );
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -49,6 +59,14 @@ void main() {
           await tap(const Key('open_daily_expenses'));
         }
         await tap(const Key('add_unplanned_expense'));
+        final dropdown = tester.widget<DropdownButton<ExpensePayer>>(
+          find.byType(DropdownButton<ExpensePayer>),
+        );
+        expect(
+          dropdown.items!.map((item) => item.value),
+          fromCalendar ? ExpensePayer.values : [ExpensePayer.self],
+        );
+        expect(dropdown.onChanged == null, !fromCalendar);
         await tester.enterText(
           find.byKey(const Key('actual_expense_name')),
           'ของใช้',
