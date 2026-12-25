@@ -1,3 +1,4 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +18,7 @@ import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
 import 'package:spendflow/shared/widgets/loading_indicator.dart';
-import 'package:spendflow/shared/widgets/month_selector.dart';
+import 'package:spendflow/features/monthly_plan/presentation/widgets/plan_month_selector.dart';
 
 enum _PlanAction { edit, close, delete }
 
@@ -109,7 +110,6 @@ class _ExpensePlansScreenState extends ConsumerState<ExpensePlansScreen> {
   @override
   Widget build(BuildContext context) {
     final month = ref.watch(selectedMonthProvider);
-    final notifier = ref.read(selectedMonthProvider.notifier);
     final state = ref.watch(expenseMonthProvider(month));
 
     return Scaffold(
@@ -124,16 +124,11 @@ class _ExpensePlansScreenState extends ConsumerState<ExpensePlansScreen> {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: [
-                MonthSelector(
-                  selectedMonth: month,
-                  onPrevious: notifier.previousMonth,
-                  onNext: notifier.nextMonth,
-                  onCurrentMonth: notifier.goToCurrentMonth,
-                ),
+                const PlanMonthSelector(),
                 const SizedBox(height: 12),
                 ...state.when(
                   loading: () => const [LoadingIndicator()],
@@ -169,14 +164,11 @@ class _ExpensePlansScreenState extends ConsumerState<ExpensePlansScreen> {
         .fold(const Money.zero(), (total, item) => total + item.terms.amount);
 
     return [
-      Card(
-        child: ListTile(
-          title: const Text('รายจ่ายตามแผน'),
-          subtitle: Text(
-            MoneyFormatter.format(total),
-            key: const Key('expense_plan_total'),
-          ),
-        ),
+      FlowBanner(
+        'รายจ่ายตามแผน',
+        total,
+        valueKey: const Key('expense_plan_total'),
+        caption: '${data.entries.length} แผน',
       ),
       const SizedBox(height: 12),
       FilledButton.icon(
@@ -190,7 +182,15 @@ class _ExpensePlansScreenState extends ConsumerState<ExpensePlansScreen> {
           title: 'ยังไม่มีแผนรายจ่าย',
           icon: Icons.receipt_long_outlined,
         ),
-      for (final entry in data.entries) _card(month, data, entry),
+      for (var i = 0; i < data.entries.length; i += 2) ...[
+        flowGap,
+        FlowColumns(
+          _card(month, data, data.entries[i]),
+          i + 1 < data.entries.length
+              ? _card(month, data, data.entries[i + 1])
+              : const SizedBox.shrink(),
+        ),
+      ],
     ];
   }
 
@@ -201,45 +201,76 @@ class _ExpensePlansScreenState extends ConsumerState<ExpensePlansScreen> {
       (total, item) => total + item.terms.amount,
     );
     return Card(
-      child: ExpansionTile(
-        key: PageStorageKey('expense_plan_${entry.plan.id}'),
-        title: Text(entry.plan.name),
-        subtitle: Text(
-          '${entry.category} · ${MoneyFormatter.format(total)}'
-          '${version.rule == null ? ' · ปิดแผน' : ''}',
-        ),
-        leading: PopupMenuButton<_PlanAction>(
-          tooltip: 'จัดการแผนรายจ่าย',
-          enabled: !_deleting,
-          onSelected: (action) {
-            switch (action) {
-              case _PlanAction.edit:
-                _edit(month, data, entry: entry);
-              case _PlanAction.close:
-                _edit(month, data, entry: entry, closing: true);
-              case _PlanAction.delete:
-                _delete(month, entry);
-            }
-          },
-          itemBuilder: (_) => [
-            const PopupMenuItem(value: _PlanAction.edit, child: Text('แก้ไข')),
-            const PopupMenuItem(
-              value: _PlanAction.close,
-              child: Text('ปิดแผนตามวันที่'),
-            ),
-            const PopupMenuItem(
-              value: _PlanAction.delete,
-              child: Text('ลบแผน'),
-            ),
-          ],
-        ),
+      child: Column(
         children: [
-          for (final expense in entry.occurrences)
-            ListTile(
-              title: Text(AppDateUtils.formatThaiDate(expense.date)),
-              subtitle: Text(expense.terms.payer.label),
-              trailing: Text(MoneyFormatter.format(expense.terms.amount)),
+          ExpansionTile(
+            key: PageStorageKey('expense_plan_${entry.plan.id}'),
+            title: Text(entry.plan.name),
+            subtitle: Text(
+              '${entry.category} · ${MoneyFormatter.format(total)}'
+              '${version.rule == null ? ' · ปิดแผน' : ''}',
             ),
+            leading: PopupMenuButton<_PlanAction>(
+              tooltip: 'จัดการแผนรายจ่าย',
+              enabled: !_deleting,
+              onSelected: (action) {
+                switch (action) {
+                  case _PlanAction.edit:
+                    _edit(month, data, entry: entry);
+                  case _PlanAction.close:
+                    _edit(month, data, entry: entry, closing: true);
+                  case _PlanAction.delete:
+                    _delete(month, entry);
+                }
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: _PlanAction.edit,
+                  child: Text('แก้ไข'),
+                ),
+                const PopupMenuItem(
+                  value: _PlanAction.close,
+                  child: Text('ปิดแผนตามวันที่'),
+                ),
+                const PopupMenuItem(
+                  value: _PlanAction.delete,
+                  child: Text('ลบแผน'),
+                ),
+              ],
+            ),
+            children: [
+              for (final expense in entry.occurrences)
+                ListTile(
+                  title: Text(AppDateUtils.formatThaiDate(expense.date)),
+                  subtitle: Text(
+                    '${expense.terms.payer.label} · ${MoneyFormatter.format(expense.terms.amount)}',
+                  ),
+                  trailing: null,
+                  dense: true,
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                OutlinedButton(
+                  onPressed: _deleting
+                      ? null
+                      : () => _edit(month, data, entry: entry),
+                  child: const Text('แก้ไขแผน'),
+                ),
+                TextButton(
+                  onPressed: _deleting
+                      ? null
+                      : () => _edit(month, data, entry: entry, closing: true),
+                  child: const Text('ปิดตามวันที่'),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

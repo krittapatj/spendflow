@@ -1,3 +1,5 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -51,21 +53,46 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   }
 
   Future<bool> _confirm(String title, String description, String action) async {
+    var acknowledged = false;
     return await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(title),
-            content: Text(description),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('ยกเลิก'),
+          builder: (context) => StatefulBuilder(
+            builder: (context, update) => AlertDialog(
+              scrollable: true,
+              insetPadding: const EdgeInsets.all(12),
+              title: Text(title),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(description),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      action == 'กู้คืน'
+                          ? 'ฉันพร้อมแทนที่ข้อมูลในเครื่อง'
+                          : 'ฉันเข้าใจว่าลบแล้วเรียกคืนไม่ได้',
+                    ),
+                    value: acknowledged,
+                    onChanged: (v) => update(() => acknowledged = v ?? false),
+                  ),
+                ],
               ),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(action),
-              ),
-            ],
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('ยกเลิก'),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                  onPressed: acknowledged
+                      ? () => Navigator.of(context).pop(true)
+                      : null,
+                  child: Text(action),
+                ),
+              ],
+            ),
           ),
         ) ??
         false;
@@ -143,37 +170,60 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ),
         body: SafeArea(
           top: false,
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              if (_busy) const LinearProgressIndicator(),
-              ListTile(
-                key: const Key('export_backup'),
-                leading: const Icon(Icons.save_alt),
-                title: const Text('บันทึกไฟล์สำรอง'),
-                subtitle: const Text('ไฟล์รวมข้อมูลทั้งหมดและไม่ได้เข้ารหัส'),
-                enabled: !_busy,
-                onTap: () => _run(_export),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  if (_busy) const LinearProgressIndicator(),
+                  FlowColumns(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FlowPanel('สำรองข้อมูล', [
+                          ListTile(
+                            key: const Key('export_backup'),
+                            leading: const Icon(Icons.save_alt),
+                            title: const Text('บันทึกไฟล์สำรอง'),
+                            subtitle: const Text(
+                              'ไฟล์รวมข้อมูลทั้งหมดและไม่ได้เข้ารหัส',
+                            ),
+                            enabled: !_busy,
+                            onTap: () => _run(_export),
+                          ),
+                          const Text('ควรเก็บไฟล์ไว้ในที่ส่วนตัว'),
+                        ]),
+                        flowGap,
+                        FlowPanel('กู้คืน', [
+                          ListTile(
+                            key: const Key('restore_backup'),
+                            leading: const Icon(Icons.restore),
+                            title: const Text('กู้คืนจากไฟล์สำรอง'),
+                            subtitle: const Text('ตรวจสอบก่อนแทนที่ข้อมูล'),
+                            enabled: !_busy,
+                            onTap: () => _run(_restore),
+                          ),
+                        ]),
+                      ],
+                    ),
+                    FlowPanel('ล้างข้อมูลในเครื่อง', [
+                      const Text('ลบทุกแผนและรายการในแอป แล้วคืนค่าตั้งต้น'),
+                      ListTile(
+                        key: const Key('reset_spendflow'),
+                        leading: Icon(
+                          Icons.delete_forever_outlined,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        title: const Text('ล้างข้อมูลทั้งหมด'),
+                        enabled: !_busy,
+                        onTap: () => _run(_reset),
+                      ),
+                    ]),
+                  ),
+                ],
               ),
-              ListTile(
-                key: const Key('restore_backup'),
-                leading: const Icon(Icons.restore),
-                title: const Text('กู้คืนจากไฟล์สำรอง'),
-                enabled: !_busy,
-                onTap: () => _run(_restore),
-              ),
-              const Divider(),
-              ListTile(
-                key: const Key('reset_spendflow'),
-                leading: Icon(
-                  Icons.delete_forever_outlined,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                title: const Text('ล้างข้อมูลทั้งหมด'),
-                enabled: !_busy,
-                onTap: () => _run(_reset),
-              ),
-            ],
+            ),
           ),
         ),
       ),

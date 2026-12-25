@@ -100,6 +100,7 @@ void main() {
         expect(edited.notes, 'ปรับแผนมกราคม');
         expect((edited.year, edited.month), (2027, 1));
 
+        await tapKey(tester, 'edit_monthly_plan_${target.id}');
         await tapKey(tester, 'delete_monthly_plan_${target.id}');
         final dialog = find.byType(AlertDialog);
         expect(dialog, findsOneWidget);

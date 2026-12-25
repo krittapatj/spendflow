@@ -8,14 +8,13 @@ import 'package:spendflow/features/budget/presentation/budget_providers.dart';
 import 'package:spendflow/features/expense/data/expense_tracking_repository.dart';
 import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
 import 'package:spendflow/features/expense/presentation/screens/record_editor.dart';
-import 'package:spendflow/features/monthly_plan/presentation/widgets/monthly_plan_month_picker.dart';
 import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/utils/date_utils.dart';
 import 'package:spendflow/features/calendar/presentation/screens/calendar_editor.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/features/settings/presentation/providers/settings_preferences_provider.dart';
-import 'package:spendflow/shared/widgets/month_selector.dart';
+import 'package:spendflow/features/monthly_plan/presentation/widgets/plan_month_selector.dart';
 
 class CalendarScreen extends ConsumerWidget {
   const CalendarScreen({super.key});
@@ -23,7 +22,6 @@ class CalendarScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(selectedMonthProvider);
-    final notifier = ref.read(selectedMonthProvider.notifier);
     final today = ref.watch(appClockProvider).today();
     final sunday =
         ref.watch(appPreferencesProvider).value?.weekStartsSunday ?? false;
@@ -39,22 +37,7 @@ class CalendarScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               children: [
-                MonthSelector(
-                  onPick: () async {
-                    final next = await showDialog<YearMonth>(
-                      context: context,
-                      builder: (_) =>
-                          MonthlyPlanMonthPicker(initialMonth: month),
-                    );
-                    if (context.mounted && next != null) {
-                      notifier.selectMonth(next);
-                    }
-                  },
-                  selectedMonth: month,
-                  onPrevious: notifier.previousMonth,
-                  onNext: notifier.nextMonth,
-                  onCurrentMonth: notifier.goToCurrentMonth,
-                ),
+                const PlanMonthSelector(),
                 const SizedBox(height: 6),
                 _MonthGrid(
                   key: ValueKey(month),

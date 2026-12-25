@@ -1,3 +1,4 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +20,7 @@ import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
 import 'package:spendflow/shared/widgets/loading_indicator.dart';
-import 'package:spendflow/shared/widgets/month_selector.dart';
+import 'package:spendflow/features/monthly_plan/presentation/widgets/plan_month_selector.dart';
 
 enum _IncomeAction { edit, active, remove }
 
@@ -76,6 +77,10 @@ class _IncomeScreenState extends ConsumerState<IncomeScreen> {
       barrierDismissible: false,
       builder: (_) => IncomeReceiptEditor(
         month: month,
+        source: entry.plan.title,
+        expected: entry.draft.kind == IncomeKind.daily
+            ? null
+            : entry.draft.amount,
         today: ref.read(appClockProvider).today(),
         initial: receipt,
         onSave: (amount, date) => _change(
@@ -172,7 +177,6 @@ class _IncomeScreenState extends ConsumerState<IncomeScreen> {
   @override
   Widget build(BuildContext context) {
     final month = ref.watch(selectedMonthProvider);
-    final monthNotifier = ref.read(selectedMonthProvider.notifier);
     final state = ref.watch(incomeMonthProvider(month));
 
     return Scaffold(
@@ -187,16 +191,11 @@ class _IncomeScreenState extends ConsumerState<IncomeScreen> {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: [
-                MonthSelector(
-                  selectedMonth: month,
-                  onPrevious: monthNotifier.previousMonth,
-                  onNext: monthNotifier.nextMonth,
-                  onCurrentMonth: monthNotifier.goToCurrentMonth,
-                ),
+                const PlanMonthSelector(),
                 const SizedBox(height: 12),
                 ...state.when(
                   loading: () => const [LoadingIndicator()],
@@ -219,15 +218,27 @@ class _IncomeScreenState extends ConsumerState<IncomeScreen> {
   List<Widget> _body(YearMonth month, IncomeMonth data) {
     final totals = data.totals;
     return [
-      Card(
-        child: Column(
-          children: [
-            _totalRow('คาดการณ์', totals.forecast, 'income_forecast'),
-            _totalRow('สะสมถึงวันนี้', totals.accrued, 'income_accrued'),
-            _totalRow('รับจริงในเดือนนี้', totals.received, 'income_received'),
-          ],
+      if (data.planId != null) ...[
+        FlowBanner(
+          'รับจริงในเดือนนี้',
+          totals.received,
+          valueKey: const Key('income_received'),
         ),
-      ),
+        flowGap,
+        FlowPanel('แผนรายรับ', [
+          if (totals.forecast.isPositive)
+            LinearProgressIndicator(
+              value: (totals.received.satang / totals.forecast.satang).clamp(
+                0.0,
+                1.0,
+              ),
+              borderRadius: BorderRadius.circular(10),
+              minHeight: 8,
+            ),
+          _totalRow('คาดการณ์', totals.forecast, 'income_forecast'),
+          _totalRow('สะสมถึงวันนี้', totals.accrued, 'income_accrued'),
+        ]),
+      ],
       const SizedBox(height: 12),
       if (data.planId == null)
         EmptyState(
@@ -248,105 +259,102 @@ class _IncomeScreenState extends ConsumerState<IncomeScreen> {
             title: 'ยังไม่มีรายการรายรับ',
             icon: Icons.payments_outlined,
           ),
-        for (final entry in data.entries) _planCard(month, data, entry),
+        for (final entry in data.entries) ...[
+          flowGap,
+          _planCard(month, data, entry),
+        ],
       ],
     ];
   }
 
-  Widget _totalRow(String label, Money amount, String key) {
-    return ListTile(
-      dense: true,
-      title: Text(label),
-      subtitle: Text(
-        MoneyFormatter.format(amount),
-        key: ValueKey(key),
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-    );
-  }
+  Widget _totalRow(String label, Money amount, String key) =>
+      FlowMetric(label, amount, valueKey: ValueKey(key));
 
   Widget _planCard(YearMonth month, IncomeMonth data, IncomeEntry entry) {
     final plan = entry.plan;
     final draft = entry.draft;
     final suffix = draft.kind == IncomeKind.daily ? ' / วัน' : '';
     final dueDate = draft.dueDate;
-    return Card(
-      key: ValueKey('income_plan_${plan.id}'),
-      child: ExpansionTile(
-        key: PageStorageKey('income_history_${plan.id}'),
-        title: Text(plan.title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return FlowColumns(
+      FlowPanel(plan.title, [
+        Text(
+          '${draft.kind.label} · ${MoneyFormatter.format(draft.amount)}$suffix',
+        ),
+        if (dueDate != null)
+          Text('คาดว่าจะรับ ${AppDateUtils.formatThaiDate(dueDate)}'),
+        if (!plan.isActive) const Text('ปิดรายการแล้ว'),
+        flowGap,
+        FilledButton.icon(
+          key: ValueKey('add_income_receipt_${plan.id}'),
+          onPressed: _saving ? null : () => _editReceipt(month, entry),
+          icon: const Icon(Icons.add),
+          label: const Text('บันทึกยอดรับจริง'),
+        ),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              '${draft.kind.label} · ${MoneyFormatter.format(draft.amount)}$suffix',
+            TextButton(
+              onPressed: _saving
+                  ? null
+                  : () => _editPlan(month, data, entry: entry),
+              child: const Text('แก้ไขแผน'),
             ),
-            if (dueDate != null)
-              Text('คาดว่าจะรับ ${AppDateUtils.formatThaiDate(dueDate)}'),
-            if (!plan.isActive) const Text('ปิดรายการแล้ว'),
-          ],
-        ),
-        leading: PopupMenuButton<_IncomeAction>(
-          enabled: !_saving,
-          tooltip: 'จัดการรายรับ',
-          onSelected: (action) => _handlePlan(action, month, data, entry),
-          itemBuilder: (_) => [
-            const PopupMenuItem(
-              value: _IncomeAction.edit,
-              child: Text('แก้ไข'),
-            ),
-            PopupMenuItem(
-              value: _IncomeAction.active,
-              child: Text(plan.isActive ? 'ปิดรายการ' : 'เปิดรายการ'),
-            ),
-            const PopupMenuItem(
-              value: _IncomeAction.remove,
-              child: Text('ลบรายรับ'),
-            ),
-          ],
-        ),
-        children: [
-          TextButton.icon(
-            key: ValueKey('add_income_receipt_${plan.id}'),
-            onPressed: _saving ? null : () => _editReceipt(month, entry),
-            icon: const Icon(Icons.add),
-            label: const Text('บันทึกยอดรับจริง'),
-          ),
-          if (entry.receipts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 12),
-              child: Text('ยังไม่มียอดรับจริง'),
-            ),
-          for (final receipt in entry.receipts)
-            ListTile(
-              title: Text(
-                MoneyFormatter.format(Money.fromSatang(receipt.amountSatang)),
-              ),
-              subtitle: Text(
-                AppDateUtils.formatThaiDate(
-                  DateTime.parse(receipt.receivedDate),
+            PopupMenuButton<_IncomeAction>(
+              enabled: !_saving,
+              tooltip: 'จัดการรายรับ',
+              onSelected: (action) => _handlePlan(action, month, data, entry),
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: _IncomeAction.edit,
+                  child: Text('แก้ไข'),
                 ),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'แก้ไขยอดรับจริง',
-                    onPressed: _saving
-                        ? null
-                        : () => _editReceipt(month, entry, receipt: receipt),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                  IconButton(
-                    tooltip: 'ลบยอดรับจริง',
-                    onPressed: _saving ? null : () => _deleteReceipt(receipt),
-                    icon: const Icon(Icons.delete_outline),
-                  ),
-                ],
-              ),
+                PopupMenuItem(
+                  value: _IncomeAction.active,
+                  child: Text(plan.isActive ? 'ปิดรายการ' : 'เปิดรายการ'),
+                ),
+                const PopupMenuItem(
+                  value: _IncomeAction.remove,
+                  child: Text('ลบรายรับ'),
+                ),
+              ],
             ),
-        ],
-      ),
+          ],
+        ),
+      ], key: ValueKey('income_plan_${plan.id}')),
+      FlowPanel('ประวัติรับเงินจริง', [
+        if (entry.receipts.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text('ยังไม่มียอดรับจริง'),
+          ),
+        for (final receipt in entry.receipts)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              MoneyFormatter.format(Money.fromSatang(receipt.amountSatang)),
+            ),
+            subtitle: Text(
+              AppDateUtils.formatThaiDate(DateTime.parse(receipt.receivedDate)),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'แก้ไขยอดรับจริง',
+                  onPressed: _saving
+                      ? null
+                      : () => _editReceipt(month, entry, receipt: receipt),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                IconButton(
+                  tooltip: 'ลบยอดรับจริง',
+                  onPressed: _saving ? null : () => _deleteReceipt(receipt),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ],
+            ),
+          ),
+      ]),
     );
   }
 }

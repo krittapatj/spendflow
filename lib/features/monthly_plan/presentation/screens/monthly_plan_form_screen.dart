@@ -1,3 +1,4 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +36,7 @@ class MonthlyPlanFormScreen extends ConsumerWidget {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: id == null
                 ? preferences!.when(
                     loading: () => const LoadingIndicator(),
@@ -216,7 +217,6 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
       if (id == null) {
         ref.read(selectedMonthProvider.notifier).selectMonth(_month);
       }
-      _showMessage('บันทึกแผนรายเดือนแล้ว');
       context.pop();
     } on DuplicateMonthlyPlanException {
       if (!mounted) return;
@@ -235,10 +235,40 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
     }
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(String message) => setState(() => _error = message);
+  Future<void> _confirmDelete(MonthlyPlan plan) async {
+    final month = AppDateUtils.formatThaiMonth(plan.yearMonth);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: const Text('ลบแผนรายเดือน'),
+        content: Text('ต้องการลบแผนเดือน $month หรือไม่'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('ยกเลิก'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('ลบแผน'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmed != true || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(monthlyPlanServiceProvider).delete(plan.id);
+      if (mounted) context.pop();
+    } on AppException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } catch (_) {
+      if (mounted) _showMessage('ลบแผนรายเดือนไม่สำเร็จ กรุณาลองอีกครั้ง');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -248,110 +278,160 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
     final theme = Theme.of(context);
     return Form(
       key: _formKey,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            editing ? 'เดือนของแผน' : 'เดือนที่ต้องการสร้าง',
-            style: theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
-          if (editing)
-            Text(monthLabel, style: theme.textTheme.titleLarge)
-          else ...[
-            OutlinedButton.icon(
-              key: const Key('monthly_plan_pick_month'),
-              onPressed: _busy ? null : _pickMonth,
-              icon: const Icon(Icons.calendar_month_outlined),
-              label: Text(monthLabel),
-            ),
-            const SizedBox(height: 4),
-            TextButton.icon(
-              key: const Key('copy_previous_month'),
-              onPressed: _busy || (_month.year == 1 && _month.month == 1)
-                  ? null
-                  : _copyPreviousMonth,
-              icon: const Icon(Icons.copy_outlined),
-              label: const Text('คัดลอกการตั้งค่าเดือนก่อน'),
-            ),
-            if (_copySourcePlanId != null)
-              ListTile(
-                title: const Text(
-                  'คัดลอกรูปแบบสัปดาห์และแผนรายรับรายจ่ายประจำเมื่อบันทึก',
-                ),
-                trailing: IconButton(
-                  tooltip: 'ยกเลิกการคัดลอกแผนประจำ',
-                  onPressed: _busy
-                      ? null
-                      : () => setState(() => _copySourcePlanId = null),
-                  icon: const Icon(Icons.close),
-                ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FlowColumns(
+                    FlowPanel('', [
+                      Text(
+                        editing ? 'เดือนของแผน' : 'เดือนที่ต้องการสร้าง',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      if (editing)
+                        Text(monthLabel, style: theme.textTheme.titleLarge)
+                      else ...[
+                        OutlinedButton.icon(
+                          key: const Key('monthly_plan_pick_month'),
+                          onPressed: _busy ? null : _pickMonth,
+                          icon: const Icon(Icons.calendar_month_outlined),
+                          label: Text(monthLabel),
+                        ),
+                        const SizedBox(height: 4),
+                        TextButton.icon(
+                          key: const Key('copy_previous_month'),
+                          onPressed:
+                              _busy || (_month.year == 1 && _month.month == 1)
+                              ? null
+                              : _copyPreviousMonth,
+                          icon: const Icon(Icons.copy_outlined),
+                          label: const Text('คัดลอกการตั้งค่าเดือนก่อน'),
+                        ),
+                        const Text(
+                          'คัดลอกแผนประจำและรูปแบบสัปดาห์ ไม่รวมยอดจริง',
+                        ),
+                        if (_copySourcePlanId != null)
+                          ListTile(
+                            title: const Text(
+                              'คัดลอกรูปแบบสัปดาห์และแผนรายรับรายจ่ายประจำเมื่อบันทึก',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'ยกเลิกการคัดลอกแผนประจำ',
+                              onPressed: _busy
+                                  ? null
+                                  : () => setState(
+                                      () => _copySourcePlanId = null,
+                                    ),
+                              icon: const Icon(Icons.close),
+                            ),
+                          ),
+                      ],
+                    ]),
+                    FlowPanel('วิธีจัดการเงิน', [
+                      flowGap,
+                      DropdownButtonFormField<FamilyMode>(
+                        key: ValueKey(_familyMode),
+                        initialValue: _familyMode,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'รูปแบบการจัดการเงิน',
+                        ),
+                        items: [
+                          for (final mode in FamilyMode.values)
+                            DropdownMenuItem(
+                              value: mode,
+                              child: Text(mode.label),
+                            ),
+                        ],
+                        onChanged: _busy
+                            ? null
+                            : (mode) {
+                                if (mode != null) {
+                                  setState(() => _familyMode = mode);
+                                }
+                              },
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _familyMode.description,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        key: const Key('monthly_plan_payer'),
+                        controller: _payer,
+                        enabled: !_busy,
+                        maxLength: MonthlyPlanDraft.maxFamilyPayerNameLength,
+                        decoration: const InputDecoration(
+                          labelText: 'ชื่อผู้สนับสนุน',
+                        ),
+                        textInputAction: TextInputAction.next,
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? 'กรุณาระบุชื่อผู้สนับสนุน'
+                            : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        key: const Key('monthly_plan_notes'),
+                        controller: _notes,
+                        enabled: !_busy,
+                        minLines: 2,
+                        maxLines: 4,
+                        maxLength: MonthlyPlanDraft.maxNotesLength,
+                        decoration: const InputDecoration(
+                          labelText: 'หมายเหตุ',
+                          hintText: 'ระบุเพิ่มเติม (ไม่บังคับ)',
+                          alignLabelWithHint: true,
+                        ),
+                      ),
+                    ]),
+                  ),
+                  if (widget.plan case final plan?) ...[
+                    flowGap,
+                    OutlinedButton.icon(
+                      key: ValueKey('delete_monthly_plan_${plan.id}'),
+                      onPressed: _busy ? null : () => _confirmDelete(plan),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: theme.colorScheme.error,
+                        side: BorderSide(color: theme.colorScheme.error),
+                      ),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('ลบแผนเดือนนี้'),
+                    ),
+                  ],
+                  if (_error case final error?) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        error,
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    ),
+                  ],
+                  if (_duplicate)
+                    TextButton(
+                      onPressed: _busy ? null : _openExistingPlan,
+                      child: const Text('เปิดแผนเดิม'),
+                    ),
+                ],
               ),
-          ],
-          const SizedBox(height: 20),
-          DropdownButtonFormField<FamilyMode>(
-            key: ValueKey(_familyMode),
-            initialValue: _familyMode,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'รูปแบบการจัดการเงิน'),
-            items: [
-              for (final mode in FamilyMode.values)
-                DropdownMenuItem(value: mode, child: Text(mode.label)),
-            ],
-            onChanged: _busy
-                ? null
-                : (mode) {
-                    if (mode != null) setState(() => _familyMode = mode);
-                  },
-          ),
-          const SizedBox(height: 6),
-          Text(_familyMode.description, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 16),
-          TextFormField(
-            key: const Key('monthly_plan_payer'),
-            controller: _payer,
-            enabled: !_busy,
-            maxLength: MonthlyPlanDraft.maxFamilyPayerNameLength,
-            decoration: const InputDecoration(labelText: 'ชื่อผู้สนับสนุน'),
-            textInputAction: TextInputAction.next,
-            validator: (value) => value == null || value.trim().isEmpty
-                ? 'กรุณาระบุชื่อผู้สนับสนุน'
-                : null,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            key: const Key('monthly_plan_notes'),
-            controller: _notes,
-            enabled: !_busy,
-            minLines: 2,
-            maxLines: 4,
-            maxLength: MonthlyPlanDraft.maxNotesLength,
-            decoration: const InputDecoration(
-              labelText: 'หมายเหตุ',
-              hintText: 'ระบุเพิ่มเติม (ไม่บังคับ)',
-              alignLabelWithHint: true,
             ),
           ),
-          if (_error case final error?) ...[
-            const SizedBox(height: 12),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: FilledButton(
+              key: const Key('save_monthly_plan'),
+              onPressed: _busy ? null : _save,
+              child: const Text('บันทึกแผนรายเดือน'),
             ),
-          ],
-          if (_duplicate)
-            TextButton(
-              onPressed: _busy ? null : _openExistingPlan,
-              child: const Text('เปิดแผนเดิม'),
-            ),
-          const SizedBox(height: 16),
-          FilledButton(
-            key: const Key('save_monthly_plan'),
-            onPressed: _busy ? null : _save,
-            child: const Text('บันทึกแผนรายเดือน'),
           ),
         ],
       ),

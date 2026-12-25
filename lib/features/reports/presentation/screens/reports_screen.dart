@@ -1,3 +1,5 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,13 +17,13 @@ import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
 import 'package:spendflow/shared/widgets/loading_indicator.dart';
-import 'package:spendflow/shared/widgets/month_selector.dart';
+import 'package:spendflow/features/monthly_plan/presentation/widgets/plan_month_selector.dart';
 
 enum _ReportMode {
   day('วัน'),
   week('สัปดาห์'),
   month('เดือน'),
-  custom('กำหนดช่วงเอง');
+  custom('ระบุช่วง');
 
   const _ReportMode(this.label);
   final String label;
@@ -64,7 +66,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final month = ref.watch(selectedMonthProvider);
-    final notifier = ref.read(selectedMonthProvider.notifier);
     final today = ref.watch(appClockProvider).today();
     final day = month.contains(today) ? today : month.firstDay;
     final sundayFirst =
@@ -97,26 +98,26 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                MonthSelector(
-                  selectedMonth: month,
-                  onPrevious: notifier.previousMonth,
-                  onNext: notifier.nextMonth,
-                  onCurrentMonth: notifier.goToCurrentMonth,
-                ),
+                if (_mode != _ReportMode.custom) const PlanMonthSelector(),
                 const SizedBox(height: 12),
-                DropdownButton<_ReportMode>(
-                  isExpanded: true,
-                  value: _mode,
-                  onChanged: (mode) => _choose(mode, today),
-                  items: [
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 4,
+                  children: [
                     for (final mode in _ReportMode.values)
-                      DropdownMenuItem(value: mode, child: Text(mode.label)),
+                      ChoiceChip(
+                        label: Text(mode.label),
+                        showCheckmark: false,
+                        selected: _mode == mode,
+                        onSelected: (_) => _choose(mode, today),
+                      ),
                   ],
                 ),
+                flowGap,
                 Text(
                   '${AppDateUtils.formatThaiDate(range.start)} – ${AppDateUtils.formatThaiDate(range.end)}',
                 ),
@@ -125,6 +126,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     onPressed: () => _choose(_ReportMode.custom, today),
                     child: const Text('เปลี่ยนช่วงวันที่'),
                   ),
+                flowGap,
                 ...state.when(
                   loading: () => const [LoadingIndicator()],
                   error: (_, _) => [
@@ -156,82 +158,97 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final categories = data.lines.map((line) => line.category).toSet().toList()
       ..sort();
     return [
-      Card(
-        child: Column(
+      FlowBanner(
+        'รายจ่ายจริง',
+        expenses.recorded,
+        caption: 'นอกแผน ${MoneyFormatter.format(expenses.unplanned)}',
+      ),
+      flowGap,
+      FlowColumns(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _bar('รายจ่ายตามแผน', expenses.planned, maxAmount),
-            _bar('รายจ่ายจริง', expenses.recorded, maxAmount),
-            _amount('กันงบไว้', expenses.reserved),
-            _amount('ประหยัด', expenses.saved),
-            _amount('เกินงบ', expenses.overspent),
-            _amount('จ่ายเองตามแผน', expenses.plannedSelf),
-            _amount('ครอบครัวจ่ายตามแผน', expenses.plannedFamily),
-            for (final payer in data.lines.map((line) => line.payer).toSet())
-              _amount(
-                'ยอดจริง · ${payer.label}',
-                summarizeExpenses(
-                  data.lines.where((line) => line.payer == payer),
-                ).recorded,
+            FlowPanel('รายจ่ายในช่วงนี้', [
+              _bar('รายจ่ายตามแผน', expenses.planned, maxAmount),
+              _bar('รายจ่ายจริง', expenses.recorded, maxAmount),
+              _amount('กันไว้ ยังไม่ได้จ่าย', expenses.reserved),
+              _amount('ประหยัด', expenses.saved),
+              _amount('เกินงบ', expenses.overspent),
+            ]),
+            flowGap,
+            FlowPanel('แยกตามผู้จ่าย', [
+              _amount('จ่ายเองตามแผน', expenses.plannedSelf),
+              _amount('ครอบครัวจ่ายตามแผน', expenses.plannedFamily),
+              for (final payer in data.lines.map((line) => line.payer).toSet())
+                _amount(
+                  'ยอดจริง · ${payer.label}',
+                  summarizeExpenses(
+                    data.lines.where((line) => line.payer == payer),
+                  ).recorded,
+                ),
+            ]),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final item in data.incomeByMonth.entries) ...[
+              FlowPanel(
+                'รายรับเต็มเดือน ${AppDateUtils.formatThaiMonth(item.key)}',
+                [
+                  _amount('รายรับคาดการณ์', item.value.forecast),
+                  _amount('รายรับสะสม', item.value.accrued),
+                  _amount('รายรับจริง', item.value.received),
+                ],
+              ),
+              flowGap,
+            ],
+            if (categories.isNotEmpty)
+              Text(
+                'รายการตามหมวดหมู่',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            for (final category in categories)
+              Card(
+                child: ExpansionTile(
+                  title: Text(category),
+                  subtitle: Text(
+                    MoneyFormatter.format(
+                      summarizeExpenses(
+                        data.lines.where((line) => line.category == category),
+                      ).recorded,
+                    ),
+                  ),
+                  children: [
+                    for (final line in data.lines.where(
+                      (line) => line.category == category,
+                    ))
+                      ListTile(
+                        title: Text('${line.name} · ${line.payer.label}'),
+                        subtitle: Text(
+                          [
+                            AppDateUtils.formatThaiDate(line.date),
+                            if (line.planned case final plan?)
+                              'แผน ${MoneyFormatter.format(plan.terms.amount)}',
+                            if (line.actual case final actual?)
+                              'จริง ${MoneyFormatter.format(Money.fromSatang(actual.actualSatang))}'
+                            else
+                              'ยังไม่บันทึก',
+                            if (line.planned != null && line.actual != null)
+                              'ต่าง ${MoneyFormatter.format(line.planned!.terms.amount - Money.fromSatang(line.actual!.actualSatang))}',
+                          ].join(' · '),
+                        ),
+                      ),
+                  ],
+                ),
               ),
           ],
         ),
       ),
-      for (final item in data.incomeByMonth.entries)
-        Card(
-          child: ExpansionTile(
-            title: Text(
-              'รายรับเต็มเดือน ${AppDateUtils.formatThaiMonth(item.key)}',
-            ),
-            subtitle: Text(MoneyFormatter.format(item.value.received)),
-            children: [
-              _amount('รายรับคาดการณ์', item.value.forecast),
-              _amount('รายรับสะสม', item.value.accrued),
-              _amount('รายรับจริง', item.value.received),
-            ],
-          ),
-        ),
-      for (final category in categories)
-        Card(
-          child: ExpansionTile(
-            title: Text(category),
-            subtitle: Text(
-              MoneyFormatter.format(
-                summarizeExpenses(
-                  data.lines.where((line) => line.category == category),
-                ).recorded,
-              ),
-            ),
-            children: [
-              for (final line in data.lines.where(
-                (line) => line.category == category,
-              ))
-                ListTile(
-                  title: Text('${line.name} · ${line.payer.label}'),
-                  subtitle: Text(
-                    [
-                      AppDateUtils.formatThaiDate(line.date),
-                      if (line.planned case final plan?)
-                        'แผน ${MoneyFormatter.format(plan.terms.amount)}',
-                      if (line.actual case final actual?)
-                        'จริง ${MoneyFormatter.format(Money.fromSatang(actual.actualSatang))}'
-                      else
-                        'ยังไม่บันทึก',
-                      if (line.planned != null && line.actual != null)
-                        'ต่าง ${MoneyFormatter.format(line.planned!.terms.amount - Money.fromSatang(line.actual!.actualSatang))}',
-                    ].join(' · '),
-                  ),
-                ),
-            ],
-          ),
-        ),
     ];
   }
 
-  Widget _amount(String label, Money money) => ListTile(
-    dense: true,
-    title: Text(label),
-    subtitle: Text(MoneyFormatter.format(money)),
-  );
+  Widget _amount(String label, Money money) => FlowMetric(label, money);
 
   Widget _bar(String label, Money money, int maxAmount) => ListTile(
     title: Text('$label · ${MoneyFormatter.format(money)}'),

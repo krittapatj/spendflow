@@ -1,3 +1,4 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
 import 'package:spendflow/shared/widgets/loading_indicator.dart';
-import 'package:spendflow/shared/widgets/month_selector.dart';
+import 'package:spendflow/features/monthly_plan/presentation/widgets/plan_month_selector.dart';
 
 class FamilyScreen extends ConsumerWidget {
   const FamilyScreen({super.key});
@@ -24,7 +25,6 @@ class FamilyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(selectedMonthProvider);
-    final notifier = ref.read(selectedMonthProvider.notifier);
     final today = ref.watch(appClockProvider).today();
     final state = ref.watch(familyMonthProvider(month));
     return Scaffold(
@@ -39,16 +39,11 @@ class FamilyScreen extends ConsumerWidget {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                MonthSelector(
-                  selectedMonth: month,
-                  onPrevious: notifier.previousMonth,
-                  onNext: notifier.nextMonth,
-                  onCurrentMonth: notifier.goToCurrentMonth,
-                ),
+                const PlanMonthSelector(),
                 const SizedBox(height: 12),
                 ...state.when(
                   loading: () => const [LoadingIndicator()],
@@ -95,6 +90,7 @@ class FamilyScreen extends ConsumerWidget {
         context: context,
         barrierDismissible: false,
         builder: (_) => _FamilyEditor(
+          remaining: data.remaining,
           month: month,
           today: today,
           payment: payment,
@@ -116,37 +112,12 @@ class FamilyScreen extends ConsumerWidget {
     }
 
     return [
-      ListTile(
-        title: Text(data.plan.familyPayerName),
-        subtitle: Text(data.history.modeOn(referenceDay).label),
+      FlowBanner(
+        'ยอดค้างชำระ',
+        data.remaining,
+        caption: data.history.modeOn(referenceDay).label,
       ),
-      OutlinedButton(
-        onPressed: () => openEditor(payment: false),
-        child: const Text('เปลี่ยนรูปแบบตามวันที่'),
-      ),
-      for (final change in data.history.changes)
-        ListTile(
-          dense: true,
-          title: Text(FamilyMode.fromValue(change.mode).label),
-          subtitle: Text(
-            'เริ่ม ${AppDateUtils.formatThaiDate(DateTime.parse(change.effectiveFrom))}',
-          ),
-        ),
-      Card(
-        child: Column(
-          children: [
-            _amount('ครอบครัวจ่ายตามแผน', data.forecast.gross),
-            _amount('คาดว่าจะต้องชำระ', data.forecast.due),
-            _amount('ครอบครัวจ่ายจริง', data.actual.gross),
-            _amount('ยอดที่ต้องชำระ', data.actual.due),
-            _amount('ชำระแล้ว', data.paid),
-            _amount('ยอดค้างชำระ', data.remaining),
-            if (data.excess.isPositive) _amount('ยอดที่ชำระเกิน', data.excess),
-            if (data.actual.unusedSupport.isPositive)
-              _amount('เงินสนับสนุนส่วนที่เหลือ', data.actual.unusedSupport),
-          ],
-        ),
-      ),
+      flowGap,
       FilledButton(
         key: const Key('record_family_payment'),
         onPressed: data.remaining.isPositive
@@ -154,36 +125,95 @@ class FamilyScreen extends ConsumerWidget {
             : null,
         child: const Text('บันทึกยอดชำระ'),
       ),
-      for (final payment in data.payments)
-        ListTile(
-          title: Text(
-            MoneyFormatter.format(Money.fromSatang(payment.amountSatang)),
-          ),
-          subtitle: Text(
-            [
-              AppDateUtils.formatThaiDate(DateTime.parse(payment.date)),
-              ?payment.notes,
-            ].join(' · '),
-          ),
+      flowGap,
+      FlowColumns(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FlowPanel('ยอดชำระจริง', [
+              _amount('ครอบครัวจ่ายจริง', data.actual.gross),
+              _amount('ยอดที่ต้องชำระ', data.actual.due),
+              _amount('ชำระแล้ว', data.paid),
+
+              if (data.actual.due.isPositive)
+                LinearProgressIndicator(
+                  value: (data.paid.satang / data.actual.due.satang).clamp(
+                    0.0,
+                    1.0,
+                  ),
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              if (data.excess.isPositive)
+                _amount('ยอดที่ชำระเกิน', data.excess),
+              if (data.actual.unusedSupport.isPositive)
+                _amount('เงินสนับสนุนส่วนที่เหลือ', data.actual.unusedSupport),
+            ]),
+            flowGap,
+            FlowPanel('ตามแผน', [
+              _amount('ครอบครัวจ่ายตามแผน', data.forecast.gross),
+              _amount('คาดว่าจะต้องชำระ', data.forecast.due),
+            ]),
+          ],
         ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FlowPanel('ประวัติชำระคืน', [
+              if (data.payments.isEmpty) const Text('ยังไม่มีการชำระคืน'),
+              for (final payment in data.payments)
+                ListTile(
+                  title: Text(
+                    MoneyFormatter.format(
+                      Money.fromSatang(payment.amountSatang),
+                    ),
+                  ),
+                  subtitle: Text(
+                    [
+                      AppDateUtils.formatThaiDate(DateTime.parse(payment.date)),
+                      ?payment.notes,
+                    ].join(' · '),
+                  ),
+                ),
+            ]),
+            flowGap,
+            FlowPanel('วิธีชำระ', [
+              ListTile(
+                title: Text(data.plan.familyPayerName),
+                subtitle: Text(data.history.modeOn(referenceDay).label),
+              ),
+              OutlinedButton(
+                onPressed: () => openEditor(payment: false),
+                child: const Text('เปลี่ยนรูปแบบตามวันที่'),
+              ),
+              for (final change in data.history.changes)
+                ListTile(
+                  dense: true,
+                  title: Text(FamilyMode.fromValue(change.mode).label),
+                  subtitle: Text(
+                    'เริ่ม ${AppDateUtils.formatThaiDate(DateTime.parse(change.effectiveFrom))}',
+                  ),
+                ),
+            ]),
+          ],
+        ),
+      ),
     ];
   }
 
-  Widget _amount(String title, Money amount) => ListTile(
-    dense: true,
-    title: Text(title),
-    subtitle: Text(MoneyFormatter.format(amount)),
-  );
+  Widget _amount(String title, Money amount) => FlowMetric(title, amount);
 }
 
 class _FamilyEditor extends StatefulWidget {
   const _FamilyEditor({
+    required this.remaining,
     required this.month,
     required this.today,
     required this.payment,
     required this.initial,
     required this.onSave,
   });
+  final Money remaining;
   final YearMonth month;
   final DateTime today;
   final bool payment;
@@ -199,14 +229,27 @@ class _FamilyEditorState extends State<_FamilyEditor> {
   late DateTime _day = widget.payment || widget.month.contains(widget.today)
       ? widget.today
       : widget.month.firstDay;
-  String _amount = '';
+  final _amount = TextEditingController();
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Money? get entered =>
+      RegExp(r'^\d{1,8}(\.\d{1,2})?$').hasMatch(_amount.text.trim())
+      ? Money.parse(_amount.text.trim())
+      : null;
   String _notes = '';
   String? _error;
   bool _saving = false;
 
   Future<void> _save() async {
-    final amount = _amount.trim();
-    if (widget.payment && !RegExp(r'^\d{1,8}(\.\d{1,2})?$').hasMatch(amount)) {
+    final amount = entered;
+    if (widget.payment &&
+        (amount == null ||
+            !amount.isPositive ||
+            amount.satang > widget.remaining.satang)) {
       setState(() => _error = 'ระบุจำนวนเงินที่ชำระ');
       return;
     }
@@ -215,12 +258,7 @@ class _FamilyEditorState extends State<_FamilyEditor> {
       _error = null;
     });
     try {
-      await widget.onSave(
-        _day,
-        _mode,
-        widget.payment ? Money.parse(amount) : const Money.zero(),
-        _notes,
-      );
+      await widget.onSave(_day, _mode, amount ?? const Money.zero(), _notes);
       if (mounted) Navigator.of(context).pop();
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -235,86 +273,126 @@ class _FamilyEditorState extends State<_FamilyEditor> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !_saving,
-      child: AlertDialog(
-        scrollable: true,
+      child: FlowEditor(
         title: Text(
           widget.payment ? 'บันทึกยอดชำระ' : 'เปลี่ยนรูปแบบการจัดการเงิน',
         ),
-        content: SizedBox(
-          width: 440,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(widget.payment ? 'วันที่ชำระ' : 'วันที่มีผล'),
-                subtitle: Text(AppDateUtils.formatThaiDate(_day)),
-                trailing: const Icon(Icons.calendar_month_outlined),
-                onTap: _saving
-                    ? null
-                    : () async {
-                        final date = await showDatePicker(
-                          context: context,
-                          initialDate: _day,
-                          firstDate: widget.month.firstDay,
-                          lastDate: widget.payment
-                              ? widget.today
-                              : widget.month.lastDay,
-                          currentDate: widget.today,
-                        );
-                        if (mounted && date != null) {
-                          setState(() => _day = date);
-                        }
-                      },
-              ),
-              if (widget.payment) ...[
-                TextField(
-                  enabled: !_saving,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FlowColumns(
+              FlowPanel(widget.payment ? 'ชำระคืน' : 'วิธีชำระ', [
+                if (widget.payment) ...[
+                  FlowMetric('ยอดค้างชำระ', widget.remaining),
+                  flowGap,
+                  TextField(
+                    controller: _amount,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                    enabled: !_saving,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'ยอดชำระ (บาท)',
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
-                  decoration: const InputDecoration(labelText: 'ยอดชำระ (บาท)'),
-                  onChanged: (value) => _amount = value,
-                ),
-                TextField(
-                  enabled: !_saving,
-                  maxLength: 500,
-                  decoration: const InputDecoration(labelText: 'หมายเหตุ'),
-                  onChanged: (value) => _notes = value,
-                ),
-              ] else
-                DropdownButtonFormField<FamilyMode>(
-                  initialValue: _mode,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'รูปแบบการจัดการเงิน',
+                  TextButton(
+                    onPressed: _saving
+                        ? null
+                        : () {
+                            setState(() {
+                              _amount.text = widget.remaining.toDecimalString();
+                            });
+                          },
+                    child: const Text('ชำระเต็มจำนวน'),
                   ),
-                  items: [
-                    for (final mode in FamilyMode.values)
-                      DropdownMenuItem(value: mode, child: Text(mode.label)),
-                  ],
-                  onChanged: _saving
+                  if (entered case final value?)
+                    if (value.satang > widget.remaining.satang)
+                      Text(
+                        'ยอดชำระเกินยอดค้าง',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      )
+                    else
+                      FlowMetric('คงเหลือหลังชำระ', widget.remaining - value),
+                  flowGap,
+                ] else ...[
+                  DropdownButtonFormField<FamilyMode>(
+                    initialValue: _mode,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'รูปแบบการจัดการเงิน',
+                    ),
+                    items: [
+                      for (final mode in FamilyMode.values)
+                        DropdownMenuItem(value: mode, child: Text(mode.label)),
+                    ],
+                    onChanged: _saving
+                        ? null
+                        : (mode) {
+                            if (mode != null) setState(() => _mode = mode);
+                          },
+                  ),
+                  if (!widget.payment) Text(_mode.description),
+                ],
+              ]),
+              FlowPanel('รายละเอียด', [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(widget.payment ? 'วันที่ชำระ' : 'วันที่มีผล'),
+                  subtitle: Text(AppDateUtils.formatThaiDate(_day)),
+                  trailing: const Icon(Icons.calendar_month_outlined),
+                  onTap: _saving
                       ? null
-                      : (mode) {
-                          if (mode != null) setState(() => _mode = mode);
+                      : () async {
+                          final date = await showDatePicker(
+                            context: context,
+                            initialDate: _day,
+                            firstDate: widget.month.firstDay,
+                            lastDate: widget.payment
+                                ? widget.today
+                                : widget.month.lastDay,
+                            currentDate: widget.today,
+                          );
+                          if (mounted && date != null) {
+                            setState(() => _day = date);
+                          }
                         },
                 ),
-              if (_error case final error?)
-                Text(
-                  error,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-            ],
-          ),
+                if (widget.payment)
+                  TextField(
+                    enabled: !_saving,
+                    maxLength: 500,
+                    decoration: const InputDecoration(labelText: 'หมายเหตุ'),
+                    onChanged: (value) => _notes = value,
+                  ),
+              ]),
+            ),
+            if (_error case final error?)
+              Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
         ),
+
         actions: [
           TextButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(),
             child: const Text('ยกเลิก'),
           ),
           FilledButton(
-            onPressed: _saving ? null : _save,
+            onPressed:
+                _saving ||
+                    widget.payment &&
+                        (entered == null ||
+                            !entered!.isPositive ||
+                            entered!.satang > widget.remaining.satang)
+                ? null
+                : _save,
             child: const Text('บันทึก'),
           ),
         ],

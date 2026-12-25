@@ -1,3 +1,4 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/errors/app_exception.dart';
@@ -213,12 +214,26 @@ class _ExpensePlanEditorState extends State<ExpensePlanEditor> {
     );
   }
 
+  int get _count {
+    var total = 0;
+    for (
+      var d = _start;
+      !d.isAfter(_kind == ExpenseKind.oneTime ? _start : _end);
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
+      if (!d.isBefore(_effective) &&
+          (_kind == ExpenseKind.oneTime || _days.contains(d.weekday))) {
+        total++;
+      }
+    }
+    return total;
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !_saving,
-      child: AlertDialog(
-        scrollable: true,
+      child: FlowEditor(
         title: Text(
           widget.closing
               ? 'ปิดแผนรายจ่าย'
@@ -226,149 +241,170 @@ class _ExpensePlanEditorState extends State<ExpensePlanEditor> {
               ? 'เพิ่มแผนรายจ่าย'
               : 'แก้ไขแผนรายจ่าย',
         ),
-        content: SizedBox(
-          width: 460,
-          child: Form(
-            key: _form,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.closing)
-                  const Text('รายการก่อนวันที่มีผลจะยังอยู่ในแผนเดิม')
-                else ...[
-                  TextFormField(
-                    key: const Key('expense_plan_name'),
-                    initialValue: _name,
-                    enabled: !_saving,
-                    decoration: const InputDecoration(labelText: 'ชื่อรายจ่าย'),
-                    onChanged: (value) => _name = value,
-                    validator: _nameValidator,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    key: const Key('expense_plan_category'),
-                    controller: _category,
-                    enabled: !_saving,
-                    decoration: InputDecoration(
-                      labelText: 'หมวดหมู่',
-                      suffixIcon: widget.categories.isEmpty
+        content: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.closing)
+                const Text('รายการก่อนวันที่มีผลจะยังอยู่ในแผนเดิม')
+              else ...[
+                FlowColumns(
+                  FlowPanel('ข้อมูลแผน', [
+                    TextFormField(
+                      key: const Key('expense_plan_name'),
+                      initialValue: _name,
+                      enabled: !_saving,
+                      decoration: const InputDecoration(
+                        labelText: 'ชื่อรายจ่าย',
+                      ),
+                      onChanged: (value) => _name = value,
+                      validator: _nameValidator,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      key: const Key('expense_plan_category'),
+                      controller: _category,
+                      enabled: !_saving,
+                      decoration: InputDecoration(
+                        labelText: 'หมวดหมู่',
+                        suffixIcon: widget.categories.isEmpty
+                            ? null
+                            : PopupMenuButton<String>(
+                                icon: const Icon(Icons.arrow_drop_down),
+                                tooltip: 'เลือกหมวดหมู่ที่มีอยู่',
+                                enabled: !_saving,
+                                onSelected: (value) => _category.text = value,
+                                itemBuilder: (_) => [
+                                  for (final category in widget.categories)
+                                    PopupMenuItem(
+                                      value: category,
+                                      child: Text(category),
+                                    ),
+                                ],
+                              ),
+                      ),
+                      validator: _nameValidator,
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<ExpenseKind>(
+                      initialValue: _kind,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'ประเภทแผนรายจ่าย',
+                      ),
+                      items: [
+                        for (final kind in ExpenseKind.values)
+                          DropdownMenuItem(
+                            value: kind,
+                            child: Text(kind.label),
+                          ),
+                      ],
+                      onChanged: _saving
                           ? null
-                          : PopupMenuButton<String>(
-                              tooltip: 'เลือกหมวดหมู่ที่มีอยู่',
-                              enabled: !_saving,
-                              onSelected: (value) => _category.text = value,
-                              itemBuilder: (_) => [
-                                for (final category in widget.categories)
-                                  PopupMenuItem(
-                                    value: category,
-                                    child: Text(category),
-                                  ),
-                              ],
+                          : (kind) {
+                              if (kind != null) setState(() => _kind = kind);
+                            },
+                    ),
+                    _date(
+                      _kind == ExpenseKind.oneTime ? 'วันที่จ่าย' : 'วันเริ่ม',
+                      _start,
+                      (value) {
+                        _start = value;
+                        if (_end.isBefore(value)) _end = value;
+                      },
+                    ),
+                    if (_kind != ExpenseKind.oneTime) ...[
+                      _date('วันสิ้นสุด', _end, (value) => _end = value),
+                      const Text('วันที่ทำซ้ำประจำสัปดาห์'),
+                      Wrap(
+                        spacing: 4,
+                        children: [
+                          for (
+                            var day = DateTime.monday;
+                            day <= DateTime.sunday;
+                            day++
+                          )
+                            FilterChip(
+                              label: Text(_weekdays[day - 1]),
+                              selected: _days.contains(day),
+                              onSelected: _saving
+                                  ? null
+                                  : (selected) {
+                                      setState(() {
+                                        if (selected) {
+                                          _days.add(day);
+                                        } else {
+                                          _days.remove(day);
+                                        }
+                                      });
+                                    },
                             ),
-                    ),
-                    validator: _nameValidator,
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<ExpenseKind>(
-                    initialValue: _kind,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'ประเภทแผนรายจ่าย',
-                    ),
-                    items: [
-                      for (final kind in ExpenseKind.values)
-                        DropdownMenuItem(value: kind, child: Text(kind.label)),
+                        ],
+                      ),
                     ],
-                    onChanged: _saving
-                        ? null
-                        : (kind) {
-                            if (kind != null) setState(() => _kind = kind);
-                          },
-                  ),
-                  _date(
-                    _kind == ExpenseKind.oneTime ? 'วันที่จ่าย' : 'วันเริ่ม',
-                    _start,
-                    (value) {
-                      _start = value;
-                      if (_end.isBefore(value)) _end = value;
-                    },
-                  ),
-                  if (_kind != ExpenseKind.oneTime) ...[
-                    _date('วันสิ้นสุด', _end, (value) => _end = value),
-                    const Text('วันที่ทำซ้ำประจำสัปดาห์'),
-                    Wrap(
-                      spacing: 4,
-                      children: [
-                        for (
-                          var day = DateTime.monday;
-                          day <= DateTime.sunday;
-                          day++
-                        )
-                          FilterChip(
-                            label: Text(_weekdays[day - 1]),
-                            selected: _days.contains(day),
-                            onSelected: _saving
-                                ? null
-                                : (selected) {
-                                    setState(() {
-                                      if (selected) {
-                                        _days.add(day);
-                                      } else {
-                                        _days.remove(day);
-                                      }
-                                    });
-                                  },
-                          ),
-                      ],
+                  ]),
+                  FlowPanel('ยอดและผู้จ่าย', [
+                    flowGap,
+                    _amount(
+                      'จำนวนเงินเริ่มต้น (บาท)',
+                      _defaultAmount,
+                      (value) => setState(() => _defaultAmount = value),
+                      key: const Key('expense_plan_amount'),
                     ),
-                  ],
-                  const SizedBox(height: 12),
-                  _amount(
-                    'จำนวนเงินเริ่มต้น (บาท)',
-                    _defaultAmount,
-                    (value) => _defaultAmount = value,
-                    key: const Key('expense_plan_amount'),
-                  ),
-                  _payer(_defaultPayer, (value) => _defaultPayer = value),
-                  if (widget.dayTypes.isNotEmpty)
-                    ExpansionTile(
-                      title: const Text('กำหนดตามประเภทวัน'),
-                      children: [
-                        for (final type in widget.dayTypes)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(type.name),
-                                _amount(
-                                  'จำนวนเงิน (บาท)',
-                                  _amounts[type.id] ?? '',
-                                  (value) => _amounts[type.id] = value,
-                                ),
-                                _payer(
-                                  _payers[type.id] ?? _defaultPayer,
-                                  (value) => _payers[type.id] = value,
-                                ),
-                              ],
+                    _payer(_defaultPayer, (value) => _defaultPayer = value),
+                    if (widget.dayTypes.isNotEmpty)
+                      ExpansionTile(
+                        title: const Text('กำหนดตามประเภทวัน'),
+                        children: [
+                          for (final type in widget.dayTypes)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(type.name),
+                                  _amount(
+                                    'จำนวนเงิน (บาท)',
+                                    _amounts[type.id] ?? '',
+                                    (value) => setState(
+                                      () => _amounts[type.id] = value,
+                                    ),
+                                  ),
+                                  _payer(
+                                    _payers[type.id] ?? _defaultPayer,
+                                    (value) => _payers[type.id] = value,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
-                ],
-                _date('วันที่มีผล', _effective, (value) => _effective = value),
-                if (_error case final error?)
-                  Text(
-                    error,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
+                        ],
+                      ),
+                    if (_amounts.values.every((v) => v.trim().isEmpty) &&
+                        RegExp(r'^\d{1,8}(\.\d{1,2})?$')
+                            .hasMatch(_defaultAmount.trim()))
+                      FlowMetric(
+                        'รวม $_count วัน',
+                        Money.fromSatang(
+                          _count * Money.parse(_defaultAmount).satang,
+                        ),
+                      )
+                    else if (_amounts.values.any((v) => v.trim().isNotEmpty))
+                      const Text('ยอดขึ้นกับประเภทวันในปฏิทิน'),
+                  ]),
+                ),
               ],
-            ),
+              _date('วันที่มีผล', _effective, (value) => _effective = value),
+              if (_error case final error?)
+                Text(
+                  error,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+            ],
           ),
         ),
+
         actions: [
           TextButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(),

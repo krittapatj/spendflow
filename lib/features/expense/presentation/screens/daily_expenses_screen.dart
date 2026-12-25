@@ -1,3 +1,5 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
+import 'package:spendflow/features/budget/presentation/budget_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,7 +106,7 @@ class _DailyExpensesScreenState extends ConsumerState<DailyExpensesScreen> {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -146,18 +148,28 @@ class _DailyExpensesScreenState extends ConsumerState<DailyExpensesScreen> {
     final lines = data.lines
         .where((line) => AppDateUtils.isSameDay(_selected, line.date))
         .toList();
+    Widget group(bool planned) {
+      final rows = lines.where((e) => (e.planId != null) == planned);
+      return FlowPanel(planned ? 'ตามแผน' : 'นอกแผน', [
+        if (rows.isEmpty) const Text('ไม่มีรายการ'),
+        for (final line in rows)
+          ExpenseActionRow(
+            line: line,
+            editable: editable,
+            onDelete: editable && line.actual != null && line.planId == null
+                ? () => _delete(month, line)
+                : null,
+          ),
+      ]);
+    }
+
     return [
-      for (final line in lines)
-        ExpenseActionRow(
-          line: line,
-          editable: editable,
-          onDelete: editable && line.actual != null && line.planId == null
-              ? () => _delete(month, line)
-              : null,
-        ),
-      const SizedBox(height: 12),
+      FlowBanner('จ่ายแล้วในวันที่เลือก', summarizeExpenses(lines).recorded),
+      flowGap,
+      FlowColumns(group(true), group(false)),
+      flowGap,
       if (editable)
-        OutlinedButton.icon(
+        FilledButton.icon(
           key: const Key('add_unplanned_expense'),
           onPressed: () => openExpenseEditor(context, _selected),
           icon: const Icon(Icons.add),
