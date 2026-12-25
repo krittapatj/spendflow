@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<defs>
+<linearGradient id="seaA" x2=".3" y2="1">
+<stop stop-color="#06494b"/>
+<stop offset="1" stop-color="#078d79"/>
+</linearGradient>
+</defs>
+<rect width="120" height="120" fill="url(#seaA)"/>
+<circle cx="70" cy="45" r="22" fill="#ffd17c"/>
+<path d="M24 36q6-3 11 2 2-7 10-7M42 22q4-2 7 1 2-4 6-4" fill="none" stroke="#d7fcf2" stroke-width="2.7" stroke-linecap="round"/>
+<path fill="#5bc8a2" d="M0 54Q16 45 41 56T88 55Q109 41 120 46V92H0Z"/>
+<path fill="#139683" d="M0 72Q27 53 55 66C85 80 94 53 120 55V120H0Z"/>
+<path d="M0 85Q33 68 60 79T120 69V120H0Z" fill="#00574f"/>
+<path fill="#edfff9" d="M82 60C62 65 48 67 62 71C79 76 99 79 75 89C59 96 47 103 41 120H5C18 91 54 89 68 84C84 78 43 79 47 71C49 66 66 61 82 60Z"/>
+</svg>
