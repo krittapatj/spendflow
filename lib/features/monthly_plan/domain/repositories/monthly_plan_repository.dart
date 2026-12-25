@@ -12,6 +12,9 @@ abstract interface class MonthlyPlanRepository {
 
   Future<MonthlyPlan?> findByMonth(YearMonth yearMonth);
 
+  /// Settings in force on the last day, for the next month's draft.
+  Future<MonthlyPlan?> findCopySource(YearMonth yearMonth);
+
   Future<MonthlyPlan> create(MonthlyPlanDraft draft);
 
   Future<MonthlyPlan> update(int id, MonthlyPlanDraft draft);

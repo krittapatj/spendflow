@@ -16,6 +16,48 @@ import '../../helpers/fake_app_clock.dart';
 
 void main() {
   test(
+    'copy uses the closing family mode, not the original or insertion order',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final clock = FakeAppClock(DateTime(2024, 3, 1));
+      final service = MonthlyPlanService(
+        DriftMonthlyPlanRepository(db.monthlyPlanDao, clock),
+      );
+      final feb = YearMonth(year: 2024, month: 2);
+      final source = await db
+          .into(db.monthlyPlans)
+          .insert(
+            MonthlyPlansCompanion.insert(
+              year: 2024,
+              month: 2,
+              familyMode: const Value('offset'),
+            ),
+          );
+      for (final (date, mode) in [
+        ('2024-02-29', 'self_paid'),
+        ('2024-02-12', 'transfer'),
+      ]) {
+        await db
+            .into(db.familyModeChanges)
+            .insert(
+              FamilyModeChangesCompanion.insert(
+                monthlyPlanId: source,
+                effectiveFrom: date,
+                mode: mode,
+              ),
+            );
+      }
+      final draft = (await service.copyPreviousSettings(feb.nextMonth))!;
+      expect(draft.familyMode.value, 'self_paid');
+      final saved = await service.create(draft);
+      expect(saved.familyMode.value, 'self_paid');
+      expect((await service.findByMonth(feb))!.familyMode.value, 'offset');
+      expect(await db.select(db.familyModeChanges).get(), hasLength(2));
+    },
+  );
+
+  test(
     'February full-month budget covers March while partial ranges retain dates',
     () async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());

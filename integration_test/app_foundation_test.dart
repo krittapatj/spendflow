@@ -18,15 +18,158 @@ import 'package:spendflow/core/constants/database_constants.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
 import 'package:spendflow/features/calendar/data/calendar_repository.dart';
+import 'package:spendflow/features/expense/data/expense_plan_repository.dart';
+import 'package:spendflow/features/expense/data/expense_tracking_repository.dart';
+import 'package:spendflow/features/expense/domain/expense_planner.dart';
+import 'package:spendflow/features/income/data/income_repository.dart';
+import 'package:spendflow/features/reports/data/report_repository.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/settings/presentation/providers/database_status_provider.dart';
 import 'package:spendflow/features/settings/data/backup_repository.dart';
+import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 
 import '../test/helpers/fake_app_clock.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'A54 February UAT separates recorded and reserved after SQLite reopen',
+    (tester) async {
+      final dir = await (await getTemporaryDirectory()).createTemp('sf91_');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/feb.sqlite');
+      final month = YearMonth(year: 2024, month: 2);
+      final clock = FakeAppClock(month.lastDay);
+      final db = AppDatabase.forTesting(NativeDatabase(file));
+      try {
+        final calendar = CalendarRepository(db);
+        final plans = ExpensePlanRepository(db, calendar);
+        final tracking = ExpenseTrackingRepository(db, plans, clock);
+        final id = await db
+            .into(db.monthlyPlans)
+            .insert(
+              MonthlyPlansCompanion.insert(
+                year: 2024,
+                month: 2,
+                familyMode: const Value('self_paid'),
+              ),
+            );
+        final salary = await db
+            .into(db.incomePlans)
+            .insert(
+              IncomePlansCompanion.insert(
+                monthlyPlanId: id,
+                title: 'เงินเดือน',
+                kind: 'fixed',
+                amountSatang: 1000000,
+                dueDate: const Value('2024-02-29'),
+              ),
+            );
+        await IncomeRepository(db, calendar, clock).saveReceipt(
+          planId: salary,
+          amount: Money.fromBaht(9500),
+          date: month.lastDay,
+        );
+        await plans.save(
+          monthlyPlanId: id,
+          name: 'อาหาร',
+          category: 'อาหาร',
+          version: ExpensePlanVersion(
+            effectiveFrom: month.firstDay,
+            rule: ExpenseRule(
+              kind: ExpenseKind.budget,
+              startsOn: month.firstDay,
+              endsOn: month.lastDay,
+              defaultTerms: (
+                amount: Money.fromBaht(100),
+                payer: ExpensePayer.self,
+              ),
+            ),
+          ),
+        );
+        final plan = (await plans.load(month)).entries.single.plan;
+        for (final (day, satang, planned) in [
+          (8, 7525, true),
+          (9, 0, true),
+          (10, 12000, true),
+          (10, 3000, false),
+        ]) {
+          await tracking.save(
+            date: DateTime(2024, 2, day),
+            amount: Money.fromSatang(satang),
+            name: planned ? 'อาหาร' : 'ขนม',
+            category: 'อาหาร',
+            payer: ExpensePayer.self,
+            notes: '',
+            planId: planned ? plan.id : null,
+          );
+        }
+      } finally {
+        await db.close();
+      }
+      final reopened = AppDatabase.forTesting(NativeDatabase(file));
+      addTearDown(reopened.close);
+      final calendar = CalendarRepository(reopened);
+      final tracking = ExpenseTrackingRepository(
+        reopened,
+        ExpensePlanRepository(reopened, calendar),
+        clock,
+      );
+      await tracking.synchronize();
+      await tracking.synchronize();
+      final reports = ReportRepository(
+        reopened,
+        tracking,
+        IncomeRepository(reopened, calendar, clock),
+      );
+      final report = await reports.load((
+        start: month.firstDay,
+        end: month.lastDay,
+      ));
+      final totals = report.expenses;
+      expect(
+        (totals.planned.satang, totals.recorded.satang, totals.reserved.satang),
+        (290000, 22525, 260000),
+      );
+      expect((totals.saved.satang, totals.overspent.satang), (12475, 2000));
+      final income = report.incomeByMonth[month]!;
+      expect(
+        (income.forecast.satang, income.accrued.satang, income.received.satang),
+        (1000000, 1000000, 950000),
+      );
+      expect(totals.freeSpending(income.forecast).satang, 717475);
+      final period = (await reports.load((
+        start: DateTime(2024, 2, 8),
+        end: DateTime(2024, 2, 10),
+      ))).expenses;
+      expect(
+        (period.planned.satang, period.recorded.satang, period.reserved.satang),
+        (30000, 22525, 0),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(reopened),
+            appClockProvider.overrideWithValue(clock),
+          ],
+          child: const SpendFlowApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('฿225.25'), findsWidgets);
+      expect(find.text('฿2,600.00'), findsWidgets);
+      expect(find.text('฿7,174.75'), findsOneWidget);
+      expect(find.text('฿2,825.25'), findsNothing);
+      expect(
+        await reopened.select(reopened.expenseRecords).get(),
+        hasLength(4),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets(
     'Dashboard, expense planning and reports agree after recording a payment',

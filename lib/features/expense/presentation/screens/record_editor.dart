@@ -7,6 +7,7 @@ import 'package:spendflow/features/expense/data/expense_tracking_repository.dart
 import 'package:spendflow/features/expense/domain/expense_planner.dart';
 import 'package:spendflow/features/expense/presentation/expense_tracking_providers.dart';
 import 'package:spendflow/features/expense/presentation/screens/expense_plan_editor.dart';
+import 'package:spendflow/features/monthly_plan/domain/entities/family_mode.dart';
 import 'package:spendflow/features/reports/presentation/report_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
@@ -227,7 +228,7 @@ class _RecordEditorState extends ConsumerState<_RecordEditor> {
     if (mounted && item != null) setState(() => _load(item));
   }
 
-  Future<void> _save() async {
+  Future<void> _save(ExpensePayer selectedPayer) async {
     final amount = value;
     if (saving || amount == null) return;
     setState(() {
@@ -242,7 +243,7 @@ class _RecordEditorState extends ConsumerState<_RecordEditor> {
             amount: amount,
             name: _name.text,
             category: _category.text,
-            payer: payer,
+            payer: selectedPayer,
             notes: _notes.text,
             planId: line?.planId,
             recordId: line?.actual?.id,
@@ -267,11 +268,14 @@ class _RecordEditorState extends ConsumerState<_RecordEditor> {
     final difference = plan == null || amount == null
         ? null
         : plan.terms.amount - amount;
+    final ledger = ref
+        .watch(expenseLedgerProvider(YearMonth.fromDate(widget.date)))
+        .value;
+    final selfOnly =
+        ledger?.familyHistory?.modeOn(widget.date) == FamilyMode.selfPaid &&
+        line?.actual?.payer != ExpensePayer.family.name;
     final choices =
-        ref
-            .watch(expenseLedgerProvider(YearMonth.fromDate(widget.date)))
-            .value
-            ?.lines
+        ledger?.lines
             .where(
               (e) =>
                   e.planId != null &&
@@ -435,19 +439,23 @@ class _RecordEditorState extends ConsumerState<_RecordEditor> {
                             ),
                             const SizedBox(height: 12),
                             DropdownButtonFormField<ExpensePayer>(
-                              initialValue: payer,
+                              initialValue: selfOnly
+                                  ? ExpensePayer.self
+                                  : payer,
+                              key: ValueKey((selfOnly, line?.actual?.id)),
                               isExpanded: true,
                               decoration: const InputDecoration(
                                 labelText: 'ผู้ชำระ',
                               ),
                               items: [
                                 for (final p in ExpensePayer.values)
-                                  DropdownMenuItem(
-                                    value: p,
-                                    child: Text(p.label),
-                                  ),
+                                  if (!selfOnly || p == ExpensePayer.self)
+                                    DropdownMenuItem(
+                                      value: p,
+                                      child: Text(p.label),
+                                    ),
                               ],
-                              onChanged: saving
+                              onChanged: saving || selfOnly
                                   ? null
                                   : (p) {
                                       if (p != null) setState(() => payer = p);
@@ -519,7 +527,9 @@ class _RecordEditorState extends ConsumerState<_RecordEditor> {
                                 _name.text.trim().isEmpty ||
                                 _category.text.trim().isEmpty
                             ? null
-                            : _save,
+                            : () => _save(
+                                outside && selfOnly ? ExpensePayer.self : payer,
+                              ),
                         icon: const Icon(Icons.check),
                         label: Text(
                           amount == null

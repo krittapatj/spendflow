@@ -13,6 +13,7 @@ import 'package:spendflow/features/monthly_plan/domain/entities/monthly_plan_exc
 import 'package:spendflow/features/monthly_plan/presentation/providers/monthly_plan_providers.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/monthly_plan/presentation/widgets/monthly_plan_month_picker.dart';
+import 'package:spendflow/features/reports/presentation/report_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/features/settings/presentation/providers/settings_preferences_provider.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
@@ -214,6 +215,7 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
         await service.update(id, draft);
       }
       if (!mounted) return;
+      ref.invalidate(reportProvider);
       if (id == null) {
         ref.read(selectedMonthProvider.notifier).selectMonth(_month);
       }
@@ -261,7 +263,9 @@ class _MonthlyPlanEditorState extends ConsumerState<_MonthlyPlanEditor> {
     setState(() => _busy = true);
     try {
       await ref.read(monthlyPlanServiceProvider).delete(plan.id);
-      if (mounted) context.pop();
+      if (!mounted) return;
+      ref.invalidate(reportProvider);
+      context.pop();
     } on AppException catch (error) {
       if (mounted) _showMessage(error.message);
     } catch (_) {

@@ -12,6 +12,8 @@ import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
 
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
+import 'package:spendflow/features/reports/presentation/report_provider.dart';
+import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 
 import '../../../helpers/fake_app_clock.dart';
 
@@ -71,10 +73,22 @@ void main() {
 
       try {
         await openMonthlyPlans(tester);
+        final month = YearMonth(year: 2027, month: 1);
+        final report = reportProvider((
+          start: month.firstDay,
+          end: month.lastDay,
+        ));
+        final subscription = container.listen(report, (_, _) {});
+        await tester.pumpAndSettle();
+        expect(subscription.read().requireValue!.incomeByMonth, isEmpty);
         expect(find.text('ธันวาคม 2569'), findsOneWidget);
         await tapKey(tester, 'create_monthly_plan');
 
+        // Copy is opt-in even when a previous month exists.
+        expect(fieldText(tester, 'monthly_plan_payer'), 'แม่');
+        expect(find.byTooltip('ยกเลิกการคัดลอกแผนประจำ'), findsNothing);
         await tapKey(tester, 'copy_previous_month');
+        expect(find.byTooltip('ยกเลิกการคัดลอกแผนประจำ'), findsOneWidget);
         expect(fieldText(tester, 'monthly_plan_payer'), 'พี่สาว');
         expect(fieldText(tester, 'monthly_plan_notes'), isEmpty);
 
@@ -89,6 +103,10 @@ void main() {
         expect(target.familyMode, 'transfer');
         expect(target.familyPayerName, 'คุณน้า');
         expect(target.notes, 'แผนมกราคม');
+        expect(
+          subscription.read().requireValue!.incomeByMonth.keys,
+          contains(month),
+        );
 
         await tapKey(tester, 'edit_monthly_plan_${target.id}');
         expect(fieldText(tester, 'monthly_plan_payer'), 'คุณน้า');
@@ -117,6 +135,8 @@ void main() {
             .select(database.monthlyPlans)
             .getSingle();
         expect(previous.id, previousId);
+        expect(subscription.read().requireValue!.incomeByMonth, isEmpty);
+        subscription.close();
         expect(previous.familyPayerName, 'พี่สาว');
         expect(previous.notes, 'หมายเหตุของเดือนธันวาคม');
       } finally {

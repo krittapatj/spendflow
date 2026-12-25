@@ -20,7 +20,7 @@ final class MonthlyPlanService {
       return null;
     }
 
-    final source = await _repository.findByMonth(target.previousMonth);
+    final source = await _repository.findCopySource(target.previousMonth);
     return source == null
         ? null
         : MonthlyPlanDraft.copySettings(source: source, target: target);
