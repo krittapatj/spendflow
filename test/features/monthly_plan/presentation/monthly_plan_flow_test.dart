@@ -11,6 +11,8 @@ import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
 
+import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
+
 import '../../../helpers/fake_app_clock.dart';
 
 void main() {
@@ -204,6 +206,14 @@ void main() {
         expect(find.text('กุมภาพันธ์ 2571'), findsOneWidget);
         final plan = await database.select(database.monthlyPlans).getSingle();
         expect((plan.year, plan.month), (2028, 2));
+        expect(container.read(selectedMonthProvider).year, 2028);
+        container.read(selectedMonthProvider.notifier).goToCurrentMonth();
+        await tapKey(tester, 'open_monthly_plan_${plan.id}');
+        expect(find.text('กุมภาพันธ์ 2571'), findsOneWidget);
+        expect(
+          find.byKey(const Key('dashboard_free_spending')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       } finally {
         await unmountApp(tester);

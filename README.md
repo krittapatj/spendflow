@@ -15,7 +15,7 @@ daily expenses, budgets, and family settlements.
 | Application Type | Personal Expense Planner |
 | Platform | Android |
 | Target Version | 1.0.0 |
-| Current Stage | Phase 7 verification complete |
+| Current Stage | Phase 8 user acceptance pending |
 | Language | Thai |
 | Connectivity | Offline-first |
 
@@ -24,8 +24,8 @@ daily expenses, budgets, and family settlements.
 The application foundation has been completed
 and verified.
 
-Phase 7 implementation is complete on the feature branches.
-See the [Phase 7 verification report](docs/phase-07/verification.md) for test results and remaining manual checks.
+Phase 7 has been merged into main.
+See the [Phase 8 verification report](docs/phase-08/final_verification.md) and [UAT checklist](docs/phase-08/uat_checklist.md).
 
 ### Application Foundation
 
@@ -323,8 +323,8 @@ Store backup files in a private location.
 | 4 | System Design | Completed |
 | 5 | UI/UX Design | Completed |
 | 6 | Development Environment and Foundation | Completed |
-| 7 | Flutter Application Development | Verified on feature branches |
-| 8 | Testing and Debugging | Planned |
+| 7 | Flutter Application Development | Completed |
+| 8 | Testing and Debugging | Automated checks passed, UAT pending |
 | 9 | Build APK and Release | Planned |
 
 ## Git Workflow

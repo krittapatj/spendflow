@@ -98,5 +98,21 @@ void main() {
     expect(recorded.payments.single.monthlyPlanId, id);
     expect(recorded.payments.single.date, '2027-03-03');
     expect(await family.load(month.nextMonth), isNull);
+    // BR-07-11. Correct a previously paid expense without losing the transfer.
+    final line = (await tracking.load(month)).lines
+        .singleWhere((e) => e.date.day == 2);
+    await tracking.save(
+      date: line.date,
+      recordId: line.actual!.id,
+      amount: Money.fromBaht(20),
+      name: line.name,
+      category: line.category,
+      payer: line.payer,
+      notes: 'แก้ยอดจริง',
+    );
+    final corrected = (await family.load(month))!;
+    expect(corrected.remaining.satang, 0);
+    expect(corrected.excess, Money.fromBaht(50));
+    expect(corrected.payments.single.id, recorded.payments.single.id);
   });
 }

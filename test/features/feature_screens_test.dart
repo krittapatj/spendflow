@@ -12,6 +12,7 @@ import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/router/router_provider.dart';
 
 import 'package:spendflow/core/clock/clock_provider.dart';
+import 'package:spendflow/core/utils/date_utils.dart';
 
 import 'package:spendflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:spendflow/features/calendar/presentation/screens/calendar_screen.dart';
@@ -32,11 +33,15 @@ import '../helpers/fake_database_status.dart';
 void main() {
   late ProviderContainer container;
 
+  var sundayFirst = false;
   setUp(() {
+    sundayFirst = false;
     container = ProviderContainer(
       overrides: [
         appPreferencesProvider.overrideWith(
-          (ref) => Stream.value(AppPreferences.defaults),
+          (ref) => Stream.value(
+            AppPreferences(defaultPayer: "แม่", weekStartsSunday: sundayFirst),
+          ),
         ),
         reportProvider.overrideWith((ref, range) async => null),
         expenseLedgerProvider.overrideWith(
@@ -72,6 +77,43 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  for (final size in [
+    const Size(320, 568),
+    const Size(390, 844),
+    const Size(800, 1280),
+  ]) {
+    testWidgets('main routes fit $size with enlarged text', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester, AppRoutes.dashboard);
+      for (final route in AppRoutes.mainRoutes) {
+        container.read(routerProvider).go(route);
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+  for (final sunday in [true, false]) {
+    testWidgets('Weekly report follows Sunday first = $sunday', (tester) async {
+      sundayFirst = sunday;
+      await pumpApp(tester, AppRoutes.reports);
+      await tester.tap(find.text('เดือน').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('สัปดาห์').last);
+      await tester.pumpAndSettle();
+      final start = DateTime(2026, 11, sunday ? 29 : 30);
+      final end = DateTime(2026, 12, sunday ? 5 : 6);
+      expect(
+        find.text(
+          '${AppDateUtils.formatThaiDate(start)} – ${AppDateUtils.formatThaiDate(end)}',
+        ),
+        findsOneWidget,
+      );
+    });
+  }
   group('Feature Screens', () {
     // Test 1
     testWidgets('Dashboard displays its feature screen', (tester) async {
@@ -106,7 +148,7 @@ void main() {
     });
 
     // Test 3
-    testWidgets('Expenses displays month selector and empty state', (
+    testWidgets('Expenses displays actions without false status messages', (
       tester,
     ) async {
       await pumpApp(tester, AppRoutes.expenses);
@@ -115,7 +157,10 @@ void main() {
 
       expect(find.byType(MonthSelector), findsOneWidget);
 
-      expect(find.text('ยังไม่มีรายการค่าใช้จ่าย'), findsOneWidget);
+      expect(find.text('ยังไม่มีรายการค่าใช้จ่าย'), findsNothing);
+      expect(find.text('อยู่ระหว่างการพัฒนา'), findsNothing);
+      expect(find.byKey(const Key('open_daily_expenses')), findsOneWidget);
+      expect(find.byKey(const Key('open_expense_plans')), findsOneWidget);
     });
 
     // Test 4

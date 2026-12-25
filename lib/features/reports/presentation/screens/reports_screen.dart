@@ -10,6 +10,7 @@ import 'package:spendflow/features/expense/presentation/screens/expense_plan_edi
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/reports/data/report_repository.dart';
 import 'package:spendflow/features/reports/presentation/report_provider.dart';
+import 'package:spendflow/features/settings/presentation/providers/settings_preferences_provider.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
@@ -66,10 +67,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final notifier = ref.read(selectedMonthProvider.notifier);
     final today = ref.watch(appClockProvider).today();
     final day = month.contains(today) ? today : month.firstDay;
+    final sundayFirst =
+        ref.watch(appPreferencesProvider).value?.weekStartsSunday ?? false;
+    final firstWeekday = sundayFirst ? DateTime.sunday : DateTime.monday;
     final weekStart = DateTime(
       day.year,
       day.month,
-      day.day - day.weekday + DateTime.monday,
+      day.day - (day.weekday - firstWeekday) % 7,
     );
     final weekEnd = DateTime(
       weekStart.year,

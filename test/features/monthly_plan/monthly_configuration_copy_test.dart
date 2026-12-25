@@ -16,6 +16,56 @@ import '../../helpers/fake_app_clock.dart';
 
 void main() {
   test(
+    'February full-month budget covers March while partial ranges retain dates',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final clock = FakeAppClock(DateTime(2024, 3, 1));
+      final service = MonthlyPlanService(
+        DriftMonthlyPlanRepository(db.monthlyPlanDao, clock),
+      );
+      final plans = ExpensePlanRepository(db, CalendarRepository(db));
+      final feb = YearMonth(year: 2024, month: 2);
+      final source = await db
+          .into(db.monthlyPlans)
+          .insert(MonthlyPlansCompanion.insert(year: 2024, month: 2));
+      for (final start in [1, 2]) {
+        await plans.save(
+          monthlyPlanId: source,
+          name: 'Plan $start',
+          category: 'Food',
+          version: ExpensePlanVersion(
+            effectiveFrom: feb.firstDay,
+            rule: ExpenseRule(
+              kind: ExpenseKind.budget,
+              startsOn: DateTime(2024, 2, start),
+              endsOn: feb.lastDay,
+              defaultTerms: (
+                payer: ExpensePayer.self,
+                amount: Money.fromBaht(100),
+              ),
+            ),
+          ),
+        );
+      }
+      await service.create(
+        (await service.copyPreviousSettings(feb.nextMonth))!,
+      );
+      final entries = (await plans.load(feb.nextMonth)).entries;
+      expect(
+        {for (final e in entries) e.plan.name: e.occurrences.length},
+        {'Plan 1': 31, 'Plan 2': 28},
+      );
+      expect(
+        (await plans.load(feb)).entries
+            .firstWhere((e) => e.plan.name == 'Plan 1')
+            .occurrences
+            .length,
+        29,
+      );
+    },
+  );
+  test(
     'copying a month keeps recurring configuration but never copies actuals',
     () async {
       final database = AppDatabase.forTesting(NativeDatabase.memory());
