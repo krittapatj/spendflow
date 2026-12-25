@@ -10,6 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:spendflow/app/app.dart';
+import 'package:spendflow/app/launch_splash.dart';
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/app/router/router_provider.dart';
 import 'package:spendflow/core/clock/clock_provider.dart';
@@ -53,10 +54,15 @@ void main() {
                 FakeAppClock(DateTime(2027, 2, 12)),
               ),
             ],
-            child: const SpendFlowApp(),
+            child: const LaunchSplash(child: SpendFlowApp()),
           ),
         );
+        final icon = find.image(
+          const AssetImage('assets/icons/morning_river.png'),
+        );
+        expect(icon, findsOneWidget);
         await tester.pumpAndSettle();
+        expect(icon, findsNothing);
 
         Future<void> tap(Finder finder) async {
           await tester.ensureVisible(finder);

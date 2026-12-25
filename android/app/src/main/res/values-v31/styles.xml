@@ -1,0 +1,6 @@
+<resources>
+    <style name="LaunchTheme" parent="RiverLaunch">
+        <item name="android:windowSplashScreenBackground">@color/river_sky</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/river_start</item>
+    </style>
+</resources>

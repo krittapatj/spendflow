@@ -1,0 +1,6 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/river_sky" />
+    <item>
+        <bitmap android:gravity="center" android:src="@drawable/river_legacy" />
+    </item>
+</layer-list>
