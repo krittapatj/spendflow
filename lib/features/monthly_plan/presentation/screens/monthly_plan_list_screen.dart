@@ -1,11 +1,10 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:spendflow/app/router/app_routes.dart';
-import 'package:spendflow/core/errors/app_exception.dart';
-import 'package:spendflow/core/utils/date_utils.dart';
-import 'package:spendflow/features/monthly_plan/domain/entities/monthly_plan.dart';
+
 import 'package:spendflow/features/monthly_plan/presentation/providers/monthly_plan_providers.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/monthly_plan/presentation/widgets/monthly_plan_card.dart';
@@ -13,58 +12,10 @@ import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
 import 'package:spendflow/shared/widgets/loading_indicator.dart';
 
-class MonthlyPlanListScreen extends ConsumerStatefulWidget {
+class MonthlyPlanListScreen extends ConsumerWidget {
   const MonthlyPlanListScreen({super.key});
-
   @override
-  ConsumerState<MonthlyPlanListScreen> createState() =>
-      _MonthlyPlanListScreenState();
-}
-
-class _MonthlyPlanListScreenState extends ConsumerState<MonthlyPlanListScreen> {
-  int? _deletingId;
-
-  Future<void> _confirmDelete(MonthlyPlan plan) async {
-    final month = AppDateUtils.formatThaiMonth(plan.yearMonth);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('ลบแผนรายเดือน'),
-        content: Text('ต้องการลบแผนเดือน $month หรือไม่'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('ยกเลิก'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('ลบแผน'),
-          ),
-        ],
-      ),
-    );
-
-    if (!mounted || confirmed != true || _deletingId != null) return;
-    setState(() => _deletingId = plan.id);
-    try {
-      await ref.read(monthlyPlanServiceProvider).delete(plan.id);
-      if (mounted) _showMessage('ลบแผนเดือน $month แล้ว');
-    } on AppException catch (error) {
-      if (mounted) _showMessage(error.message);
-    } catch (_) {
-      if (mounted) _showMessage('ลบแผนรายเดือนไม่สำเร็จ กรุณาลองอีกครั้ง');
-    } finally {
-      if (mounted) setState(() => _deletingId = null);
-    }
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final plans = ref.watch(monthlyPlansProvider);
     return Scaffold(
       appBar: AppBar(
@@ -77,7 +28,7 @@ class _MonthlyPlanListScreenState extends ConsumerState<MonthlyPlanListScreen> {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
+            constraints: const BoxConstraints(maxWidth: 960),
             child: Column(
               children: [
                 Expanded(
@@ -100,32 +51,60 @@ class _MonthlyPlanListScreenState extends ConsumerState<MonthlyPlanListScreen> {
                         );
                       }
 
-                      return ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        itemCount: plans.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                              child: Text('แผนทั้งหมด ${plans.length} รายการ'),
-                            );
-                          }
+                      Widget item(int index) {
+                        final plan = plans[index];
+                        return MonthlyPlanCard(
+                          plan: plan,
+                          onOpen: () {
+                            ref
+                                .read(selectedMonthProvider.notifier)
+                                .selectMonth(plan.yearMonth);
+                            context.go(AppRoutes.dashboard);
+                          },
+                          onEdit: () => context.push(
+                            AppRoutes.monthlyPlanEditLocation(plan.id),
+                          ),
+                        );
+                      }
 
-                          final plan = plans[index - 1];
-                          return MonthlyPlanCard(
-                            plan: plan,
-                            onOpen: () {
-                              ref
-                                  .read(selectedMonthProvider.notifier)
-                                  .selectMonth(plan.yearMonth);
-                              context.go(AppRoutes.dashboard);
+                      return LayoutBuilder(
+                        builder: (context, c) {
+                          final wide = flowWide(context, c.maxWidth - 32);
+                          return ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                            itemCount:
+                                (wide
+                                    ? (plans.length + 1) ~/ 2
+                                    : plans.length) +
+                                1,
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                return Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    4,
+                                    0,
+                                    4,
+                                    8,
+                                  ),
+                                  child: Text(
+                                    'แผนทั้งหมด ${plans.length} รายการ',
+                                  ),
+                                );
+                              }
+
+                              final i = (index - 1) * (wide ? 2 : 1);
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: wide
+                                    ? FlowColumns(
+                                        item(i),
+                                        i + 1 < plans.length
+                                            ? item(i + 1)
+                                            : const SizedBox.shrink(),
+                                      )
+                                    : item(i),
+                              );
                             },
-                            onEdit: () => context.push(
-                              AppRoutes.monthlyPlanEditLocation(plan.id),
-                            ),
-                            onDelete: _deletingId == null
-                                ? () => _confirmDelete(plan)
-                                : null,
                           );
                         },
                       );

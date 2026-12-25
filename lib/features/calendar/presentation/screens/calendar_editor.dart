@@ -1,3 +1,4 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -146,6 +147,8 @@ class _CalendarEditorState extends ConsumerState<CalendarEditor> {
       ),
   ];
 
+  bool _weekly = false;
+  int? _type;
   Widget _settings(CalendarMonth calendar, int planId) {
     final activeTypes = calendar.dayTypes
         .where((type) => type.isActive)
@@ -159,77 +162,103 @@ class _CalendarEditorState extends ConsumerState<CalendarEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('เลือกวันที่ต้องการแก้ไข (${_days.length} วัน)'),
-        if (status != null) Text('ประเภทปัจจุบัน: ${status.name}'),
         Wrap(
-          spacing: 4,
+          spacing: 8,
           children: [
-            for (var day = 1; day <= widget.month.daysInMonth; day++)
-              FilterChip(
-                label: Text('$day'),
-                selected: _days.contains(day),
+            for (final weekly in [false, true])
+              ChoiceChip(
+                label: Text(weekly ? 'ทั้งสัปดาห์' : 'เลือกวันที่'),
+                selected: _weekly == weekly,
                 onSelected: _busy
                     ? null
-                    : (selected) {
-                        setState(() {
-                          if (selected) {
-                            _days.add(day);
-                          } else {
-                            _days.remove(day);
-                          }
-                        });
-                      },
+                    : (_) => setState(() => _weekly = weekly),
               ),
           ],
         ),
-        TextButton(
-          onPressed: _busy ? null : _selectRange,
-          child: const Text('เลือกช่วงวัน'),
-        ),
-        DropdownButton<int>(
-          isExpanded: true,
-          hint: const Text('กำหนดประเภทให้วันที่เลือก'),
-          items: _items(activeTypes),
-          onChanged: _busy || _days.isEmpty
-              ? null
-              : (id) {
-                  if (id != null) {
-                    _save(
-                      (repository) => repository.setDates(
-                        planId: planId,
-                        month: widget.month,
-                        days: Set.of(_days),
-                        typeId: id,
+        flowGap,
+        if (!_weekly)
+          FlowColumns(
+            FlowPanel('เลือกวันที่', [
+              Text('เลือกวันที่ต้องการแก้ไข (${_days.length} วัน)'),
+              if (status != null) Text('ประเภทปัจจุบัน: ${status.name}'),
+              Wrap(
+                spacing: 4,
+                children: [
+                  for (var day = 1; day <= widget.month.daysInMonth; day++)
+                    FilterChip(
+                      label: Text('$day'),
+                      selected: _days.contains(day),
+                      onSelected: _busy
+                          ? null
+                          : (selected) {
+                              setState(() {
+                                if (selected) {
+                                  _days.add(day);
+                                } else {
+                                  _days.remove(day);
+                                }
+                              });
+                            },
+                    ),
+                ],
+              ),
+            ]),
+            FlowPanel('กำหนดประเภทวัน', [
+              TextButton(
+                onPressed: _busy ? null : _selectRange,
+                child: const Text('เลือกช่วงวัน'),
+              ),
+              DropdownButton<int>(
+                isExpanded: true,
+                itemHeight: null,
+                value: activeTypes.any((type) => type.id == _type)
+                    ? _type
+                    : null,
+                hint: const Text('เลือกประเภทวัน'),
+                items: _items(activeTypes),
+                onChanged: _busy ? null : (id) => setState(() => _type = id),
+              ),
+              FilledButton(
+                onPressed:
+                    _busy ||
+                        _days.isEmpty ||
+                        !activeTypes.any((type) => type.id == _type)
+                    ? null
+                    : () => _save(
+                        (repository) => repository.setDates(
+                          planId: planId,
+                          month: widget.month,
+                          days: Set.of(_days),
+                          typeId: _type,
+                        ),
                       ),
-                    );
-                  }
-                },
-        ),
-        TextButton(
-          onPressed: _busy || _days.isEmpty
-              ? null
-              : () => _save(
-                  (repository) => repository.setDates(
-                    planId: planId,
-                    month: widget.month,
-                    days: Set.of(_days),
-                    typeId: null,
-                  ),
-                ),
-          child: const Text('คืนค่าตามรูปแบบสัปดาห์'),
-        ),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: const Text('รูปแบบวันประจำสัปดาห์'),
-          children: [
+                child: Text('บันทึก ${_days.length} วัน'),
+              ),
+              TextButton(
+                onPressed: _busy || _days.isEmpty
+                    ? null
+                    : () => _save(
+                        (repository) => repository.setDates(
+                          planId: planId,
+                          month: widget.month,
+                          days: Set.of(_days),
+                          typeId: null,
+                        ),
+                      ),
+                child: const Text('คืนค่าตามรูปแบบสัปดาห์'),
+              ),
+            ]),
+          )
+        else
+          FlowPanel('รูปแบบวันประจำสัปดาห์', [
+            const Text('บันทึกทันทีเมื่อเลือกประเภทวัน'),
             for (
               var weekday = DateTime.monday;
               weekday <= DateTime.sunday;
               weekday++
             )
               _weekdayPicker(calendar, planId, weekday),
-          ],
-        ),
+          ]),
         TextButton(
           onPressed: _busy ? null : _addType,
           child: const Text('เพิ่มประเภทวัน'),
@@ -265,11 +294,10 @@ class _CalendarEditorState extends ConsumerState<CalendarEditor> {
   @override
   Widget build(BuildContext context) {
     final calendar = ref.watch(calendarMonthProvider(widget.month));
-    return AlertDialog(
-      scrollable: true,
+    return FlowEditor(
       title: Text(AppDateUtils.formatThaiMonth(widget.month)),
       content: SizedBox(
-        width: 460,
+        width: double.infinity,
         child: calendar.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stack) => TextButton(

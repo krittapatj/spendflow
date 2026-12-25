@@ -1,10 +1,10 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/features/expense/presentation/screens/record_editor.dart';
-import 'package:spendflow/features/monthly_plan/presentation/widgets/monthly_plan_month_picker.dart';
 import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/constants/app_constants.dart';
 import 'package:spendflow/core/utils/date_utils.dart';
@@ -17,7 +17,7 @@ import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 import 'package:spendflow/shared/widgets/empty_state.dart';
 import 'package:spendflow/shared/widgets/error_state.dart';
 import 'package:spendflow/shared/widgets/loading_indicator.dart';
-import 'package:spendflow/shared/widgets/month_selector.dart';
+import 'package:spendflow/features/monthly_plan/presentation/widgets/plan_month_selector.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -25,7 +25,6 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(selectedMonthProvider);
-    final notifier = ref.read(selectedMonthProvider.notifier);
     final overview = ref.watch(dashboardOverviewProvider(month));
     final today = ref.watch(appClockProvider).today();
 
@@ -56,19 +55,7 @@ class DashboardScreen extends ConsumerWidget {
         month.contains(today) ? 'บันทึกรายจ่ายวันนี้' : 'บันทึกรายจ่าย',
       ),
     );
-    final selector = MonthSelector(
-      selectedMonth: month,
-      onPrevious: notifier.previousMonth,
-      onNext: notifier.nextMonth,
-      onCurrentMonth: notifier.goToCurrentMonth,
-      onPick: () async {
-        final next = await showDialog<YearMonth>(
-          context: context,
-          builder: (_) => MonthlyPlanMonthPicker(initialMonth: month),
-        );
-        if (context.mounted && next != null) notifier.selectMonth(next);
-      },
-    );
+    const selector = PlanMonthSelector();
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 14,
@@ -344,7 +331,10 @@ class DashboardScreen extends ConsumerWidget {
           borderRadius: BorderRadius.circular(20),
           child: Stack(
             children: [
-              Positioned.fill(child: CustomPaint(painter: const _River())),
+              Positioned.fill(
+                child: CustomPaint(painter: const RiverPainter()),
+              ),
+
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   wide ? 26 : 16,
@@ -456,62 +446,4 @@ class DashboardScreen extends ConsumerWidget {
       ],
     ),
   );
-}
-
-class _River extends CustomPainter {
-  const _River();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = (size.width * .5 / 200).clamp(0.0, size.height / 150);
-    canvas.translate(size.width - 200 * scale, size.height - 150 * scale);
-    canvas.scale(scale);
-    final paint = Paint();
-    canvas.drawCircle(
-      const Offset(145, 62),
-      36,
-      paint..color = const Color(0xffffd486),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, 150)
-        ..quadraticBezierTo(64, 118, 105, 77)
-        ..quadraticBezierTo(149, 36, 200, 50)
-        ..lineTo(200, 150)
-        ..close(),
-      paint..color = const Color(0xff52bf9c),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, 150)
-        ..quadraticBezierTo(40, 60, 120, 100)
-        ..quadraticBezierTo(160, 110, 200, 72)
-        ..lineTo(200, 150)
-        ..close(),
-      paint..color = const Color(0xff219481),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, 150)
-        ..quadraticBezierTo(52, 109, 138, 104)
-        ..quadraticBezierTo(173, 99, 200, 77)
-        ..lineTo(200, 150)
-        ..close(),
-      paint..color = const Color(0xff0b615c),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(25, 150)
-        ..quadraticBezierTo(51, 129, 95, 124)
-        ..quadraticBezierTo(133, 119, 108, 115)
-        ..quadraticBezierTo(76, 107, 151, 101)
-        ..quadraticBezierTo(99, 110, 131, 113)
-        ..quadraticBezierTo(158, 119, 126, 126)
-        ..quadraticBezierTo(74, 140, 65, 150)
-        ..close(),
-      paint..color = const Color(0xffa1e3cf),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_River oldDelegate) => false;
 }

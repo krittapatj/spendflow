@@ -1,71 +1,125 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendflow/features/settings/presentation/providers/database_status_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:spendflow/app/router/app_routes.dart';
 
 import 'package:spendflow/features/settings/presentation/widgets/database_status_card.dart';
-import 'package:spendflow/shared/widgets/empty_state.dart';
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final health = ref
+        .watch(databaseStatusProvider)
+        .when(
+          data: (d) => d.isHealthy && d.foreignKeysEnabled
+              ? 'พร้อมใช้งาน'
+              : 'ตรวจพบปัญหา',
+          error: (_, _) => 'ตรวจสอบไม่สำเร็จ',
+          loading: () => 'กำลังตรวจสอบ',
+        );
+    void manage(String section) =>
+        context.push('${AppRoutes.categories}?section=$section');
 
     return Scaffold(
       appBar: AppBar(title: const Text('ตั้งค่า')),
       body: SafeArea(
         top: false,
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const EmptyState(
-              title: 'การตั้งค่า SpendFlow',
-              description:
-                  'จัดการหมวดหมู่ การสำรองข้อมูล '
-                  'และการตั้งค่าทั่วไปของแอป',
-              icon: Icons.settings_outlined,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: ListView(
+              padding: const EdgeInsets.all(14),
+              children: [
+                FlowColumns(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FlowPanel('การตั้งค่า SpendFlow', [
+                        FlowLink(
+                          Icons.tune,
+                          'ค่าตั้งต้น',
+                          'ผู้สนับสนุนและวันเริ่มสัปดาห์',
+                          () => manage('defaults'),
+                        ),
+                        FlowLink(
+                          Icons.folder_outlined,
+                          'จัดการแผนรายเดือน',
+                          'เลือก สร้าง หรือแก้ไข',
+                          () => context.push(AppRoutes.monthlyPlans),
+                        ),
+                      ]),
+                      flowGap,
+                      FlowPanel('จัดกลุ่ม', [
+                        FlowLink(
+                          Icons.restaurant_outlined,
+                          'หมวดหมู่รายจ่าย',
+                          'จัดการหมวดหมู่',
+                          () => manage('categories'),
+                          warm: true,
+                        ),
+                        FlowLink(
+                          Icons.calendar_month_outlined,
+                          'ประเภทวัน',
+                          'วันทำงานและวันหยุด',
+                          () => manage('days'),
+                        ),
+                      ]),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FlowPanel('ข้อมูลของฉัน', [
+                        FlowLink(
+                          Icons.backup_outlined,
+                          'สำรองและกู้คืนข้อมูล',
+                          'จัดการไฟล์สำรองในเครื่อง',
+                          () => context.push(AppRoutes.backupRestore),
+                        ),
+                        FlowLink(
+                          Icons.storage_rounded,
+                          'ฐานข้อมูลในเครื่อง',
+                          health,
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => Scaffold(
+                                appBar: AppBar(
+                                  title: const Text('ฐานข้อมูลในเครื่อง'),
+                                ),
+                                body: SafeArea(
+                                  child: Center(
+                                    child: SingleChildScrollView(
+                                      padding: EdgeInsets.all(16),
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: 560,
+                                        ),
+                                        child: DatabaseStatusCard(),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ]),
+                      flowGap,
+                      const FlowPanel('เกี่ยวกับแอป', [
+                        Text('SpendFlow'),
+                        Text('จัดเก็บข้อมูลในอุปกรณ์นี้'),
+                      ]),
+                    ],
+                  ),
+                ),
+              ],
             ),
-
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.tune),
-                title: const Text('ค่าตั้งต้นและหมวดหมู่'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.categories),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.calendar_month_outlined),
-                title: const Text('จัดการแผนรายเดือน'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.monthlyPlans),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.backup_outlined),
-                title: const Text('สำรองและกู้คืนข้อมูล'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.backupRestore),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text('ฐานข้อมูลในเครื่อง', style: theme.textTheme.titleMedium),
-
-            const SizedBox(height: 12),
-
-            const DatabaseStatusCard(),
-
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );

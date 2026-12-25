@@ -1,3 +1,4 @@
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,9 +87,15 @@ class SettingsManagementScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(appPreferencesProvider);
     final catalog = ref.watch(settingsCatalogProvider);
+    final section = GoRouterState.of(context).uri.queryParameters['section'];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ค่าตั้งต้นและหมวดหมู่'),
+        title: Text(switch (section) {
+          'defaults' => 'ค่าตั้งต้น',
+          'categories' => 'หมวดหมู่รายจ่าย',
+          'days' => 'ประเภทวัน',
+          _ => 'ค่าตั้งต้นและหมวดหมู่',
+        }),
         leading: context.canPop()
             ? null
             : BackButton(onPressed: () => context.go(AppRoutes.settings)),
@@ -102,89 +109,91 @@ class SettingsManagementScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                preferences.when(
-                  loading: () => const LoadingIndicator(),
-                  error: (_, _) => ErrorState(
-                    message: 'โหลดค่าตั้งต้นไม่สำเร็จ',
-                    onRetry: () => ref.invalidate(appPreferencesProvider),
-                  ),
-                  data: (values) => Card(
-                    child: ListTile(
-                      title: const Text('ค่าตั้งต้นของแผนและปฏิทิน'),
-                      subtitle: Text(
-                        'ผู้สนับสนุน: ${values.defaultPayer} · เริ่มสัปดาห์วัน${values.weekStartsSunday ? 'อาทิตย์' : 'จันทร์'}',
-                      ),
-                      trailing: const Icon(Icons.edit_outlined),
-                      onTap: () => showDialog<void>(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (_) => _SettingsEditor(
-                          title: 'แก้ไขค่าตั้งต้น',
-                          fieldLabel: 'ชื่อผู้สนับสนุนในแผนใหม่',
-                          name: values.defaultPayer,
-                          switchLabel: 'เริ่มสัปดาห์วันอาทิตย์',
-                          flag: values.weekStartsSunday,
-                          onSave: (name, sunday, _) => ref
-                              .read(settingsRepositoryProvider)
-                              .savePreferences(
-                                payer: name,
-                                startsOnSunday: sunday,
-                              ),
-                        ),
-                      ),
+                if (section != 'categories' && section != 'days')
+                  preferences.when(
+                    loading: () => const LoadingIndicator(),
+                    error: (_, _) => ErrorState(
+                      message: 'โหลดค่าตั้งต้นไม่สำเร็จ',
+                      onRetry: () => ref.invalidate(appPreferencesProvider),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...catalog.when(
-                  loading: () => const [LoadingIndicator()],
-                  error: (_, _) => [
-                    ErrorState(
-                      message: 'โหลดหมวดหมู่และประเภทวันไม่สำเร็จ',
-                      onRetry: () => ref.invalidate(settingsCatalogProvider),
-                    ),
-                  ],
-                  data: (data) => [
-                    Text(
-                      'หมวดหมู่รายจ่าย',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    TextButton.icon(
-                      onPressed: () => _category(context, ref),
-                      icon: const Icon(Icons.add),
-                      label: const Text('เพิ่มหมวดหมู่'),
-                    ),
-                    for (final row in data.categories)
+                    data: (values) => FlowPanel('แผนรายเดือนใหม่', [
                       ListTile(
-                        title: Text(row.name),
-                        trailing: const Icon(Icons.edit_outlined),
-                        onTap: () => _category(context, ref, entry: row),
-                      ),
-                    const Divider(),
-                    Text(
-                      'ประเภทวัน',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    TextButton.icon(
-                      onPressed: () => _dayType(context, ref),
-                      icon: const Icon(Icons.add),
-                      label: const Text('เพิ่มประเภทวัน'),
-                    ),
-                    for (final row in data.dayTypes)
-                      ListTile(
-                        title: Text(row.name),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('ค่าตั้งต้นของแผนและปฏิทิน'),
                         subtitle: Text(
-                          !row.isActive
-                              ? 'ปิดใช้งาน'
-                              : row.isWorkDay
-                              ? 'วันทำงาน'
-                              : 'วันไม่ทำงาน',
+                          'ผู้สนับสนุน: ${values.defaultPayer} · เริ่มสัปดาห์วัน${values.weekStartsSunday ? 'อาทิตย์' : 'จันทร์'}',
                         ),
                         trailing: const Icon(Icons.edit_outlined),
-                        onTap: () => _dayType(context, ref, entry: row),
+                        onTap: () => showDialog<void>(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (_) => _SettingsEditor(
+                            title: 'แก้ไขค่าตั้งต้น',
+                            fieldLabel: 'ชื่อผู้สนับสนุนในแผนใหม่',
+                            name: values.defaultPayer,
+                            switchLabel: 'เริ่มสัปดาห์วันอาทิตย์',
+                            flag: values.weekStartsSunday,
+                            onSave: (name, sunday, _) => ref
+                                .read(settingsRepositoryProvider)
+                                .savePreferences(
+                                  payer: name,
+                                  startsOnSunday: sunday,
+                                ),
+                          ),
+                        ),
                       ),
-                  ],
-                ),
+                      const Text('การเปลี่ยนชื่อผู้สนับสนุนไม่มีผลกับแผนเดิม'),
+                    ]),
+                  ),
+                const SizedBox(height: 12),
+                if (section != 'defaults')
+                  ...catalog.when(
+                    loading: () => const [LoadingIndicator()],
+                    error: (_, _) => [
+                      ErrorState(
+                        message: 'โหลดหมวดหมู่และประเภทวันไม่สำเร็จ',
+                        onRetry: () => ref.invalidate(settingsCatalogProvider),
+                      ),
+                    ],
+                    data: (data) => [
+                      if (section != 'days')
+                        FlowPanel('หมวดหมู่รายจ่าย', [
+                          TextButton.icon(
+                            onPressed: () => _category(context, ref),
+                            icon: const Icon(Icons.add),
+                            label: const Text('เพิ่มหมวดหมู่'),
+                          ),
+                          for (final row in data.categories)
+                            ListTile(
+                              title: Text(row.name),
+                              trailing: const Icon(Icons.edit_outlined),
+                              onTap: () => _category(context, ref, entry: row),
+                            ),
+                        ]),
+                      flowGap,
+                      if (section != 'categories')
+                        FlowPanel('ประเภทวัน', [
+                          TextButton.icon(
+                            onPressed: () => _dayType(context, ref),
+                            icon: const Icon(Icons.add),
+                            label: const Text('เพิ่มประเภทวัน'),
+                          ),
+                          for (final row in data.dayTypes)
+                            ListTile(
+                              title: Text(row.name),
+                              subtitle: Text(
+                                !row.isActive
+                                    ? 'ปิดใช้งาน'
+                                    : row.isWorkDay
+                                    ? 'วันทำงาน'
+                                    : 'วันไม่ทำงาน',
+                              ),
+                              trailing: const Icon(Icons.edit_outlined),
+                              onTap: () => _dayType(context, ref, entry: row),
+                            ),
+                        ]),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -249,47 +258,56 @@ class _SettingsEditorState extends State<_SettingsEditor> {
     final label = widget.switchLabel;
     return PopScope(
       canPop: !_saving,
-      child: AlertDialog(
+      child: FlowEditor(
         title: Text(widget.title),
-        scrollable: true,
-        content: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                enabled: !_saving,
-                initialValue: _name,
-                maxLength: 100,
-                decoration: InputDecoration(labelText: widget.fieldLabel),
-                onChanged: (value) => _name = value,
-              ),
-              if (label != null)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(label),
-                  value: _flag,
-                  onChanged: _saving
-                      ? null
-                      : (value) => setState(() => _flag = value),
-                ),
-              if (widget.showActive)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('เปิดใช้งาน'),
-                  value: _active,
-                  onChanged: _saving
-                      ? null
-                      : (value) => setState(() => _active = value),
-                ),
-              if (_error case final error?)
-                Text(
-                  error,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-            ],
+        content: FlowPanel('', [
+          TextFormField(
+            enabled: !_saving,
+            initialValue: _name,
+            maxLength: 100,
+            decoration: InputDecoration(labelText: widget.fieldLabel),
+            onChanged: (value) => _name = value,
           ),
-        ),
+          if (label == 'เริ่มสัปดาห์วันอาทิตย์') ...[
+            const Text('เริ่มสัปดาห์ด้วย'),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final sunday in [false, true])
+                  ChoiceChip(
+                    label: Text(sunday ? 'วันอาทิตย์' : 'วันจันทร์'),
+                    selected: _flag == sunday,
+                    onSelected: _saving
+                        ? null
+                        : (_) => setState(() => _flag = sunday),
+                  ),
+              ],
+            ),
+          ] else if (label != null)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(label),
+              value: _flag,
+              onChanged: _saving
+                  ? null
+                  : (value) => setState(() => _flag = value),
+            ),
+          if (widget.showActive)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('เปิดใช้งาน'),
+              value: _active,
+              onChanged: _saving
+                  ? null
+                  : (value) => setState(() => _active = value),
+            ),
+          if (_error case final error?)
+            Text(
+              error,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ]),
+
         actions: [
           TextButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(),

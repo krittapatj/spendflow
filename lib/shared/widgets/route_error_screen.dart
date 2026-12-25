@@ -70,6 +70,11 @@ class RouteErrorScreen extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
+                if (context.canPop())
+                  OutlinedButton(
+                    onPressed: () => context.pop(),
+                    child: const Text('ย้อนกลับ'),
+                  ),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(

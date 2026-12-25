@@ -429,6 +429,13 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('วันลา').last);
         await tester.pumpAndSettle();
+        final beforeSave = await CalendarRepository(database).load(month);
+        expect(beforeSave.typeFor(DateTime(2027, 2, 1))?.code, 'OFFICE');
+        final confirm = find.widgetWithText(FilledButton, 'บันทึก 1 วัน');
+        await tester.ensureVisible(confirm);
+        await tester.pumpAndSettle();
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
         expect(find.text('ประเภทปัจจุบัน: วันลา'), findsOneWidget);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

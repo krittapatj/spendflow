@@ -36,6 +36,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('วันลา').last);
     await tester.pumpAndSettle();
+    expect(await database.select(database.calendarDays).get(), isEmpty);
+    final save = find.widgetWithText(FilledButton, 'บันทึก 1 วัน');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
     expect(find.text('ประเภทปัจจุบัน: วันลา'), findsOneWidget);
     expect(
       (await database.select(database.calendarDays).getSingle()).date,
