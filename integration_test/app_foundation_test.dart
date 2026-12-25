@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,6 +110,47 @@ void main() {
       }
     },
   );
+
+  // Opt in when an operator can use Android DocumentsUI during the run.
+  if (const bool.fromEnvironment('TEST_DOCUMENT_PICKER')) {
+    testWidgets('Android document picker cancel, export, import and restore', (
+      tester,
+    ) async {
+      const files = MethodChannel('spendflow/backup_files');
+      final cache = await getTemporaryDirectory();
+      final dir = await cache.createTemp('sf_picker_');
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final backup = BackupRepository(db);
+        final file = File('${dir.path}/snapshot.sqlite');
+        final restored = File('${dir.path}/restore.sqlite');
+        final name =
+            'SF8-${DateTime.now().millisecondsSinceEpoch}.spendflow-backup';
+        await db.appSettingsDao.setValue('probe', name);
+        await backup.exportTo(file);
+        final input = {'path': restored.path};
+        debugPrint('Cancel the first import');
+        expect(await files.invokeMethod<bool>('import', input), isFalse);
+        expect(await restored.exists(), isFalse);
+        debugPrint('Save $name in Downloads');
+        expect(
+          await files.invokeMethod<bool>('export', {
+            'path': file.path,
+            'name': name,
+          }),
+          isTrue,
+        );
+        await db.appSettingsDao.setValue('probe', 'changed');
+        debugPrint('Select $name');
+        expect(await files.invokeMethod<bool>('import', input), isTrue);
+        await backup.restoreFrom(restored);
+        expect(await db.appSettingsDao.getValue('probe'), name);
+      } finally {
+        await db.close();
+        await dir.delete(recursive: true);
+      }
+    });
+  }
 
   testWidgets('SQLite backup restores a validated snapshot on Android', (
     tester,

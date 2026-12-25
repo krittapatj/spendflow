@@ -5,42 +5,78 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendflow/core/database/app_database.dart';
 
 void main() {
-  test('upgrades v6 and defaults existing income to ordinary income', () async {
-    final directory = await Directory.systemTemp.createTemp('spendflow_v6_');
-    addTearDown(() => directory.delete(recursive: true));
-    final file = File('${directory.path}${Platform.pathSeparator}v6.sqlite');
-    final previous = AppDatabase.forTesting(NativeDatabase(file));
-    try {
-      final planId = await previous
-          .into(previous.monthlyPlans)
-          .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
-      await previous
-          .into(previous.incomePlans)
-          .insert(
-            IncomePlansCompanion.insert(
-              monthlyPlanId: planId,
-              title: 'เงินเดือน',
-              kind: 'fixed',
-              amountSatang: 100000,
-            ),
+  for (final version in [4, 5, 6]) {
+    test(
+      'upgrades v$version and defaults existing income to ordinary income',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'spendflow_v${version}_',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final file = File(
+          '${directory.path}${Platform.pathSeparator}v$version.sqlite',
+        );
+        final previous = AppDatabase.forTesting(NativeDatabase(file));
+        try {
+          final planId = await previous
+              .into(previous.monthlyPlans)
+              .insert(MonthlyPlansCompanion.insert(year: 2027, month: 2));
+          await previous
+              .into(previous.incomePlans)
+              .insert(
+                IncomePlansCompanion.insert(
+                  monthlyPlanId: planId,
+                  title: 'เงินเดือน',
+                  kind: 'fixed',
+                  amountSatang: 100000,
+                ),
+              );
+          await previous.customStatement('DROP TABLE family_payments');
+          await previous.customStatement('DROP TABLE family_mode_changes');
+          await previous.customStatement(
+            'ALTER TABLE income_plans DROP COLUMN is_family_support',
           );
-      await previous.customStatement('DROP TABLE family_payments');
-      await previous.customStatement('DROP TABLE family_mode_changes');
-      await previous.customStatement(
-        'ALTER TABLE income_plans DROP COLUMN is_family_support',
-      );
-      await previous.customStatement('PRAGMA user_version = 6');
-    } finally {
-      await previous.close();
-    }
-    final database = AppDatabase.forTesting(NativeDatabase(file));
-    addTearDown(database.close);
-    expect(await database.getDatabaseVersion(), 7);
-    final row = await database.select(database.incomePlans).getSingle();
-    expect(row.amountSatang, 100000);
-    expect(row.isFamilySupport, isFalse);
-  });
-
+          if (version < 6) {
+            await previous.customStatement('DROP TABLE expense_records');
+          }
+          if (version == 4) {
+            for (final table in [
+              'expense_plan_rules',
+              'expense_plan_versions',
+              'expense_plans',
+              'expense_categories',
+            ]) {
+              await previous.customStatement('DROP TABLE $table');
+            }
+          } else {
+            await previous
+                .into(previous.expenseCategories)
+                .insert(ExpenseCategoriesCompanion.insert(name: 'เดินทาง'));
+          }
+          await previous.customStatement('PRAGMA user_version = $version');
+        } finally {
+          await previous.close();
+        }
+        final database = AppDatabase.forTesting(NativeDatabase(file));
+        addTearDown(database.close);
+        expect(await database.getDatabaseVersion(), 7);
+        final row = await database.select(database.incomePlans).getSingle();
+        expect(row.amountSatang, 100000);
+        expect(row.isFamilySupport, isFalse);
+        expect(await database.select(database.expenseRecords).get(), isEmpty);
+        expect(
+          (await database.select(database.expenseCategories).get()).map(
+            (e) => e.name,
+          ),
+          version == 4 ? <String>[] : ['เดินทาง'],
+        );
+        expect(
+          await database.customSelect('PRAGMA foreign_key_check').get(),
+          isEmpty,
+        );
+      },
+    );
+  }
   test('Upgrades v3 and preserves calendar settings and plans', () async {
     final directory = await Directory.systemTemp.createTemp('spendflow_v3_');
     addTearDown(() => directory.delete(recursive: true));
