@@ -8,7 +8,9 @@ import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/utils/date_utils.dart';
 import 'package:spendflow/core/utils/money_formatter.dart';
 import 'package:spendflow/features/budget/presentation/budget_providers.dart';
+import 'package:spendflow/features/expense/data/expense_tracking_repository.dart';
 import 'package:spendflow/features/expense/presentation/screens/expense_plan_editor.dart';
+import 'package:spendflow/features/reports/presentation/widgets/report_category.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/reports/data/report_repository.dart';
 import 'package:spendflow/features/reports/presentation/report_provider.dart';
@@ -155,8 +157,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       1,
       math.max(expenses.planned.satang, expenses.recorded.satang),
     );
-    final categories = data.lines.map((line) => line.category).toSet().toList()
-      ..sort();
+    final grouped = <String, List<ExpenseLine>>{};
+    for (final line in data.lines) {
+      (grouped[line.category] ??= []).add(line);
+    }
+    final categories = grouped.keys.toList()..sort();
     return [
       FlowBanner(
         'รายจ่ายจริง',
@@ -209,38 +214,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             for (final category in categories)
-              Card(
-                child: ExpansionTile(
-                  title: Text(category),
-                  subtitle: Text(
-                    MoneyFormatter.format(
-                      summarizeExpenses(
-                        data.lines.where((line) => line.category == category),
-                      ).recorded,
-                    ),
-                  ),
-                  children: [
-                    for (final line in data.lines.where(
-                      (line) => line.category == category,
-                    ))
-                      ListTile(
-                        title: Text('${line.name} · ${line.payer.label}'),
-                        subtitle: Text(
-                          [
-                            AppDateUtils.formatThaiDate(line.date),
-                            if (line.planned case final plan?)
-                              'แผน ${MoneyFormatter.format(plan.terms.amount)}',
-                            if (line.actual case final actual?)
-                              'จริง ${MoneyFormatter.format(Money.fromSatang(actual.actualSatang))}'
-                            else
-                              'ยังไม่บันทึก',
-                            if (line.planned != null && line.actual != null)
-                              'ต่าง ${MoneyFormatter.format(line.planned!.terms.amount - Money.fromSatang(line.actual!.actualSatang))}',
-                          ].join(' · '),
-                        ),
-                      ),
-                  ],
-                ),
+              ReportCategory(
+                category,
+                grouped[category]!,
+                key: ValueKey((data.lines, category)),
               ),
           ],
         ),

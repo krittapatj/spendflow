@@ -69,6 +69,10 @@ void main() {
           'SF8 months=$i rows=$count reportMs=${watch.elapsedMilliseconds} rssMiB=${ProcessInfo.currentRss ~/ 1048576}',
         );
       }
+      final sync = Stopwatch()..start();
+      await tracking.synchronize();
+      sync.stop();
+      debugPrint('SF95 rows=$count syncMs=${sync.elapsedMilliseconds}');
       final backup = BackupRepository(db);
       final copy = File('${dir.path}/backup.sqlite');
       final timer = Stopwatch()..start();

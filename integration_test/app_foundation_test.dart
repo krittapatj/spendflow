@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:spendflow/app/app.dart';
@@ -446,6 +447,19 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(readyLabel, findsOneWidget);
+
+        final package = await PackageInfo.fromPlatform();
+        expect(package.packageName, 'dev.krittapat.spendflow');
+        expect(package.appName, 'SpendFlow');
+        expect(package.version, isNotEmpty);
+        expect(int.tryParse(package.buildNumber), isPositive);
+        final version = find.byKey(const Key('installed_app_version'));
+        await tester.ensureVisible(version);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(version).data,
+          'เวอร์ชัน ${package.version} (Build ${package.buildNumber})',
+        );
 
         await tester.tap(find.byKey(const Key('nav_dashboard')));
 

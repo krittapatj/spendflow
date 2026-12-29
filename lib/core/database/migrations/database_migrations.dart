@@ -66,6 +66,11 @@ abstract final class DatabaseMigrations {
 
       beforeOpen: (details) async {
         await database.customStatement('PRAGMA foreign_keys = ON');
+        // Also add the index to existing v7 installations on the next open.
+        await database.customStatement(
+          'CREATE INDEX IF NOT EXISTS expense_records_month_idx '
+          'ON expense_records(monthly_plan_id)',
+        );
       },
     );
   }

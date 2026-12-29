@@ -7,6 +7,8 @@ import 'package:spendflow/app/router/app_routes.dart';
 
 import 'package:spendflow/features/settings/presentation/widgets/database_status_card.dart';
 import 'package:spendflow/shared/widgets/flow_ui.dart';
+import 'package:spendflow/core/constants/app_constants.dart';
+import 'package:spendflow/features/settings/presentation/widgets/app_info_panel.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -39,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      FlowPanel('การตั้งค่า SpendFlow', [
+                      FlowPanel('การตั้งค่า ${AppConstants.appName}', [
                         FlowLink(
                           Icons.tune,
                           'ค่าตั้งต้น',
@@ -110,10 +112,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ]),
                       flowGap,
-                      const FlowPanel('เกี่ยวกับแอป', [
-                        Text('SpendFlow'),
-                        Text('จัดเก็บข้อมูลในอุปกรณ์นี้'),
-                      ]),
+                      const AppInfoPanel(),
                     ],
                   ),
                 ),
