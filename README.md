@@ -15,7 +15,7 @@ daily expenses, budgets, and family settlements.
 | Application Type | Personal Expense Planner |
 | Platform | Android |
 | Target Version | 1.0.0 |
-| Current Stage | Phase 8 user acceptance pending |
+| Current Stage | Phase 9 release preparation, device acceptance pending |
 | Language | Thai |
 | Connectivity | Offline-first |
 
@@ -290,7 +290,7 @@ flutter test test/core/database/
 ### Android Integration Tests
 
 ```bash
-flutter test integration_test/app_foundation_test.dart -d DEVICE_ID
+flutter test integration_test -d DEVICE_ID --no-uninstall -r expanded
 ```
 
 ### Verification Report
@@ -310,8 +310,15 @@ Database files, personal backups, environment
 secrets, and Android signing keys must not be
 committed to the repository.
 
-The SQLite database and exported backups are unencrypted.
-Store backup files in a private location.
+The live SQLite file stays in Android's private app storage with no
+separate database password. Android backup and device transfer are excluded.
+Create a manual backup before clearing data, uninstalling or changing devices.
+
+New backup exports default to password protection. Keep your password
+separate from the file. SpendFlow cannot recover a forgotten password.
+Legacy plaintext backups still work. Anyone with a plaintext copy can read
+the full financial history. Only restore files from a trusted source.
+See [Phase 9.6 data protection](docs/phase-09/data_protection.md).
 
 ## Development Roadmap
 
@@ -325,7 +332,7 @@ Store backup files in a private location.
 | 6 | Development Environment and Foundation | Completed |
 | 7 | Flutter Application Development | Completed |
 | 8 | Testing and Debugging | Automated checks passed, UAT pending |
-| 9 | Build APK and Release | Planned |
+| 9 | Build APK and Release | In progress |
 
 ## Git Workflow
 

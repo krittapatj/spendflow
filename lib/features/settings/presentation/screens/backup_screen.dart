@@ -1,19 +1,21 @@
-import 'package:spendflow/shared/widgets/flow_ui.dart';
-
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as path;
 
 import 'package:spendflow/app/router/app_routes.dart';
 import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/database/database_provider.dart';
 import 'package:spendflow/core/errors/app_exception.dart';
 import 'package:spendflow/core/utils/date_utils.dart';
+import 'package:spendflow/features/settings/data/backup_cache.dart';
+import 'package:spendflow/features/settings/data/backup_protection.dart';
 import 'package:spendflow/features/settings/data/backup_repository.dart';
+import 'package:spendflow/features/settings/presentation/widgets/backup_password_dialog.dart';
+import 'package:spendflow/shared/widgets/flow_ui.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -38,8 +40,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       if (mounted && message != null) _message(message);
     } on AppException catch (error) {
       if (mounted) _message(error.message);
-    } on PlatformException {
-      if (mounted) _message('เปิดหรือเขียนไฟล์ไม่ได้ กรุณาลองอีกครั้ง');
+    } on PlatformException catch (error) {
+      if (mounted) {
+        _message(
+          error.code == 'FILE_TOO_LARGE'
+              ? 'ไฟล์สำรองต้องมีขนาดไม่เกิน 256 MiB'
+              : 'เปิดหรือเขียนไฟล์ไม่ได้ กรุณาลองอีกครั้ง',
+        );
+      }
     } catch (_) {
       if (mounted) _message('ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง');
     } finally {
@@ -100,45 +108,68 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
   Future<String?> _export(BackupRepository backup) async {
     final today = ref.read(appClockProvider).today();
-    final temp = await (await getTemporaryDirectory()).createTemp(
-      'spendflow_export_',
+    final password = await showDialog<String>(
+      context: context,
+      builder: (_) => const BackupPasswordDialog(exporting: true),
     );
-    try {
-      final file = File('${temp.path}${Platform.pathSeparator}backup.sqlite');
-      await backup.exportTo(file);
-      if (!mounted) return null;
-      final ok = await _files.invokeMethod<bool>('export', {
-        'path': file.path,
-        'name': 'SpendFlow-${AppDateUtils.toIsoDate(today)}.spendflow-backup',
-      });
-      return ok == true ? 'สำรองข้อมูลเรียบร้อย' : null;
-    } finally {
-      await temp.delete(recursive: true);
-    }
+    if (password == null || !mounted) return null;
+    return BackupCache.use(
+      exporting: true,
+      action: (file) async {
+        if (password.isEmpty) {
+          await backup.exportTo(file);
+        } else {
+          final snapshot = File(path.join(file.parent.path, 'snapshot.sqlite'));
+          await backup.exportTo(snapshot);
+          await BackupProtection.encrypt(snapshot, file, password);
+          await snapshot.delete();
+        }
+        if (!mounted) return null;
+        final ok = await _files.invokeMethod<bool>('export', {
+          'path': file.path,
+          'name': 'SpendFlow-${AppDateUtils.toIsoDate(today)}.spendflow-backup',
+        });
+        return ok == true ? 'สำรองข้อมูลเรียบร้อย' : null;
+      },
+    );
   }
 
   Future<String?> _restore(BackupRepository backup) async {
-    final temp = await (await getTemporaryDirectory()).createTemp(
-      'spendflow_import_',
+    return BackupCache.use(
+      exporting: false,
+      action: (file) async {
+        final ok = await _files.invokeMethod<bool>('import', {
+          'path': file.path,
+        });
+        if (ok != true || !mounted) return null;
+        final encrypted = await BackupProtection.isEncrypted(file);
+        if (!mounted) return null;
+        var snapshot = file;
+        if (encrypted) {
+          final password = await showDialog<String>(
+            context: context,
+            builder: (_) => const BackupPasswordDialog(exporting: false),
+          );
+          if (password == null || !mounted) return null;
+          snapshot = File(path.join(file.parent.path, 'snapshot.sqlite'));
+          await BackupProtection.decrypt(file, snapshot, password);
+          await file.delete();
+        }
+        if (!mounted) return null;
+        final version = await backup.inspect(snapshot);
+        if (!mounted) return null;
+        final confirmed = await _confirm(
+          'กู้คืนข้อมูลสำรอง',
+          '${encrypted ? "ไฟล์เข้ารหัส" : "ไฟล์ไม่เข้ารหัส โปรดใช้ไฟล์จากแหล่งที่เชื่อถือได้เท่านั้น"}\n'
+              'ฐานข้อมูลเวอร์ชัน $version การกู้คืนจะแทนที่ข้อมูลทั้งหมดในแอป',
+          'กู้คืน',
+        );
+        if (!confirmed || !mounted) return null;
+        await backup.restoreFrom(snapshot);
+        if (mounted) ref.invalidate(databaseProvider);
+        return 'กู้คืนข้อมูลเรียบร้อย';
+      },
     );
-    try {
-      final file = File('${temp.path}${Platform.pathSeparator}restore.sqlite');
-      final ok = await _files.invokeMethod<bool>('import', {'path': file.path});
-      if (ok != true || !mounted) return null;
-      final version = await backup.inspect(file);
-      if (!mounted) return null;
-      final confirmed = await _confirm(
-        'กู้คืนข้อมูลสำรอง',
-        'ไฟล์สำรองใช้ฐานข้อมูลเวอร์ชัน $version การกู้คืนจะแทนที่ข้อมูลทั้งหมดในเครื่อง',
-        'กู้คืน',
-      );
-      if (!confirmed || !mounted) return null;
-      await backup.restoreFrom(file);
-      if (mounted) ref.invalidate(databaseProvider);
-      return 'กู้คืนข้อมูลเรียบร้อย';
-    } finally {
-      await temp.delete(recursive: true);
-    }
   }
 
   Future<String?> _reset(BackupRepository backup) async {
@@ -187,12 +218,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                             leading: const Icon(Icons.save_alt),
                             title: const Text('บันทึกไฟล์สำรอง'),
                             subtitle: const Text(
-                              'ไฟล์รวมข้อมูลทั้งหมดและไม่ได้เข้ารหัส',
+                              'ตั้งรหัสผ่านเพื่อปกป้องข้อมูลการเงินทั้งหมด',
                             ),
                             enabled: !_busy,
                             onTap: () => _run(_export),
                           ),
-                          const Text('ควรเก็บไฟล์ไว้ในที่ส่วนตัว'),
+                          const Text(
+                            'เก็บไฟล์ไว้ในที่ส่วนตัว ขนาดไม่เกิน 256 MiB',
+                          ),
                         ]),
                         flowGap,
                         FlowPanel('กู้คืน', [
@@ -200,7 +233,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                             key: const Key('restore_backup'),
                             leading: const Icon(Icons.restore),
                             title: const Text('กู้คืนจากไฟล์สำรอง'),
-                            subtitle: const Text('ตรวจสอบก่อนแทนที่ข้อมูล'),
+                            subtitle: const Text(
+                              'รองรับไฟล์เดิมและไฟล์เข้ารหัส ตรวจสอบก่อนแทนที่ข้อมูล',
+                            ),
                             enabled: !_busy,
                             onTap: () => _run(_restore),
                           ),

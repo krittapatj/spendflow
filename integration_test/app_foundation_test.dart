@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:flutter/services.dart' show MethodChannel;
+import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +18,7 @@ import 'package:spendflow/core/clock/clock_provider.dart';
 import 'package:spendflow/core/constants/database_constants.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/database_provider.dart';
+import 'package:spendflow/core/errors/app_exception.dart';
 import 'package:spendflow/features/calendar/data/calendar_repository.dart';
 import 'package:spendflow/features/expense/data/expense_plan_repository.dart';
 import 'package:spendflow/features/expense/data/expense_tracking_repository.dart';
@@ -26,7 +27,9 @@ import 'package:spendflow/features/income/data/income_repository.dart';
 import 'package:spendflow/features/reports/data/report_repository.dart';
 import 'package:spendflow/features/monthly_plan/presentation/providers/selected_month_provider.dart';
 import 'package:spendflow/features/settings/presentation/providers/database_status_provider.dart';
+import 'package:spendflow/features/settings/presentation/widgets/backup_password_dialog.dart';
 import 'package:spendflow/features/settings/data/backup_repository.dart';
+import 'package:spendflow/features/settings/data/backup_protection.dart';
 import 'package:spendflow/shared/domain/value_objects/money.dart';
 import 'package:spendflow/shared/domain/value_objects/year_month.dart';
 
@@ -268,12 +271,13 @@ void main() {
     ) async {
       const files = MethodChannel('spendflow/backup_files');
       final cache = await getTemporaryDirectory();
-      final dir = await cache.createTemp('sf_picker_');
+      final dir = await cache.createTemp('spendflow_export_');
+      final incoming = await cache.createTemp('spendflow_import_');
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       try {
         final backup = BackupRepository(db);
-        final file = File('${dir.path}/snapshot.sqlite');
-        final restored = File('${dir.path}/restore.sqlite');
+        final file = File('${dir.path}/backup.sqlite');
+        final restored = File('${incoming.path}/restore.sqlite');
         final name =
             'SF8-${DateTime.now().millisecondsSinceEpoch}.spendflow-backup';
         await db.appSettingsDao.setValue('probe', name);
@@ -298,9 +302,80 @@ void main() {
       } finally {
         await db.close();
         await dir.delete(recursive: true);
+        await incoming.delete(recursive: true);
       }
     });
   }
+
+  testWidgets(
+    'Android rejects unsafe backup targets before opening the picker',
+    (tester) async {
+      const channel = MethodChannel('spendflow/backup_files');
+      final cache = await getTemporaryDirectory();
+      final incoming = await cache.createTemp('spendflow_import_');
+      final outgoing = await cache.createTemp('spendflow_export_');
+      try {
+        final existing = File('${incoming.path}/restore.sqlite');
+        await existing.writeAsString('preserve');
+        final oversized = File('${outgoing.path}/backup.sqlite');
+        final handle = await oversized.open(mode: FileMode.write);
+        try {
+          await handle.truncate(256 * 1024 * 1024 + 1);
+        } finally {
+          await handle.close();
+        }
+        for (final (method, path, code) in [
+          ('import', existing.path, 'FILE_OPEN'),
+          ('import', '${incoming.path}/../restore.sqlite', 'FILE_OPEN'),
+          ('export', oversized.path, 'FILE_TOO_LARGE'),
+        ]) {
+          await expectLater(
+            channel.invokeMethod<bool>(method, {'path': path}),
+            throwsA(
+              isA<PlatformException>().having((e) => e.code, 'code', code),
+            ),
+          );
+        }
+        expect(await existing.readAsString(), 'preserve');
+      } finally {
+        await incoming.delete(recursive: true);
+        await outgoing.delete(recursive: true);
+      }
+    },
+  );
+
+  testWidgets(
+    'Encrypted Android backup requires the correct password before restore',
+    (tester) async {
+      const password = 'รหัสทดสอบ 12345678';
+      final cache = await getTemporaryDirectory();
+      final work = await cache.createTemp('sf_protected_');
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      final repository = BackupRepository(db);
+      try {
+        final source = File('${work.path}/snapshot.sqlite');
+        final protected = File('${work.path}/export.spendflow-backup');
+        final restored = File('${work.path}/restored.sqlite');
+        await db.appSettingsDao.setValue('probe', 'saved');
+        await repository.exportTo(source);
+        await BackupProtection.encrypt(source, protected, password);
+        expect(await BackupProtection.isEncrypted(protected), isTrue);
+        await db.appSettingsDao.setValue('probe', 'current');
+        await expectLater(
+          BackupProtection.decrypt(protected, restored, 'wrong'),
+          throwsA(isA<AppException>()),
+        );
+        expect(await restored.exists(), isFalse);
+        expect(await db.appSettingsDao.getValue('probe'), 'current');
+        await BackupProtection.decrypt(protected, restored, password);
+        await repository.restoreFrom(restored);
+        expect(await db.appSettingsDao.getValue('probe'), 'saved');
+      } finally {
+        await db.close();
+        await work.delete(recursive: true);
+      }
+    },
+  );
 
   testWidgets('SQLite backup restores a validated snapshot on Android', (
     tester,
@@ -341,6 +416,113 @@ void main() {
   }
 
   group('SpendFlow Foundation Integration', () {
+    testWidgets(
+      'Backup screen protects exports and waits for restore consent',
+      (tester) async {
+        const channel = MethodChannel('spendflow/backup_files');
+        const password = 'SpendFlow test 1234';
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        final container = ProviderContainer(
+          overrides: [databaseProvider.overrideWithValue(db)],
+        );
+        final messenger = tester.binding.defaultBinaryMessenger;
+        final workspaces = <Directory>[];
+        List<int> bytes = [];
+        bool encrypted = false;
+        int exportFiles = 0;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          final file = File(call.arguments['path'] as String);
+          workspaces.add(file.parent);
+          if (call.method == 'export') {
+            encrypted = await BackupProtection.isEncrypted(file);
+            exportFiles = await file.parent.list().length;
+            bytes = await file.readAsBytes();
+          } else {
+            await file.writeAsBytes(bytes);
+          }
+          return true;
+        });
+        Future<void> tap(Finder target) async {
+          await tester.ensureVisible(target);
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.tap(target);
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+
+        Future<void> unlock({required bool export}) async {
+          final button = find.byKey(
+            Key(export ? 'export_backup' : 'restore_backup'),
+          );
+          expect(tester.widget<ListTile>(button).enabled, isTrue);
+          await tap(button);
+          if (!export) {
+            await pumpUntil(tester, () => workspaces.length == 2);
+          }
+          await pumpUntil(
+            tester,
+            () => find.byType(BackupPasswordDialog).evaluate().isNotEmpty,
+          );
+          await tester.enterText(
+            find.byKey(const Key('backup_password')),
+            password,
+          );
+          if (export) {
+            await tester.enterText(
+              find.byKey(const Key('confirm_backup_password')),
+              password,
+            );
+          }
+          await tap(find.byKey(const Key('continue_backup')));
+        }
+
+        Future<void> waitForIdle() => pumpUntil(
+          tester,
+          () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
+        );
+        try {
+          await db.appSettingsDao.setValue('probe', 'saved');
+          await tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: const SpendFlowApp(),
+            ),
+          );
+          await tester.pumpAndSettle();
+          container.read(routerProvider).go(AppRoutes.backupRestore);
+          await tester.pumpAndSettle();
+          await unlock(export: true);
+          await waitForIdle();
+          expect(workspaces, hasLength(1));
+          expect(bytes, isNotEmpty);
+          expect(encrypted, isTrue);
+          expect(exportFiles, 1);
+          expect(find.text('สำรองข้อมูลเรียบร้อย'), findsOneWidget);
+          await tester.pumpAndSettle();
+          await db.appSettingsDao.setValue('probe', 'current');
+          await unlock(export: false);
+          final consent = find.byType(CheckboxListTile);
+          await pumpUntil(tester, () => consent.evaluate().isNotEmpty);
+          expect(await db.appSettingsDao.getValue('probe'), 'current');
+          final restore = find.widgetWithText(FilledButton, 'กู้คืน');
+          expect(tester.widget<FilledButton>(restore).onPressed, isNull);
+          await tap(consent);
+          await tap(restore);
+          await waitForIdle();
+          expect(await db.appSettingsDao.getValue('probe'), 'saved');
+          expect(workspaces, hasLength(2));
+          for (final directory in workspaces) {
+            expect(await directory.exists(), isFalse);
+          }
+        } finally {
+          messenger.setMockMethodCallHandler(channel, null);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+          container.dispose();
+          await db.close();
+        }
+      },
+    );
+
     // Test 1
     testWidgets('Production database opens on Android', (tester) async {
       final database = AppDatabase();
@@ -351,6 +533,31 @@ void main() {
         expect(await database.getDatabaseVersion(), database.schemaVersion);
 
         expect(await database.isForeignKeysEnabled(), isTrue);
+        final location = await database
+            .customSelect('PRAGMA database_list')
+            .get();
+        final main = location.singleWhere(
+          (row) => row.read<String>('name') == 'main',
+        );
+        final documents = await getApplicationDocumentsDirectory();
+        // Android can expose one private file through /data/data and /data/user/0.
+        expect(
+          await FileSystemEntity.identical(
+            main.read<String>('file'),
+            '${documents.path}/spendflow.sqlite',
+          ),
+          isTrue,
+        );
+        expect(
+          (await database.customSelect('PRAGMA trusted_schema').getSingle())
+              .read<int>('trusted_schema'),
+          0,
+        );
+        expect(
+          (await database.customSelect('PRAGMA secure_delete').getSingle())
+              .read<int>('secure_delete'),
+          1,
+        );
       } finally {
         await database.close();
       }
