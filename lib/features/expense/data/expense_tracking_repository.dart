@@ -34,20 +34,65 @@ class ExpenseTrackingRepository {
   final ExpensePlanRepository _plans;
   final AppClock _clock;
 
-  Future<ExpenseLedger> load(
-    YearMonth month, {
-    bool generateDue = true,
-  }) => _database.transaction(() async {
-    final plan = await _plans.load(month);
-    final monthlyPlanId = plan.planId;
-    if (monthlyPlanId == null) {
-      return (
-        monthlyPlanId: null,
-        familyHistory: null,
-        lines: <ExpenseLine>[],
-        categories: plan.categories,
-      );
-    }
+  Future<ExpenseLedger> load(YearMonth month, {bool generateDue = true}) =>
+      _database.transaction(() async {
+        final plan = await _plans.load(month);
+        final monthlyPlanId = plan.planId;
+        if (monthlyPlanId == null) {
+          return (
+            monthlyPlanId: null,
+            familyHistory: null,
+            lines: <ExpenseLine>[],
+            categories: plan.categories,
+          );
+        }
+        final (:history, :projected) = await _project(
+          plan,
+          monthlyPlanId,
+          generateDue: generateDue,
+        );
+        final table = _database.expenseRecords;
+
+        final records = await (_database.select(
+          table,
+        )..where((row) => row.monthlyPlanId.equals(monthlyPlanId))).get();
+        final lines = <ExpenseLine>[];
+        for (final record in records) {
+          final planId = record.expensePlanId;
+          final expected = planId == null
+              ? null
+              : projected.remove((planId, record.date));
+          lines.add((
+            planId: planId,
+            date: DateTime.parse(record.date),
+            name: record.name,
+            category: record.category,
+            payer: ExpensePayer.values.byName(record.payer),
+            planned: expected?.planned,
+            actual: record,
+          ));
+        }
+        lines.addAll(projected.values);
+        lines.sort((a, b) {
+          final order = a.date.compareTo(b.date);
+          return order != 0 ? order : a.name.compareTo(b.name);
+        });
+        return (
+          monthlyPlanId: monthlyPlanId,
+          familyHistory: history,
+          lines: lines,
+          categories: plan.categories,
+        );
+      });
+
+  Future<
+    ({FamilyModeHistory? history, Map<(int, String), ExpenseLine> projected})
+  >
+  _project(
+    ExpenseMonth plan,
+    int monthlyPlanId, {
+    required bool generateDue,
+  }) async {
     final currentPlan = await _database.monthlyPlanDao.getById(monthlyPlanId);
     final history = currentPlan == null
         ? null
@@ -98,45 +143,31 @@ class ExpenseTrackingRepository {
         );
       });
     }
-
-    final records = await (_database.select(
-      table,
-    )..where((row) => row.monthlyPlanId.equals(monthlyPlanId))).get();
-    final lines = <ExpenseLine>[];
-    for (final record in records) {
-      final planId = record.expensePlanId;
-      final expected = planId == null
-          ? null
-          : projected.remove((planId, record.date));
-      lines.add((
-        planId: planId,
-        date: DateTime.parse(record.date),
-        name: record.name,
-        category: record.category,
-        payer: ExpensePayer.values.byName(record.payer),
-        planned: expected?.planned,
-        actual: record,
-      ));
-    }
-    lines.addAll(projected.values);
-    lines.sort((a, b) {
-      final order = a.date.compareTo(b.date);
-      return order != 0 ? order : a.name.compareTo(b.name);
-    });
-    return (
-      monthlyPlanId: monthlyPlanId,
-      familyHistory: history,
-      lines: lines,
-      categories: plan.categories,
-    );
-  });
+    return (history: history, projected: projected);
+  }
 
   Future<void> synchronize() async {
     final currentMonth = YearMonth.fromDate(_clock.today());
-    final plans = await _database.monthlyPlanDao.watchAll().first;
-    for (final plan in plans) {
+    // Unplanned expenses cannot produce automatic entries.
+    final plans = _database.expensePlans;
+    final months = _database.monthlyPlans;
+    final query = _database.select(months, distinct: true).join([
+      innerJoin(
+        plans,
+        plans.monthlyPlanId.equalsExp(months.id),
+        useColumns: false,
+      ),
+    ]);
+    for (final row in await query.get()) {
+      final plan = row.readTable(months);
       final month = YearMonth(year: plan.year, month: plan.month);
-      if (month <= currentMonth) await load(month);
+      if (month > currentMonth) continue;
+      await _database.transaction(() async {
+        final expenses = await _plans.load(month);
+        if (expenses.planId != plan.id) return;
+        // No need to fetch or sort historical records just to generate due items.
+        await _project(expenses, plan.id, generateDue: true);
+      });
     }
   }
 
