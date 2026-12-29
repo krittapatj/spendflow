@@ -33,6 +33,15 @@ void main() {
       expect(await database.isForeignKeysEnabled(), isTrue);
     });
 
+    test('Restricts schema functions and overwrites deleted content', () async {
+      for (final entry in {'trusted_schema': 0, 'secure_delete': 1}.entries) {
+        final result = await database
+            .customSelect('PRAGMA ${entry.key}')
+            .getSingle();
+        expect(result.read<int>(entry.key), entry.value);
+      }
+    });
+
     // Test 4
     test('Creates all application tables', () async {
       final tables = await database

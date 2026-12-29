@@ -65,6 +65,8 @@ abstract final class DatabaseMigrations {
       },
 
       beforeOpen: (details) async {
+        await database.customStatement('PRAGMA trusted_schema = OFF');
+        await database.customStatement('PRAGMA secure_delete = ON');
         await database.customStatement('PRAGMA foreign_keys = ON');
         // Also add the index to existing v7 installations on the next open.
         await database.customStatement(

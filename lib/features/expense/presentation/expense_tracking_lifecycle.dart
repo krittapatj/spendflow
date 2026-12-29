@@ -40,13 +40,12 @@ class _ExpenseTrackingLifecycleState
         ref.invalidate(expenseLedgerProvider);
         ref.invalidate(reportProvider);
       }
-    } catch (error, stack) {
+    } catch (_) {
+      // SQLite exceptions can include statement arguments, even in debug logs.
       FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stack,
+        const FlutterErrorDetails(
+          exception: 'Automatic expense synchronization failed.',
           library: 'daily expense tracking',
-          context: ErrorDescription('while synchronizing automatic expenses'),
         ),
       );
     } finally {

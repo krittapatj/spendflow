@@ -1,6 +1,7 @@
 package dev.krittapat.spendflow
 
 import android.app.Activity
+import android.content.ContentResolver
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -31,14 +32,17 @@ class MainActivity : FlutterActivity() {
                 }
 
                 try {
-                    val file = File(requireNotNull(call.argument<String>("path"))).canonicalFile
-                    require(file.path.startsWith(cacheDir.canonicalPath + File.separator))
+                    val path = requireNotNull(call.argument<String>("path"))
+                    val file = BackupFiles.resolve(cacheDir, path, export)
                     val intent = Intent(if (export) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
+                        .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
                         .setType(if (export) "application/octet-stream" else "*/*")
                     if (export) intent.putExtra(Intent.EXTRA_TITLE, call.argument<String>("name"))
                     pending = FileRequest(file, result, export)
                     startActivityForResult(intent, BACKUP_REQUEST)
+                } catch (_: BackupFiles.TooLarge) {
+                    result.error("FILE_TOO_LARGE", "Backup exceeds 256 MiB", null)
                 } catch (_: Exception) {
                     pending = null
                     result.error("FILE_OPEN", "Could not open the document picker", null)
@@ -59,24 +63,30 @@ class MainActivity : FlutterActivity() {
 
         Thread {
             try {
+                require(uri.scheme == ContentResolver.SCHEME_CONTENT)
+                val file = BackupFiles.resolve(cacheDir, request.file.path, request.export)
                 if (request.export) {
-                    request.file.inputStream().use { input ->
+                    file.inputStream().use { input ->
                         (contentResolver.openOutputStream(uri, "wt") ?: throw IOException())
-                            .use { output -> input.copyTo(output) }
+                            .use { output -> BackupFiles.copy(input, output) }
                     }
                 } else {
-                    (contentResolver.openInputStream(uri) ?: throw IOException()).use { input ->
-                        request.file.outputStream().use { output -> input.copyTo(output) }
+                    BackupFiles.receive(file) {
+                        contentResolver.openInputStream(uri) ?: throw IOException()
                     }
                 }
                 runOnUiThread {
                     pending = null
                     request.result.success(true)
                 }
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
                 runOnUiThread {
                     pending = null
-                    request.result.error("FILE_COPY", "Could not copy the backup", null)
+                    if (failure is BackupFiles.TooLarge) {
+                        request.result.error("FILE_TOO_LARGE", "Backup exceeds 256 MiB", null)
+                    } else {
+                        request.result.error("FILE_COPY", "Could not copy the backup", null)
+                    }
                 }
             }
         }.start()

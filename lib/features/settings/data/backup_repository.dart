@@ -1,11 +1,10 @@
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:drift/native.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:spendflow/core/database/app_database.dart';
 import 'package:spendflow/core/database/migrations/database_seeder.dart';
 import 'package:spendflow/core/errors/app_exception.dart';
+import 'package:spendflow/features/settings/data/backup_validator.dart';
 
 class BackupRepository {
   const BackupRepository(this._database);
@@ -20,29 +19,39 @@ class BackupRepository {
   }
 
   Future<int> inspect(File file) {
-    final path = file.path;
-    final latest = _database.schemaVersion;
-    return Isolate.run(() => _inspectDatabase(path, latest));
+    return _withValidatedCopy(file, (_, _, version) async => version);
   }
 
-  Future<void> restoreFrom(File source) async {
-    await inspect(source);
+  Future<void> restoreFrom(File source) {
+    // Revalidate the exact copy we attach, even after a successful preview.
+    return _withValidatedCopy(
+      source,
+      (file, columns, _) => _replaceTables(file, columns),
+    );
+  }
+
+  Future<T> _withValidatedCopy<T>(
+    File source,
+    Future<T> Function(File, Map<String, List<String>>, int) action,
+  ) async {
+    if (!await source.exists()) {
+      throw const AppException('ไม่พบไฟล์สำรอง');
+    }
     final work = await source.parent.createTemp('spendflow_restore_');
     try {
-      final staging = await source.copy(_inside(work, 'restore.sqlite').path);
-      final columns = {
-        for (final table in _database.allTables)
-          table.actualTableName: table.$columns
-              .map((column) => column.$name)
-              .toList(),
-      };
-      final path = staging.path;
-      final latest = _database.schemaVersion;
-      await Isolate.run(() => _prepareStaging(path, latest, columns));
-      await exportTo(_inside(work, 'previous.sqlite'));
-      await _replaceTables(staging, columns);
+      final file = await source.copy(
+        '${work.path}${Platform.pathSeparator}restore.sqlite',
+      );
+      final validator = BackupValidator(_database);
+      final version = await Isolate.run(() => validator.prepare(file));
+      return await action(file, validator.columns, version);
     } finally {
-      await work.delete(recursive: true);
+      try {
+        await work.delete(recursive: true);
+      } on FileSystemException {
+        // The enclosing import cache retries cleanup. A committed restore
+        // must still refresh the UI, even if Android removed a cache file.
+      }
     }
   }
 
@@ -91,93 +100,4 @@ class BackupRepository {
   }
 }
 
-File _inside(Directory directory, String name) =>
-    File('${directory.path}${Platform.pathSeparator}$name');
-
 String _identifier(String value) => '"${value.replaceAll('"', '""')}"';
-
-int _inspectDatabase(String path, int latest) {
-  try {
-    final sqlite = sqlite3.open(path, mode: OpenMode.readOnly);
-    try {
-      sqlite.execute('PRAGMA trusted_schema = OFF');
-      final version =
-          sqlite.select('PRAGMA user_version').single.values.single as int;
-      if (version < 1 || version > latest) {
-        throw const AppException('แอปไม่รองรับเวอร์ชันของไฟล์สำรอง');
-      }
-      final schema = sqlite.select(
-        "SELECT name, type FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'",
-      );
-      final tables = {
-        for (final row in schema)
-          if (row['type'] == 'table') row['name'],
-      };
-      if (!tables.containsAll(['app_settings', 'monthly_plans', 'day_types']) ||
-          schema.any(
-            (row) => row['type'] == 'trigger' || row['type'] == 'view',
-          )) {
-        throw const AppException('ไฟล์นี้ไม่ใช่ฐานข้อมูลสำรองของ SpendFlow');
-      }
-      final integrity = sqlite.select('PRAGMA integrity_check');
-      if (integrity.length != 1 ||
-          integrity.single.values.single != 'ok' ||
-          sqlite.select('PRAGMA foreign_key_check').isNotEmpty) {
-        throw const AppException('ไฟล์สำรองเสียหายหรือข้อมูลอ้างอิงไม่ครบ');
-      }
-      return version;
-    } finally {
-      sqlite.close();
-    }
-  } on SqliteException {
-    throw const AppException('เปิดไฟล์สำรองไม่ได้ กรุณาตรวจสอบไฟล์');
-  }
-}
-
-Future<void> _prepareStaging(
-  String path,
-  int latest,
-  Map<String, List<String>> columns,
-) async {
-  if (_inspectDatabase(path, latest) < latest) {
-    final staged = AppDatabase.forTesting(NativeDatabase(File(path)));
-    try {
-      if (await staged.getDatabaseVersion() != latest) {
-        throw const AppException('อัปเกรดไฟล์สำรองไม่สำเร็จ');
-      }
-    } finally {
-      await staged.close();
-    }
-    _inspectDatabase(path, latest);
-  }
-  _inspectColumns(path, columns);
-}
-
-void _inspectColumns(String path, Map<String, List<String>> tables) {
-  final sqlite = sqlite3.open(path, mode: OpenMode.readOnly);
-  try {
-    final names = sqlite
-        .select(
-          "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
-        )
-        .map((row) => row['name'])
-        .toSet();
-    if (names.length != tables.length || !names.containsAll(tables.keys)) {
-      throw const AppException('โครงสร้างตารางในไฟล์สำรองไม่ตรงกับ SpendFlow');
-    }
-    for (final entry in tables.entries) {
-      final actual = sqlite
-          .select('PRAGMA table_info(${_identifier(entry.key)})')
-          .map((row) => row['name'])
-          .toSet();
-      if (actual.length != entry.value.length ||
-          !actual.containsAll(entry.value)) {
-        throw const AppException(
-          'โครงสร้างข้อมูลในไฟล์สำรองไม่ตรงกับ SpendFlow',
-        );
-      }
-    }
-  } finally {
-    sqlite.close();
-  }
-}

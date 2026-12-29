@@ -1,5 +1,3 @@
 import 'package:spendflow/app/bootstrap.dart';
 
-void main() {
-  bootstrap();
-}
+Future<void> main() => bootstrap();
