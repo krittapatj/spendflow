@@ -46,6 +46,7 @@ dependencies:
     sdk: flutter
   intl: ^0.20.3
   cupertino_ui: 1.1.7
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
